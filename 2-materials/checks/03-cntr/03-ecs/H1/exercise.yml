@@ -1,0 +1,18 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: C01-CNTR-003-H1
+lesson: C01-CNTR-003
+target: 03-cntr/03-ecs
+solution: 2-materials/answers/cloud/cntr/C01-CNTR-003
+files:
+  - infra/versions.tf
+  - infra/backend.tf
+  - infra/providers.tf
+  - infra/variables.tf
+  - infra/network.tf
+  - infra/security.tf
+  - infra/ecr.tf
+  - infra/data.tf
+  - infra/iam.tf
+  - infra/alb.tf
+  - infra/ecs.tf
+  - infra/outputs.tf

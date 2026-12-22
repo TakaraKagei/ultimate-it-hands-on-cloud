@@ -37,6 +37,12 @@ nav = [
       "cloud/02-tier/04-gcp.md",
       "cloud/02-tier/05-failure.md",
     ] },
+    { "03 コンテナのAPI" = [
+      "cloud/03-cntr/index.md",
+      "cloud/03-cntr/01-requirements.md",
+      "cloud/03-cntr/02-cloudrun.md",
+      "cloud/03-cntr/03-ecs.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

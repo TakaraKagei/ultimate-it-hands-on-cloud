@@ -1,0 +1,79 @@
+# ゆるりフィット 会員チェックインAPI 設計（C01-CNTR-001）
+platform:
+  gcp:
+    service: cloud_run
+    reason: リクエストが少ない時間が長い。OS の更新が要らず（R6）、使った分だけの課金で無料枠に収まりやすい
+  aws:
+    service: ecs_fargate
+    reason: サーバーの OS を持たずにコンテナを常に動かせる（R6）。ALB と組み合わせて2つのゾーンに置ける
+  rejected:
+    - option: kubernetes（GKE・EKS）
+      reason: 2人では、クラスターの更新や設定の面倒を見きれない（R6）。この規模では、コントロールプレーンの費用も割に合わない
+    - option: lambda・Cloud Run functions
+      reason: 同じコンテナを両方のクラウドで動かしたい（R5）。Lambda は実行の形が違い、アプリを作り替える必要がある
+    - option: 仮想マシン（EC2・Compute Engine）
+      reason: OS の更新が要る（R6）
+
+image:
+  registry:
+    gcp: artifact_registry
+    aws: ecr
+  tag: git_sha                 # 中身が変わらない、ひとつに決まる名前。latest で配らない
+  immutable_tags: true
+  base_image_pinned_by_digest: true
+  multi_stage: true
+  non_root: true
+  scan_on_push: true
+  architecture:
+    gcp: amd64                 # Cloud Run は linux/amd64 が要る
+    aws: arm64                 # Fargate の ARM64 は x86 より約2割安い
+
+secrets:
+  qr_secret:
+    gcp: secret_manager
+    aws: secrets_manager
+    injected_as: env           # 動かすときに環境変数として渡す
+    in_image: false
+    rotation: 年に1回。古い値と新しい値を両方受け付ける期間を作る
+
+runtime:
+  cloud_run:
+    min_instances: 1           # R2：入口で待たせない（コールドスタートを避ける）
+    max_instances: 5
+    concurrency: 80
+    cpu: 1
+    memory: 512Mi
+    ingress: all
+    allow_unauthenticated: true # 会員アプリとタブレットから呼ぶ。チェックインは QR の署名で確かめる
+  ecs:
+    desired_count: 2           # 2つのゾーンに1つずつ
+    cpu: 256
+    memory: 512
+    subnets: public
+    assign_public_ip: true
+    inbound_only_from_alb: true
+    reason_for_public_subnet: >-
+      インターフェース型のエンドポイント4つ×2ゾーン（月約82ドル）か NAT（月約91ドル）を置くと、
+      R7 の上限に近づく。タスクのセキュリティグループで ALB からの通信だけを入れ、
+      出口は443番だけにする。DynamoDB は無料のゲートウェイ型のエンドポイントを通す
+
+data:
+  gcp: firestore
+  aws: dynamodb_on_demand
+
+identity:
+  gcp:
+    service_account: 専用のサービスアカウント
+    roles: [roles/datastore.user, roles/secretmanager.secretAccessor（その秘密だけ）]
+  aws:
+    task_role: DynamoDB のそのテーブルへの PutItem・Query だけ
+    execution_role: ECR からの取得、ログの書き込み、その秘密の読み取り
+
+logging:
+  format: json_lines           # R8：1行1件の JSON。項目で検索できる
+  retention_days: 90
+
+cost:
+  gcp_monthly_jpy: 1600        # 最小インスタンス1つの待ち時間が中心。ほかは無料枠の中
+  aws_monthly_jpy: 7800        # Fargate 2タスク、ALB、パブリック IPv4 4つ
+  within_budget: true

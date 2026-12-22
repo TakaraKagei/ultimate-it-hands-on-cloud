@@ -69,3 +69,20 @@
 | <span class="term-star">★</span>フェイルオーバー（Failover） | 主のシステムが止まったときに、予備に切り替えること | [障害試験と復旧：止めて、切り替えて、戻す](../cloud/02-tier/05-failure.md) |
 | <span class="term-star">★</span>ポイントインタイムリカバリ（PITR） | 過去の、指定した時刻の状態にデータを戻すこと | [障害試験と復旧：止めて、切り替えて、戻す](../cloud/02-tier/05-failure.md) |
 | ☆カオスエンジニアリング | 本番に近い環境で、わざと障害を起こして、弱いところを先に見つけるやり方。AWSにはFault Injection Serviceがある | [障害試験と復旧：止めて、切り替えて、戻す](../cloud/02-tier/05-failure.md) |
+
+## 03 コンテナのAPI
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>コンテナイメージ（Container image） | アプリと、動かすのに要るものをまとめたもの。どこでも同じように動く | [要件と設計：Dockerfileのレビューと動かす場所](../cloud/03-cntr/01-requirements.md) |
+| <span class="term-star">★</span>マルチステージビルド | 1つのDockerfileで段を分け、最後の段に要るものだけを残す作り方 | [要件と設計：Dockerfileのレビューと動かす場所](../cloud/03-cntr/01-requirements.md) |
+| ☆ダイジェスト（Digest） | イメージの中身から計算した値（`sha256:...`）。中身が同じなら同じ値になる | [要件と設計：Dockerfileのレビューと動かす場所](../cloud/03-cntr/01-requirements.md) |
+| ☆コールドスタート | 動いているインスタンスがないときに、起動から始めるため、最初の返事が遅くなること | [要件と設計：Dockerfileのレビューと動かす場所](../cloud/03-cntr/01-requirements.md) |
+| <span class="term-star">★</span>リビジョン（Revision） | Cloud Runのサービスの、ある時点の設定とイメージの組み合わせ。変更のたびに新しく作られる | [Cloud Runで作る：Artifact Registry・Secret Manager](../cloud/03-cntr/02-cloudrun.md) |
+| <span class="term-star">★</span>サービスアカウント | 人ではなく、プログラムが使うアカウント。Cloud Runのサービスは、これの権限で動く | [Cloud Runで作る：Artifact Registry・Secret Manager](../cloud/03-cntr/02-cloudrun.md) |
+| ☆最小インスタンス（Min instances） | リクエストがなくても、待たせておくインスタンスの数 | [Cloud Runで作る：Artifact Registry・Secret Manager](../cloud/03-cntr/02-cloudrun.md) |
+| ☆同時実行数（Concurrency） | 1つのインスタンスが、同時に受け付けるリクエストの数 | [Cloud Runで作る：Artifact Registry・Secret Manager](../cloud/03-cntr/02-cloudrun.md) |
+| <span class="term-star">★</span>タスク定義（Task definition） | コンテナのイメージ・CPU・メモリ・環境変数・秘密・ロールをまとめた設計図 | [ECS on Fargateで作る：ECR・ALB・2つのロール](../cloud/03-cntr/03-ecs.md) |
+| <span class="term-star">★</span>実行ロールとタスクロール | 実行ロールはECSがタスクを起動するため、タスクロールはアプリが動くあいだに使う | [ECS on Fargateで作る：ECR・ALB・2つのロール](../cloud/03-cntr/03-ecs.md) |
+| ☆サーキットブレーカー（ECS） | デプロイの失敗を見つけて、自動で止めたり戻したりする仕組み | [ECS on Fargateで作る：ECR・ALB・2つのロール](../cloud/03-cntr/03-ecs.md) |
+| ☆イメージスキャン | イメージの中のパッケージに、知られた脆弱性がないかを調べる仕組み | [ECS on Fargateで作る：ECR・ALB・2つのロール](../cloud/03-cntr/03-ecs.md) |

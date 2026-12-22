@@ -16,5 +16,8 @@ lessons:
   C01-TIER-003: 2-materials/lessons/cloud/02-tier/03-terraform.md
   C01-TIER-004: 2-materials/lessons/cloud/02-tier/04-gcp.md
   C01-TIER-005: 2-materials/lessons/cloud/02-tier/05-failure.md
+  C01-CNTR-001: 2-materials/lessons/cloud/03-cntr/01-requirements.md
+  C01-CNTR-002: 2-materials/lessons/cloud/03-cntr/02-cloudrun.md
+  C01-CNTR-003: 2-materials/lessons/cloud/03-cntr/03-ecs.md
 
 renamed: {}

@@ -1,0 +1,14 @@
+# 前の担当者が書いた Dockerfile（レビューして直す）
+FROM python:latest
+
+ENV QR_SECRET=4f9c2a7e1b8d6f3a0c5e9b2d7a4f1c8e
+ENV STORE=memory
+
+COPY . /app
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y curl vim
+RUN pip install -r requirements.txt
+
+EXPOSE 8080
+CMD python app.py

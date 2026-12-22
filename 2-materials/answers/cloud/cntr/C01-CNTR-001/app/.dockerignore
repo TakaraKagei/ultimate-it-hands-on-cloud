@@ -1,0 +1,10 @@
+# イメージに入れないもの
+.git
+.env
+*.env
+__pycache__/
+*.pyc
+.venv/
+Dockerfile*
+make_token.py
+tests/
