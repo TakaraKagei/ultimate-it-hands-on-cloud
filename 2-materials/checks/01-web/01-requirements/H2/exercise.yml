@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: C01-WEB-001-H2
+lesson: C01-WEB-001
+target: 01-web/01-requirements
+solution: 2-materials/answers/cloud/web/C01-WEB-001
+files:
+  - design.yml

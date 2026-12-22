@@ -1,0 +1,41 @@
+# みなと市 防災情報サイトの設計（AWS 版）
+# 要件の番号（hearing.md の R1〜R11）と、見積もり（estimate.py の結果）をもとに決める。
+
+origin:                     # 配信の元（オリジン）
+  service: s3
+  public: false             # R9：S3 を公開しない。CloudFront からだけ読める
+  access: oac               # Origin Access Control（OAI は古い方式）
+
+cdn:
+  service: cloudfront
+  pricing: pro              # 定額の Pro プラン（月15ドル、約2,300円）
+  reason: >-
+    従量課金でも今の量なら無料枠に収まるが、上限がなく、攻撃や想定以上の災害で費用が増えうる。
+    予算を超えると議会への説明が要る（R6）ので、超えても追加の請求がない定額にする。
+    無料プランは、台風の月に枠の約5倍になり、配信が調整されるおそれがある。
+    Pro は、いちばん多い月でも枠の約半分で、WAF と DDoS の守りも含まれる。
+
+https:
+  viewer_protocol_policy: redirect-to-https   # R5：HTTP で来たら HTTPS に転送する
+
+cache:
+  html_ttl_seconds: 60           # R4：HTML は短く（5分以内に届く）
+  assets_ttl_seconds: 31536000   # CSS・画像は長く（ファイル名に版を入れて、変えたら名前を変える）
+  urgent_update: invalidation    # 急ぎの更新は、無効化（invalidation）で、すぐに消す
+
+logging:
+  enabled: true
+  retention_days: 90        # R8
+
+security_headers: true      # HSTS など。書き換え・なりすましの対策（R9）
+
+operations:                 # R11：サーバーを持たない。止まったら知らせる
+  servers_to_manage: 0
+  budget_alert: true
+  monitoring: cloudfront_5xx_rate
+
+rejected:                   # 選ばなかった案と理由（妥当性の説明に使う）
+  - option: ec2_web_server
+    reason: サーバーの管理と夜間の対応が要る（R11）。30万PVの日に合わせて台数を用意すると、ふだんは無駄になる（R6）
+  - option: s3_website_public
+    reason: S3 のウェブサイト機能は HTTPS に対応せず、バケットを公開する必要がある（R5・R9）

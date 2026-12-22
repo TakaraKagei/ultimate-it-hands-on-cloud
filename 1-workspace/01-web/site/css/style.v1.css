@@ -1,0 +1,7 @@
+/* ファイル名に版（v1）を入れる。変えるときは style.v2.css を作り、HTML の参照を変える */
+body { font-family: sans-serif; margin: 0 auto; max-width: 40rem; padding: 1rem; line-height: 1.6; }
+header h1 { font-size: 1.4rem; }
+.note { color: #555; font-size: 0.8rem; }
+.alert { border: 2px solid #c00; padding: 0.5rem 1rem; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #999; padding: 0.3rem; text-align: left; }

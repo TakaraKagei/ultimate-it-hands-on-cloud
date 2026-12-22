@@ -21,11 +21,12 @@ flowchart LR
 | 章 | 案件 | 主なテーマ |
 |---|---|---|
 | [00 クラウド特化の始め方](00-start/index.md) | – | 案件の進め方、安全な練習環境、道具 |
+| [01 静的サイトを世界に届ける](01-web/index.md) | みなと市 防災情報サイト | 見積もり、S3・CloudFront・OAC、キャッシュ、Cloud CDN、OIDC |
 
 ほかの章は、順に公開していきます（予定は [カリキュラム](https://github.com/TakaraKagei/ultimate-it-hands-on-cloud/blob/main/3-documents/CLOUD_CURRICULUM.md)）。
 
 !!! info "公開状況"
 
-    いまは、00章を公開しています。
+    いまは、00章と、01章の一部を公開しています。
 
 登場する会社・人物・団体は架空のもので、実在のものとは関係ありません。

@@ -6,5 +6,7 @@ lessons:
   C01-START-001: 2-materials/lessons/cloud/00-start/01-guide.md
   C01-START-002: 2-materials/lessons/cloud/00-start/02-safe-account.md
   C01-START-003: 2-materials/lessons/cloud/00-start/03-tools.md
+  C01-WEB-001: 2-materials/lessons/cloud/01-web/01-requirements.md
+  C01-WEB-002: 2-materials/lessons/cloud/01-web/02-console.md
 
 renamed: {}

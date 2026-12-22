@@ -6,6 +6,8 @@
 import os
 import re
 import shlex
+import importlib
+import sys
 from pathlib import Path
 
 import yaml
@@ -198,3 +200,22 @@ def option(cmd, *names):
             elif w.startswith(n + "="):
                 values.append(w.split("=", 1)[1])
     return values
+
+
+def load(name: str, folder: Path | None = None):
+    """学習者のフォルダから、モジュール name（例："estimate"）を新しく読み込む。"""
+    folder = folder or TARGET
+    top = name.split(".")[0]
+    for key in [k for k in sys.modules if k == top or k.startswith(top + ".")]:
+        del sys.modules[key]
+    sys.path.insert(0, str(folder))
+    try:
+        return importlib.import_module(name)
+    except SyntaxError as e:
+        raise AssertionError(f"{e.filename} の {e.lineno}行目に、書き方の誤りがあります") from None
+    except ModuleNotFoundError as e:
+        if e.name == top:
+            raise AssertionError(f"{name}.py が見つかりません") from None
+        raise
+    finally:
+        sys.path.remove(str(folder))

@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: C01-WEB-002-H1
+lesson: C01-WEB-002
+target: 01-web/02-console
+solution: 2-materials/answers/cloud/web/C01-WEB-002
+files:
+  - verify.sh

@@ -22,3 +22,16 @@
 | <span class="term-star">★</span>状態のロック（State locking） | 2人が同時に`apply`して状態ファイルを壊さないように、使っている間は鍵をかけること | [道具をそろえる](../cloud/00-start/03-tools.md) |
 | ☆ADC（Application Default Credentials） | Google Cloudで、プログラムやTerraformが自動で探して使う認証情報 | [道具をそろえる](../cloud/00-start/03-tools.md) |
 | ☆gcloudの構成（Configuration） | gcloudの、プロジェクト・リージョン・アカウントの組。切り替えて使う | [道具をそろえる](../cloud/00-start/03-tools.md) |
+
+## 01 静的サイトを世界に届ける
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>CDN（Content Delivery Network） | 世界中のエッジにコンテンツのコピーを置き、近くから配る仕組み。AWSはCloudFront、Google CloudはCloud CDN | [要件と設計：落ちない防災情報サイト](../cloud/01-web/01-requirements.md) |
+| <span class="term-star">★</span>オリジン（Origin） | CDNが、コピーを取りに行く配信の元。S3やCloud Storage、ロードバランサーなど | [要件と設計：落ちない防災情報サイト](../cloud/01-web/01-requirements.md) |
+| <span class="term-star">★</span>TTL（Time To Live） | キャッシュしたコピーを、配ってよい時間 | [要件と設計：落ちない防災情報サイト](../cloud/01-web/01-requirements.md) |
+| <span class="term-star">★</span>無効化（Invalidation） | CDNのエッジにあるコピーを、TTLを待たずに消すこと | [要件と設計：落ちない防災情報サイト](../cloud/01-web/01-requirements.md) |
+| ☆OAC（Origin Access Control） | CloudFrontだけが、非公開のS3を読めるようにする仕組み | [要件と設計：落ちない防災情報サイト](../cloud/01-web/01-requirements.md) |
+| <span class="term-star">★</span>ディストリビューション（Distribution） | CloudFrontの配信の設定の単位。ドメイン名（`d....cloudfront.net`）が1つ付く | [コンソールで作る：非公開のS3とCloudFront](../cloud/01-web/02-console.md) |
+| <span class="term-star">★</span>キャッシュポリシー（Cache policy） | TTLと、キャッシュのキー（URLのほかに、ヘッダーやクエリを含めるか）を決める設定 | [コンソールで作る：非公開のS3とCloudFront](../cloud/01-web/02-console.md) |
+| ☆ビヘイビア（Cache behavior） | パスのパターンごとに、オリジン・キャッシュポリシー・HTTPSの扱いを決める設定 | [コンソールで作る：非公開のS3とCloudFront](../cloud/01-web/02-console.md) |

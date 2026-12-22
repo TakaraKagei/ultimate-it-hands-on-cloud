@@ -21,6 +21,11 @@ nav = [
       "cloud/00-start/02-safe-account.md",
       "cloud/00-start/03-tools.md",
     ] },
+    { "01 静的サイトを世界に届ける" = [
+      "cloud/01-web/index.md",
+      "cloud/01-web/01-requirements.md",
+      "cloud/01-web/02-console.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]
