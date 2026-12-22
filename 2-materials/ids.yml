@@ -19,5 +19,6 @@ lessons:
   C01-CNTR-001: 2-materials/lessons/cloud/03-cntr/01-requirements.md
   C01-CNTR-002: 2-materials/lessons/cloud/03-cntr/02-cloudrun.md
   C01-CNTR-003: 2-materials/lessons/cloud/03-cntr/03-ecs.md
+  C01-CNTR-004: 2-materials/lessons/cloud/03-cntr/04-cicd.md
 
 renamed: {}

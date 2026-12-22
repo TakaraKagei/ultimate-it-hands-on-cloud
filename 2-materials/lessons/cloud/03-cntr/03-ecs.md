@@ -275,4 +275,4 @@ aws logs describe-log-groups --log-group-name-prefix /ecs/uitho --query 'logGrou
 
 !!! next "次のレベル"
 
-    次のレッスン（準備中）では、GitHub ActionsからOIDCで、両方のクラウドにビルドとデプロイを自動で行い、失敗したら戻す仕組みを作ります。
+    次のレッスンでは、GitHub ActionsからOIDCで、両方のクラウドにビルドとデプロイを自動で行い、失敗したら戻す仕組みを作ります。

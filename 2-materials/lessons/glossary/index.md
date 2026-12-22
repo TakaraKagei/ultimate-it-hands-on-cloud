@@ -86,3 +86,7 @@
 | <span class="term-star">★</span>実行ロールとタスクロール | 実行ロールはECSがタスクを起動するため、タスクロールはアプリが動くあいだに使う | [ECS on Fargateで作る：ECR・ALB・2つのロール](../cloud/03-cntr/03-ecs.md) |
 | ☆サーキットブレーカー（ECS） | デプロイの失敗を見つけて、自動で止めたり戻したりする仕組み | [ECS on Fargateで作る：ECR・ALB・2つのロール](../cloud/03-cntr/03-ecs.md) |
 | ☆イメージスキャン | イメージの中のパッケージに、知られた脆弱性がないかを調べる仕組み | [ECS on Fargateで作る：ECR・ALB・2つのロール](../cloud/03-cntr/03-ecs.md) |
+| <span class="term-star">★</span>CI/CD | 変更を自動で試し（CI）、自動で届ける（CD）仕組み | [CI/CDで届ける：試験・両方のクラウドへのリリース・自動で戻す](../cloud/03-cntr/04-cicd.md) |
+| <span class="term-star">★</span>iam:PassRole | AWSのサービスに、あるロールを使わせる権限。渡せるロールを必ず絞る | [CI/CDで届ける：試験・両方のクラウドへのリリース・自動で戻す](../cloud/03-cntr/04-cicd.md) |
+| ☆concurrency（GitHub Actions） | 同じグループのワークフローを、同時に1つだけ動かす設定 | [CI/CDで届ける：試験・両方のクラウドへのリリース・自動で戻す](../cloud/03-cntr/04-cicd.md) |
+| ☆rolloutState（ECS） | デプロイの状態。`IN_PROGRESS`・`COMPLETED`・`FAILED` | [CI/CDで届ける：試験・両方のクラウドへのリリース・自動で戻す](../cloud/03-cntr/04-cicd.md) |

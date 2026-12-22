@@ -22,14 +22,13 @@
 | `C01-CNTR-001` | [要件と設計：Dockerfileのレビューと動かす場所](01-requirements.md) | 必須 | 150分 | 無料（手元のDockerを使う） |
 | `C01-CNTR-002` | [Cloud Runで作る：Artifact Registry・Secret Manager](02-cloudrun.md) | 必須 | 180分 | ほぼ0円（無料枠の中） |
 | `C01-CNTR-003` | [ECS on Fargateで作る：ECR・ALB・2つのロール](03-ecs.md) | 必須 | 240分 | 約12円／時間 |
+| `C01-CNTR-004` | [CI/CDで届ける：試験・両方のクラウドへのリリース・自動で戻す](04-cicd.md) | 必須 | 240分 | 約12円／時間 |
 
 ```mermaid
 flowchart LR
-  A["001 要件と設計<br>Dockerfileのレビュー"] --> B["002 Cloud Run<br>gcloud"] --> C["003 ECS on Fargate<br>Terraform"]
+  A["001 要件と設計<br>Dockerfileのレビュー"] --> B["002 Cloud Run<br>gcloud"] --> C["003 ECS on Fargate<br>Terraform"] --> D["004 CI/CD<br>GitHub Actions"]
 ```
 
 !!! tip "初級・中級とのつながり"
 
     中級のコンテナ（Dockerfile、イメージ、レイヤー）、セキュリティ（最小権限、秘密の扱い）、HTTP（状態コード、ヘルスチェック）の知識を使います。
-
-ほかのレッスン（CI/CDで届ける）は、順に公開していきます。
