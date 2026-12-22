@@ -1,0 +1,67 @@
+# 教材のチェックと公開（公開元リポジトリでのみ動く）
+name: site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # 学習者のForkでは動かさない（Forkでは learner-checks.yml が動く）
+    if: github.repository == 'TakaraKagei/ultimate-it-hands-on-cloud'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 教材の構造チェック（ID・front matter・答え合わせファイル）
+        run: python 2-materials/tools/check_content.py
+      - name: 演習のチェック（模範解答が合格し、雛形が不合格になるか）
+        run: python 2-materials/tools/check_exercises.py
+      - name: サイトのビルド（内部リンク切れも検出）
+        run: zensical build --strict --clean
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - name: 文章のチェック（markdownlint・textlint）
+        run: npm run lint
+
+  deploy:
+    if: github.repository == 'TakaraKagei/ultimate-it-hands-on-cloud' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: zensical build --clean
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
+        id: deployment

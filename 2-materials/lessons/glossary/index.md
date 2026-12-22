@@ -1,0 +1,24 @@
+# 用語辞典
+
+クラウド編の各レッスンの「覚えておく言葉」をまとめたページです。詳しい説明は、「学ぶページ」のレッスンで確認しましょう。
+
+- <span class="term-star">★</span> 説明できる：自分の言葉で説明できるようにする用語
+- ☆ 聞いたことがある：名前と大まかな位置づけが分かればよい用語
+
+このページは `tools/build_glossary.py` で自動で作っています。直接編集せず、各レッスンの表を直してください。
+
+## 00 クラウド特化の始め方
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>非機能要件（Non-functional requirement） | 性能・可用性・セキュリティ・費用・運用など、「どのくらい・どのように」の要件 | [案件の進め方とこのコースの歩き方](../cloud/00-start/01-guide.md) |
+| <span class="term-star">★</span>制約（Constraint） | 期限・予算の上限・扱わないデータなど、変えられない条件 | [案件の進め方とこのコースの歩き方](../cloud/00-start/01-guide.md) |
+| ☆Well-Architected Framework | AWSとGoogle Cloudが公開している、よい設計の考え方と点検の観点 | [案件の進め方とこのコースの歩き方](../cloud/00-start/01-guide.md) |
+| <span class="term-star">★</span>ルートユーザー（Root user） | AWSのアカウントを作った、何でもできる人。MFAを付け、ふだんは使わない | [安全な練習環境を作る](../cloud/00-start/02-safe-account.md) |
+| <span class="term-star">★</span>予算アラート（Budget alert） | 費用が決めた金額を超えそう・超えたときに届く知らせ。使うのは止めない | [安全な練習環境を作る](../cloud/00-start/02-safe-account.md) |
+| <span class="term-star">★</span>タグ・ラベル（Tag / Label） | リソースに付ける「キー＝値」の印。探す・集計する・権限を分けるのに使う | [安全な練習環境を作る](../cloud/00-start/02-safe-account.md) |
+| ☆IAM Identity Center | AWSで、人に一時的な認証情報を渡してログインさせる仕組み | [安全な練習環境を作る](../cloud/00-start/02-safe-account.md) |
+| <span class="term-star">★</span>リモートの状態ファイル（Remote state） | Terraformの状態ファイルを、S3やCloud Storageなどの共有の場所に置くこと | [道具をそろえる](../cloud/00-start/03-tools.md) |
+| <span class="term-star">★</span>状態のロック（State locking） | 2人が同時に`apply`して状態ファイルを壊さないように、使っている間は鍵をかけること | [道具をそろえる](../cloud/00-start/03-tools.md) |
+| ☆ADC（Application Default Credentials） | Google Cloudで、プログラムやTerraformが自動で探して使う認証情報 | [道具をそろえる](../cloud/00-start/03-tools.md) |
+| ☆gcloudの構成（Configuration） | gcloudの、プロジェクト・リージョン・アカウントの組。切り替えて使う | [道具をそろえる](../cloud/00-start/03-tools.md) |

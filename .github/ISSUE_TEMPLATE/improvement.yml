@@ -1,0 +1,14 @@
+name: 改善の提案
+description: 分かりにくい説明、追加してほしい内容などを提案します
+labels: ["改善"]
+body:
+  - type: input
+    id: lesson
+    attributes:
+      label: 教材ID（あれば）
+  - type: textarea
+    id: idea
+    attributes:
+      label: 提案の内容
+    validations:
+      required: true

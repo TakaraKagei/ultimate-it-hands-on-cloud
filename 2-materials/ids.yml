@@ -1,0 +1,10 @@
+# レッスンIDの台帳（3-documents/PROJECT_RULES.md 8章）
+# 一度公開したIDは変更しない。分割・統合したときは renamed に旧ID→新IDを記録する。
+# 2-materials/tools/check_content.py が、教材のfront matterと突き合わせて検査する。
+
+lessons:
+  C01-START-001: 2-materials/lessons/cloud/00-start/01-guide.md
+  C01-START-002: 2-materials/lessons/cloud/00-start/02-safe-account.md
+  C01-START-003: 2-materials/lessons/cloud/00-start/03-tools.md
+
+renamed: {}

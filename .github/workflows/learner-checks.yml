@@ -1,0 +1,26 @@
+# 学習者のFork用：Pull Requestで変更した演習の check.py を実行する
+name: learner-checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exercises:
+    # 公開元では動かさない（公開元では site.yml がチェックする）
+    if: github.repository != 'TakaraKagei/ultimate-it-hands-on-cloud'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 変更した演習の動作確認
+        run: python 2-materials/tools/check_exercises.py --changed "origin/${{ github.base_ref || 'main' }}"

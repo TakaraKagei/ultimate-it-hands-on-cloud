@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% if page.meta and page.meta.id %}
+  <div class="lesson-badges">
+    <span class="lesson-id">{{ page.meta.id }}</span>
+    {% if page.meta.required == false %}
+      <span class="badge badge-optional">任意</span>
+    {% else %}
+      <span class="badge badge-required">必須</span>
+    {% endif %}
+    {% if page.meta.time_min %}<span class="badge">約{{ page.meta.time_min }}分</span>{% endif %}
+    {% if page.meta.cost %}<span class="badge">費用：{{ page.meta.cost }}</span>{% endif %}
+    {% if page.meta.env %}<span class="badge">環境：{{ page.meta.env | join(" / ") }}</span>{% endif %}
+  </div>
+  {% endif %}
+
+  {{ super() }}
+
+  {% if page.meta and page.meta.checked %}
+  <div class="lesson-meta">
+    <p>最終確認日：{{ page.meta.checked }}
+    {% if page.meta.versions %}
+      ／ 確認したバージョン：{% for k, v in page.meta.versions|items %}{{ k }} {{ v }}{% if not loop.last %}、{% endif %}{% endfor %}
+    {% endif %}
+    </p>
+    {% if page.meta.sources %}
+    <p>公式資料：
+      {% for s in page.meta.sources %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>{% if not loop.last %} ／ {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+  </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+name: 教材の誤りを報告する
+description: 内容の誤り、動かないコマンド、リンク切れなどを報告します
+labels: ["誤り"]
+body:
+  - type: input
+    id: lesson
+    attributes:
+      label: 教材ID
+      placeholder: C01-NET-003
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 何が起きたか
+      description: 実行したコマンド、表示されたエラー、期待していた結果を書いてください
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 環境
+      placeholder: macOS 26 / Python 3.14 / Zensical 0.1.7

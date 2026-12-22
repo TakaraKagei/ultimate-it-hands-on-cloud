@@ -1,0 +1,115 @@
+/* =========================================================
+   色ルール（spec/PROJECT_RULES.md 4章）
+   必須=緑 / 補足=青(info) / 注意=橙(warning) / 背景=灰 / 次のレベル=紫
+   色の意味はページごとに変えない。必ずラベル・アイコンを併用する。
+   ========================================================= */
+:root {
+  --uitho-essential: #2e7d32;
+  --uitho-history: #6b6b6b;
+  --uitho-next: #7b1fa2;
+}
+
+/* 本文を読みやすく（行間・最大幅） */
+.md-typeset { font-size: 0.82rem; line-height: 1.85; }
+.md-typeset p { margin: 0.8em 0; }
+.md-grid { max-width: 72rem; }
+
+/* ---- カスタム枠：ここが大事（緑） ---- */
+.md-typeset .admonition.essential,
+.md-typeset details.essential { border-color: var(--uitho-essential); }
+.md-typeset .essential > .admonition-title,
+.md-typeset .essential > summary { background-color: rgb(46 125 50 / 10%); }
+.md-typeset .essential > .admonition-title::before,
+.md-typeset .essential > summary::before {
+  background-color: var(--uitho-essential);
+  -webkit-mask-image: var(--md-admonition-icon--success);
+          mask-image: var(--md-admonition-icon--success);
+}
+
+/* ---- カスタム枠：背景・歴史（灰） ---- */
+.md-typeset .admonition.history,
+.md-typeset details.history { border-color: var(--uitho-history); }
+.md-typeset .history > .admonition-title,
+.md-typeset .history > summary { background-color: rgb(107 107 107 / 10%); }
+.md-typeset .history > .admonition-title::before,
+.md-typeset .history > summary::before {
+  background-color: var(--uitho-history);
+  -webkit-mask-image: var(--md-admonition-icon--quote);
+          mask-image: var(--md-admonition-icon--quote);
+}
+
+/* ---- カスタム枠：次のレベル（紫） ---- */
+.md-typeset .admonition.next,
+.md-typeset details.next { border-color: var(--uitho-next); }
+.md-typeset .next > .admonition-title,
+.md-typeset .next > summary { background-color: rgb(123 31 162 / 10%); }
+.md-typeset .next > .admonition-title::before,
+.md-typeset .next > summary::before {
+  background-color: var(--uitho-next);
+  -webkit-mask-image: var(--md-admonition-icon--tip);
+          mask-image: var(--md-admonition-icon--tip);
+}
+
+/* ---- 考えてみよう（色なし・アイコンのみ） ---- */
+.md-typeset .admonition.question,
+.md-typeset details.question { border-color: var(--md-default-fg-color--lighter); }
+.md-typeset .question > .admonition-title,
+.md-typeset .question > summary { background-color: var(--md-default-fg-color--lightest); }
+.md-typeset .question > .admonition-title::before,
+.md-typeset .question > summary::before { background-color: var(--md-default-fg-color--light); }
+
+/* ---- 案件の場面（色なし・左の太い線とアイコン）：Issueや依頼の形で、解く問題を示す ---- */
+.md-typeset .admonition.case,
+.md-typeset details.case { border-color: var(--md-default-fg-color--light); border-left-width: 0.3rem; }
+.md-typeset .case > .admonition-title,
+.md-typeset .case > summary { background-color: var(--md-default-fg-color--lightest); }
+.md-typeset .case > .admonition-title::before,
+.md-typeset .case > summary::before {
+  background-color: var(--md-default-fg-color--light);
+  -webkit-mask-image: var(--md-admonition-icon--abstract);
+          mask-image: var(--md-admonition-icon--abstract);
+}
+
+/* ---- 例え（色なし・アイコンのみ）：例えと「例えが合わないところ」 ---- */
+.md-typeset .admonition.analogy,
+.md-typeset details.analogy { border-color: var(--md-default-fg-color--lighter); }
+.md-typeset .analogy > .admonition-title,
+.md-typeset .analogy > summary { background-color: var(--md-default-fg-color--lightest); }
+.md-typeset .analogy > .admonition-title::before,
+.md-typeset .analogy > summary::before {
+  background-color: var(--md-default-fg-color--light);
+  -webkit-mask-image: var(--md-admonition-icon--example);
+          mask-image: var(--md-admonition-icon--example);
+}
+
+/* ---- レッスン上部のバッジ ---- */
+.lesson-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; font-size: 0.68rem; }
+.lesson-badges .lesson-id { font-family: var(--md-code-font-family); font-weight: 700; padding: 0.1rem 0.5rem; background: var(--md-code-bg-color); border-radius: 0.2rem; }
+.lesson-badges .badge { padding: 0.1rem 0.5rem; border-radius: 1rem; border: 1px solid var(--md-default-fg-color--lighter); }
+.lesson-badges .badge-required { border-color: var(--uitho-essential); color: var(--uitho-essential); font-weight: 700; }
+.lesson-badges .badge-optional { border-color: var(--md-default-fg-color--light); }
+
+/* ---- 用語の★（説明できる）/☆（聞いたことがある） ---- */
+.md-typeset .term-star { color: var(--uitho-essential); font-weight: 700; }
+
+/* ---- ページ下部：確認日・出典 ---- */
+.lesson-meta {
+  margin-top: 2.5rem; padding-top: 0.6rem;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+  font-size: 0.68rem; color: var(--md-default-fg-color--light);
+}
+.lesson-meta p { margin: 0.2em 0; }
+
+/* 案件の場面・例えは「色なし」。テーマの既定の背景色（青み）を消して、補足（青）と区別する */
+.md-typeset .admonition.case, .md-typeset details.case,
+.md-typeset .admonition.analogy, .md-typeset details.analogy {
+  background-color: var(--md-default-bg-color);
+  box-shadow: none;
+}
+.md-typeset .admonition.case, .md-typeset details.case,
+.md-typeset .admonition.analogy, .md-typeset details.analogy {
+  border: 1px solid var(--md-default-fg-color--lighter);
+}
+.md-typeset .admonition.case, .md-typeset details.case {
+  border-left: 0.3rem solid var(--md-default-fg-color--light);
+}

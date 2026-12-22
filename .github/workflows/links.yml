@@ -1,0 +1,21 @@
+# 外部リンク（公式ドキュメントなど）のリンク切れを週1回チェックする
+name: links
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lychee:
+    if: github.repository == 'TakaraKagei/ultimate-it-hands-on-cloud'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: --no-progress --exclude "^http://localhost" "2-materials/lessons/**/*.md" "2-materials/answers/**/*.md" "3-documents/**/*.md"
+          fail: true

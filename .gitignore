@@ -1,0 +1,46 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# サイトのビルド結果・キャッシュ
+/site/
+.cache/
+
+# Node（textlint / markdownlint）
+node_modules/
+
+# 秘密情報（絶対にコミットしない）
+.env
+.env.*
+!.env.example
+
+# 学習者の個人メモ・進捗（Forkにpushしない）
+1-workspace/progress/*
+!1-workspace/progress/README.md
+!1-workspace/progress/TEMPLATE.md
+
+# Claude Code の個人設定
+.claude/settings.local.json
+CLAUDE.local.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 演習で作るデータベース・出力
+*.db
+.mypy_cache/
+
+# Terraform（state は秘密を含むことがある。プランの出力も残さない）
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+tfplan
+*.tfplan
+crash.log
+# 学習者が自分の値を書くファイル（アカウントIDなど）
+*.auto.tfvars
+terraform.tfvars

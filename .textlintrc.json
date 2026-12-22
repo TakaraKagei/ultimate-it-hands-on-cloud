@@ -1,0 +1,47 @@
+{
+  "rules": {
+    "preset-ja-technical-writing": {
+      "sentence-length": {
+        "max": 100
+      },
+      "max-comma": {
+        "max": 4
+      },
+      "max-ten": {
+        "max": 4
+      },
+      "ja-no-mixed-period": false,
+      "no-exclamation-question-mark": false,
+      "ja-no-weak-phrase": false,
+      "no-doubled-joshi": {
+        "strict": false,
+        "allow": [
+          "も",
+          "や",
+          "か"
+        ]
+      },
+      "ja-no-successive-word": {
+        "allowOnomatopee": true
+      },
+      "no-mix-dearu-desumasu": {
+        "preferInHeader": "",
+        "preferInBody": "ですます",
+        "preferInList": "",
+        "strict": false
+      },
+      "ja-unnatural-alphabet": {
+        "allow": [
+          "a",
+          "i",
+          "u",
+          "e",
+          "o",
+          "n",
+          "/[A-Z]/",
+          "k"
+        ]
+      }
+    }
+  }
+}

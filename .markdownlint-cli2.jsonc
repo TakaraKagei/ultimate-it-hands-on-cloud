@@ -1,0 +1,16 @@
+{
+  // 教材向けの markdownlint 設定
+  "config": {
+    "default": true,
+    "MD013": false,          // 行の長さ（日本語の文章では制限しない）
+    "MD033": false,          // HTML（<span class="term-star"> などを使う）
+    "MD046": false,          // コードブロックの書式（枠の中のインデントと衝突するため）
+    "MD041": false,          // 1行目の見出し（front matter のあとに見出しを置く）
+    "MD024": { "siblings_only": true },
+    "MD025": { "front_matter_title": "" },  // front matter の title と本文の見出しを両方使う
+    "MD036": false,          // 強調を見出しの代わりに使う（「確認：」など）
+    "MD051": false,          // 見出しアンカー（attr_list の { #id } を認識できないため。リンク切れはサイトのビルドで検出）
+    "MD060": false           // 表の区切り記号のスタイル
+  },
+  "ignores": ["node_modules/**", "site/**"]
+}
