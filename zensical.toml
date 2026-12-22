@@ -27,6 +27,7 @@ nav = [
       "cloud/01-web/02-console.md",
       "cloud/01-web/03-terraform.md",
       "cloud/01-web/04-gcp.md",
+      "cloud/01-web/05-cicd.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

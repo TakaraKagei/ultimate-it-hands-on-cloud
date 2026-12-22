@@ -42,3 +42,7 @@
 | ☆バックエンドバケット（Backend bucket） | Google Cloudのロードバランサーの後ろに、Cloud Storageのバケットをつなぐ設定 | [Google Cloudで作る：Cloud StorageとロードバランサーとCloud CDN](../cloud/01-web/04-gcp.md) |
 | ☆転送ルール（Forwarding rule） | IPアドレスとポートで受けたリクエストを、プロキシに渡す設定。時間で料金がかかる | [Google Cloudで作る：Cloud StorageとロードバランサーとCloud CDN](../cloud/01-web/04-gcp.md) |
 | ☆ログバケットとシンク（Log bucket / Sink） | Cloud Loggingの記録の置き場所と、記録を選んで送る決まり | [Google Cloudで作る：Cloud StorageとロードバランサーとCloud CDN](../cloud/01-web/04-gcp.md) |
+| <span class="term-star">★</span>OIDC（OpenID Connect） | 「だれか」を証明するトークンを発行・確かめるための標準の仕組み | [GitHub Actionsから届ける：キーを持たないデプロイ（OIDC）](../cloud/01-web/05-cicd.md) |
+| ☆一時的な認証情報 | 期限（1時間など）が来ると使えなくなる鍵。漏れても被害が小さい | [GitHub Actionsから届ける：キーを持たないデプロイ（OIDC）](../cloud/01-web/05-cicd.md) |
+| ☆Workload Identity連携 | Google Cloudで、外のサービス（GitHubなど）のトークンを、Google Cloudの権限に交換する仕組み | [GitHub Actionsから届ける：キーを持たないデプロイ（OIDC）](../cloud/01-web/05-cicd.md) |
+| ☆カスタムロール | 必要な権限だけを選んで作る、自分専用の役割 | [GitHub Actionsから届ける：キーを持たないデプロイ（OIDC）](../cloud/01-web/05-cicd.md) |

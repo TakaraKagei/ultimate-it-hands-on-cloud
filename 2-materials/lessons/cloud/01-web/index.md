@@ -24,6 +24,7 @@
 | `C01-WEB-002` | [コンソールで作る：非公開のS3とCloudFront](02-console.md) | 必須 | 120分 | ほぼ0円 |
 | `C01-WEB-003` | [Terraformで作る：ヘッダー・ログ・エラーページまで](03-terraform.md) | 必須 | 180分 | ほぼ0円 |
 | `C01-WEB-004` | [Google Cloudで作る：Cloud StorageとロードバランサーとCloud CDN](04-gcp.md) | 必須 | 180分 | 約4円／時間 |
+| `C01-WEB-005` | [GitHub Actionsから届ける：キーを持たないデプロイ（OIDC）](05-cicd.md) | 必須 | 180分 | 03と04の分 |
 
 ```mermaid
 flowchart LR
