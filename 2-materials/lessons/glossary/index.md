@@ -38,3 +38,7 @@
 | <span class="term-star">★</span>セキュリティヘッダー（Security headers） | HSTSなど、ブラウザに安全な動きをさせるためのHTTPのレスポンスヘッダー | [Terraformで作る：ヘッダー・ログ・エラーページまで](../cloud/01-web/03-terraform.md) |
 | ☆レスポンスヘッダーポリシー（Response headers policy） | CloudFrontが、応答にヘッダーを足したり消したりする設定 | [Terraformで作る：ヘッダー・ログ・エラーページまで](../cloud/01-web/03-terraform.md) |
 | ☆プロバイダーの別名（Provider alias） | 同じプロバイダーを、別のリージョンなどの設定で、もう1つ使うための名前 | [Terraformで作る：ヘッダー・ログ・エラーページまで](../cloud/01-web/03-terraform.md) |
+| <span class="term-star">★</span>ロードバランサー（Load balancer） | 入口で受けたリクエストを、後ろの置き場所や複数のサーバーに振り分ける仕組み | [Google Cloudで作る：Cloud StorageとロードバランサーとCloud CDN](../cloud/01-web/04-gcp.md) |
+| ☆バックエンドバケット（Backend bucket） | Google Cloudのロードバランサーの後ろに、Cloud Storageのバケットをつなぐ設定 | [Google Cloudで作る：Cloud StorageとロードバランサーとCloud CDN](../cloud/01-web/04-gcp.md) |
+| ☆転送ルール（Forwarding rule） | IPアドレスとポートで受けたリクエストを、プロキシに渡す設定。時間で料金がかかる | [Google Cloudで作る：Cloud StorageとロードバランサーとCloud CDN](../cloud/01-web/04-gcp.md) |
+| ☆ログバケットとシンク（Log bucket / Sink） | Cloud Loggingの記録の置き場所と、記録を選んで送る決まり | [Google Cloudで作る：Cloud StorageとロードバランサーとCloud CDN](../cloud/01-web/04-gcp.md) |

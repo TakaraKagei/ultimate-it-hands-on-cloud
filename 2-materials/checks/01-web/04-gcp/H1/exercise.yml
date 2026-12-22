@@ -1,0 +1,14 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: C01-WEB-004-H1
+lesson: C01-WEB-004
+target: 01-web/04-gcp
+solution: 2-materials/answers/cloud/web/C01-WEB-004
+files:
+  - infra/versions.tf
+  - infra/backend.tf
+  - infra/providers.tf
+  - infra/variables.tf
+  - infra/storage.tf
+  - infra/lb.tf
+  - infra/logging.tf
+  - infra/outputs.tf
