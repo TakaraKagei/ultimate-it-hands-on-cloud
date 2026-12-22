@@ -1,0 +1,283 @@
+---
+id: C01-WEB-003
+title: Terraformで作る：ヘッダー・ログ・エラーページまで
+level: クラウド
+area: 静的サイトを世界に届ける
+required: true
+time_min: 180
+cost: ほぼ0円（S3に数KB、ログ数KB。CloudFrontは無料枠の中）
+clouds: [aws]
+env: [macOS, Linux, WSL2]
+checked: 2026-12-23
+sources:
+  - title: "Resource: aws_cloudfront_distribution（Terraform AWS Provider）"
+    url: "https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudfront_distribution"
+  - title: "Configure standard logging (v2)（CloudFront）"
+    url: "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logging.html"
+  - title: "Logs sent to Amazon S3（CloudWatch Logs）"
+    url: "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AWS-logs-infrastructure-V2-S3.html"
+  - title: "Restrict access to an Amazon S3 origin"
+    url: "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html"
+---
+
+# Terraformで作る：ヘッダー・ログ・エラーページまで
+
+## このページでできるようになること
+
+- 02のコンソールで作った構成を、Terraformのコードにできる
+- セキュリティヘッダー・エラーページ・アクセスの記録（標準ログv2）まで、コードで整えられる
+- 1つの構成の中で、リージョンの違うプロバイダー（東京とus-east-1）を使い分けられる
+- `plan`の差分なし、外からの確かめ、ログの到着まで確かめてから、納品できる状態と言える
+
+## このレッスンで使うファイル
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `01-web/site/` | 最初からある（`404.html`も入っている） |
+| `01-web/03-terraform/infra/` | 自分で作る（`C01-WEB-003-H1`）：8つの`.tf` |
+| `01-web/02-console/verify.sh` | 02で作ったもの。ここでも使う |
+
+## 作る前に
+
+| 項目 | 内容 |
+|---|---|
+| 費用の目安 | ほぼ0円。従量課金のCloudFront（無料枠の中）、S3に数KB、ログの配信と保存が数KB |
+| かかる時間 | `apply`に約3分、`destroy`に約4分（実際に作ったときの時間） |
+| 必要な権限 | S3・CloudFront・CloudWatch Logsのログ配信（us-east-1）を作れる人 |
+| 作るもの | 19個のリソース（バケット2つ、ディストリビューション、OAC、ポリシー類、ログの配信） |
+| 前提 | 00章で作った、状態ファイルのバケット |
+
+## 案件の場面
+
+!!! case "設計レビューでの指摘"
+
+    **先輩 真壁さん：** コンソールで作ったものを、うちのセキュリティのチェックリストで見たら、3つ足りなかった。
+    1つめは、ブラウザに「このサイトはHTTPSだけ」「ほかのサイトに埋め込ませない」と伝えるセキュリティヘッダー。2つめは、R8の「だれがいつ見たかを90日残す」アクセスの記録。3つめは、ないページで出るAWSの403の画面。市民向けの案内に替えたい。
+    全部Terraformで書いて、`plan`で差分がないところまで確かめよう。コンソールで作ったほうは消してね。
+
+## まずイメージをつかもう
+
+!!! analogy "例えると"
+
+    Terraformのコードは、**家の設計図と工事の記録を兼ねたもの**です。
+    - 設計図（`.tf`）を見れば、どこに何があるかが分かる。レビューもできる
+    - 同じ設計図で、もう1軒（本番）を同じように建てられる
+    - 工事の記録（状態ファイル）と本物を見比べて（`plan`）、勝手な改装を見つけられる
+
+    **例えが合わないところ：** 家の工事は順番を人が決めますが、Terraformは参照（`aws_s3_bucket.site.arn`のような書き方）から、作る順番を自分で決めます。バケットポリシーがディストリビューションのARNを参照すると、ディストリビューションを先に作ります。
+
+```mermaid
+flowchart TB
+  subgraph tokyo["東京（ap-northeast-1）"]
+    S[("site バケット<br>非公開・版を残す")]
+    L[("logs バケット<br>90日で消す")]
+  end
+  subgraph global["グローバル"]
+    CF["CloudFront<br>OAC・キャッシュ・ヘッダー<br>403→404ページ"]
+  end
+  subgraph use1["us-east-1"]
+    DS["ログ配信の<br>source / destination / delivery"]
+  end
+  CF -->|"OACで読む"| S
+  CF -.->|"アクセスの記録"| DS
+  DS -->|"JSONで書き込む"| L
+```
+
+## 仕組みを知ろう
+
+### 1. ファイルの分け方
+
+| ファイル | 書くこと |
+|---|---|
+| `versions.tf`・`backend.tf`・`providers.tf` | 00章と同じ土台。`providers.tf`に、us-east-1の別名のプロバイダーを足す |
+| `variables.tf` | 名前の頭、HTMLのTTL（0〜300秒の`validation`付き）、記録を残す日数 |
+| `s3.tf` | サイトのバケットと、OACのためのバケットポリシー |
+| `cloudfront.tf` | OAC、キャッシュポリシー、セキュリティヘッダー、ディストリビューション |
+| `logging.tf` | ログのバケット（期限付き）と、標準ログv2の配信 |
+| `outputs.tf` | ドメイン名、ディストリビューションID、バケット名 |
+
+### 2. セキュリティヘッダー
+
+レスポンスヘッダーポリシーで、CloudFrontが返すすべての応答にヘッダーを足します。
+
+| ヘッダー | 意味 |
+|---|---|
+| `Strict-Transport-Security` | 「このサイトには、これから1年HTTPSでだけつなぐ」とブラウザに覚えさせる |
+| `X-Content-Type-Options: nosniff` | ブラウザに、ファイルの種類を勝手に推測させない |
+| `X-Frame-Options: DENY` | ほかのサイトの中に埋め込ませない（なりすましの画面に使わせない） |
+| `Content-Security-Policy` | 読み込んでよい場所を、自分のサイトだけに限る |
+
+### 3. アクセスの記録（標準ログv2）
+
+CloudFrontのドキュメントによると、CloudWatchのAPIで標準ログを設定するときは、届け先がどこでも**us-east-1**を指定します。そこで、`provider "aws"`をもう1つ、`alias = "us_east_1"`で用意し、ログ配信の3つのリソースに`provider = aws.us_east_1`を付けます。届け先は東京のバケットにし、ライフサイクルで90日たったら消します（R8）。
+
+バケットポリシーがないと、AWSが自動でログ配信用のポリシーを作ります。Terraformで管理するときは、自動で書き換えられて`plan`に差分が出ないよう、同じ内容を自分で書いておきます。
+
+### 覚えておく言葉
+
+| 用語 | 意味 |
+|---|---|
+| <span class="term-star">★</span>セキュリティヘッダー（Security headers） | HSTSなど、ブラウザに安全な動きをさせるためのHTTPのレスポンスヘッダー |
+| ☆レスポンスヘッダーポリシー（Response headers policy） | CloudFrontが、応答にヘッダーを足したり消したりする設定 |
+| ☆プロバイダーの別名（Provider alias） | 同じプロバイダーを、別のリージョンなどの設定で、もう1つ使うための名前 |
+
+!!! question "考えてみよう　`C01-WEB-003-Q1`"
+
+    サイトのバケットにはバージョニングを付け、`force_destroy`は付けませんでした。ログのバケットには`force_destroy = true`を付けました。
+
+    - サイトのバケットに`force_destroy`を付けないのは、本番でどんな事故を防ぐためですか。
+    - その代わり、練習の片付けで何が起きるでしょう（片付けの節で、実際に起きたことを確かめましょう）。
+
+## 自分で書いてみよう　`C01-WEB-003-H1`
+
+**作るファイル：** `01-web/03-terraform/infra/`の8つの`.tf`
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/01-web/03-terraform/infra
+cd ~/ultimate-it-hands-on-cloud/1-workspace/01-web/03-terraform/infra
+touch versions.tf backend.tf providers.tf variables.tf s3.tf cloudfront.tf logging.tf outputs.tf
+```
+
+<!-- design:01-web/03-terraform/infra -->
+**`infra/`の設計**
+
+1. `versions.tf`：00章と同じ。バケット名を世界で1つにするため、`hashicorp/random`（`~> 3.0`）も足す。
+2. `backend.tf`：`backend "s3"`に`key = "01-web/terraform.tfstate"`・`region`・`encrypt`・`use_lockfile`。`bucket`は書かず、`terraform init -backend-config="bucket=..."`で渡す。
+3. `providers.tf`：東京のプロバイダーと、`alias = "us_east_1"`のプロバイダー。どちらにも`default_tags`（`project = "uitho-cloud"`）。
+4. `variables.tf`：`name`（既定`uitho-minato`）、`html_ttl`（既定60。`validation`で0〜300）、`log_retention_days`（既定90）。
+5. `s3.tf`：
+    - `random_id`（3バイト）を使った名前の、サイトのバケット
+    - 公開をふさぐ設定（4つすべて`true`）、`BucketOwnerEnforced`、バージョニング、暗号化
+    - `aws_iam_policy_document`で、`cloudfront.amazonaws.com`に`s3:GetObject`だけを許す
+    - 条件は、`AWS:SourceArn`がこのディストリビューションであること。これをバケットポリシーにする
+6. `cloudfront.tf`：
+    - OAC（`s3`・`always`・`sigv4`）
+    - HTML用のキャッシュポリシー（`default_ttl = var.html_ttl`、`max_ttl = 300`、Cookie・ヘッダー・クエリはキーに入れない、gzipとbrotli）
+    - `data "aws_cloudfront_cache_policy"`で`Managed-CachingOptimized`を引く
+    - レスポンスヘッダーポリシー（HSTS 1年・サブドメインも、`nosniff`、`DENY`、Referrer-Policy、CSP）
+    - ディストリビューション：`default_root_object`と、オリジン（`bucket_regional_domain_name`とOAC）
+    - 既定のビヘイビア（HTML用）と、`/css/*`のビヘイビア（CachingOptimized）。どちらも`redirect-to-https`・`compress`・ヘッダーポリシー付き
+    - `custom_error_response`で、403を404の`/404.html`にする（エラーのキャッシュは10秒）
+    - 証明書は`cloudfront_default_certificate`
+7. `logging.tf`：
+    - ログのバケット（`force_destroy = true`、公開をふさぐ、`BucketOwnerEnforced`）。ライフサイクルで`log_retention_days`日に消す
+    - バケットポリシーで、`delivery.logs.amazonaws.com`に`s3:PutObject`を許す
+    - 条件は、`aws:SourceAccount`が自分（`data "aws_caller_identity"`）であること
+    - もう1つの条件は、`aws:SourceArn`が`arn:aws:logs:us-east-1:<自分>:delivery-source:*`であること
+    - ログの配信の3つのリソースを、`provider = aws.us_east_1`で作る
+    - 3つは、`aws_cloudwatch_log_delivery_source`・`_destination`・`aws_cloudwatch_log_delivery`
+    - `_source`の`log_type`は`ACCESS_LOGS`
+    - `_destination`は、`output_format = "json"`で、届け先をログのバケットにする
+8. `outputs.tf`：`domain`・`distribution_id`・`site_bucket`・`logs_bucket`。
+<!-- /design -->
+
+```bash
+cd ~/ultimate-it-hands-on-cloud/1-workspace
+python check.py C01-WEB-003-H1
+```
+
+合格したら、本物で作ります。02でコンソールから作ったものは、先に消しておきましょう。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud/1-workspace/01-web/03-terraform/infra
+terraform init -backend-config="bucket=自分の状態ファイルのバケット"
+terraform plan -out=tfplan
+terraform apply tfplan
+aws s3 sync ../../site "s3://$(terraform output -raw site_bucket)/" --delete
+```
+
+```text
+Plan: 19 to add, 0 to change, 0 to destroy.
+...
+aws_cloudfront_distribution.site: Creation complete after 2m51s [id=EDFDVBD6EXAMPLE]
+aws_cloudwatch_log_delivery.cloudfront: Creation complete after 2s
+Apply complete! Resources: 19 added, 0 changed, 0 destroyed.
+```
+
+### 確かめる
+
+```text
+$ curl -sI https://d111111abcdef8.cloudfront.net/
+HTTP/2 200
+x-frame-options: DENY
+referrer-policy: strict-origin-when-cross-origin
+content-security-policy: default-src 'self'; frame-ancestors 'none'
+x-content-type-options: nosniff
+strict-transport-security: max-age=31536000; includeSubDomains
+$ curl -s -D - https://d111111abcdef8.cloudfront.net/old/page.html
+HTTP/2 404
+x-cache: Error from cloudfront
+...<h1>ページが見つかりません</h1>
+$ terraform plan -detailed-exitcode
+No changes. Your infrastructure matches the configuration.
+```
+
+02の`verify.sh`も5つともOKでした（`DOMAIN`と`BUCKET`は、`terraform output -raw`で取り出す）。アクセスの記録は、見てから約2.5分後に、ログのバケットに届きました（1行が1つのJSON。IPアドレスは例の値に替えています）。
+
+```text
+AWSLogs/111122223333/CloudFront/EDFDVBD6EXAMPLE.2026-12-22-16.c09989e4.gz
+{"date": "2026-12-22", "time": "16:37:36", "x-edge-location": "KIX56-P5", "c-ip": "203.0.113.10",
+ "cs-method": "GET", "cs-uri-stem": "/shelters.html", "sc-status": "301", "x-edge-result-type": "Redirect"}
+```
+
+急ぎの更新は、CLIで無効化します。
+
+```bash
+aws cloudfront create-invalidation --distribution-id "$(terraform output -raw distribution_id)" --paths "/shelters.html" "/index.html"
+```
+
+!!! question "考えてみよう　`C01-WEB-003-Q2`"
+
+    アクセスの記録には、市民のIPアドレスが入っていました。
+
+    - IPアドレスは、個人情報として扱うべきだと思いますか。R8（不正アクセスの調査）と、守ることの釣り合いをどう考えますか。
+    - 記録のバケットを読める人を、だれにするべきですか。90日より長く残すと、どんな危険がありますか。
+
+## Claudeと答え合わせしよう
+
+```text
+C01-WEB-003-H1
+infra/ の Terraform を、セキュリティと運用の観点でレビューしてください。
+```
+
+!!! essential "ここが大事"
+
+    - コンソールで作ったものは、コードにしてレビューし、何度でも同じものを作れるようにする
+    - セキュリティヘッダー・エラーページ・アクセスの記録まで整えて、はじめて納品できる
+    - CloudFrontの標準ログv2の設定はus-east-1。プロバイダーの別名で使い分ける
+    - `apply`のあと、`plan`の差分なし・外からの確かめ・ログの到着まで確かめる
+
+## よくあるつまずき
+
+| 状況 | 確認すること |
+|---|---|
+| `validation`のエラー | `html_ttl`が0〜300の範囲か |
+| ログが届かない | 数分待つ。ログのバケットポリシーの`aws:SourceArn`が`us-east-1`の`delivery-source`か |
+| 2回目の`plan`で、バケットポリシーに差分が出る | ログのバケットのポリシーを、自分で書いているか（AWSの自動の書き換えと食い違っていないか） |
+| `destroy`で`BucketNotEmpty` | バージョニングしたバケットは、古い版まで消さないと消せない（片付けを見よう） |
+
+## 片付け
+
+実際に`terraform destroy`をすると、ディストリビューションは消えましたが、サイトのバケットで止まりました。
+
+```text
+aws_cloudfront_distribution.site: Destruction complete after 3m21s
+Error: deleting S3 Bucket (uitho-minato-site-xxxxxx): ... BucketNotEmpty: The bucket you tried
+to delete is not empty. You must delete all versions in the bucket.
+```
+
+バージョニングしたバケットは、古い版も消してから消します。**消すバケットの名前を、よく確かめてから**実行しましょう。
+
+```bash
+B=$(terraform output -raw site_bucket)     # 自分の練習用のバケットか、目で確かめる
+aws s3api list-object-versions --bucket "$B" --output json \
+  --query '{Objects: Versions[].{Key:Key,VersionId:VersionId}}' > versions.json
+aws s3api delete-objects --bucket "$B" --delete file://versions.json
+terraform destroy
+```
+
+`versions.json`の`Objects`が`null`（古い版がない）のときは、`delete-objects`を飛ばします。最後に00章の`leftovers.sh`で、状態ファイルのバケットと予算だけが残っていることを確かめます。
+
+!!! next "次のレベル"
+
+    次のレッスンでは、同じ要件をGoogle Cloudで組み立てます。CDNの前にロードバランサーが要るなど、作りの違いを比べます。

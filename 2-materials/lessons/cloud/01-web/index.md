@@ -22,6 +22,7 @@
 |---|---|---|---|---|
 | `C01-WEB-001` | [要件と設計：落ちない防災情報サイト](01-requirements.md) | 必須 | 120分 | 無料 |
 | `C01-WEB-002` | [コンソールで作る：非公開のS3とCloudFront](02-console.md) | 必須 | 120分 | ほぼ0円 |
+| `C01-WEB-003` | [Terraformで作る：ヘッダー・ログ・エラーページまで](03-terraform.md) | 必須 | 180分 | ほぼ0円 |
 
 ```mermaid
 flowchart LR

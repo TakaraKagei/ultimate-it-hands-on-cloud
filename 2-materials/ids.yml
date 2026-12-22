@@ -8,5 +8,6 @@ lessons:
   C01-START-003: 2-materials/lessons/cloud/00-start/03-tools.md
   C01-WEB-001: 2-materials/lessons/cloud/01-web/01-requirements.md
   C01-WEB-002: 2-materials/lessons/cloud/01-web/02-console.md
+  C01-WEB-003: 2-materials/lessons/cloud/01-web/03-terraform.md
 
 renamed: {}

@@ -35,3 +35,6 @@
 | <span class="term-star">★</span>ディストリビューション（Distribution） | CloudFrontの配信の設定の単位。ドメイン名（`d....cloudfront.net`）が1つ付く | [コンソールで作る：非公開のS3とCloudFront](../cloud/01-web/02-console.md) |
 | <span class="term-star">★</span>キャッシュポリシー（Cache policy） | TTLと、キャッシュのキー（URLのほかに、ヘッダーやクエリを含めるか）を決める設定 | [コンソールで作る：非公開のS3とCloudFront](../cloud/01-web/02-console.md) |
 | ☆ビヘイビア（Cache behavior） | パスのパターンごとに、オリジン・キャッシュポリシー・HTTPSの扱いを決める設定 | [コンソールで作る：非公開のS3とCloudFront](../cloud/01-web/02-console.md) |
+| <span class="term-star">★</span>セキュリティヘッダー（Security headers） | HSTSなど、ブラウザに安全な動きをさせるためのHTTPのレスポンスヘッダー | [Terraformで作る：ヘッダー・ログ・エラーページまで](../cloud/01-web/03-terraform.md) |
+| ☆レスポンスヘッダーポリシー（Response headers policy） | CloudFrontが、応答にヘッダーを足したり消したりする設定 | [Terraformで作る：ヘッダー・ログ・エラーページまで](../cloud/01-web/03-terraform.md) |
+| ☆プロバイダーの別名（Provider alias） | 同じプロバイダーを、別のリージョンなどの設定で、もう1つ使うための名前 | [Terraformで作る：ヘッダー・ログ・エラーページまで](../cloud/01-web/03-terraform.md) |
