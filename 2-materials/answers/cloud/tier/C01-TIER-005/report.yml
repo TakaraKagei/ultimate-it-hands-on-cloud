@@ -1,0 +1,55 @@
+# まるやまスーパー ネットスーパー注文システム 障害試験の報告（2026-12-22 実施）
+# 数字は、probe.py（0.5秒ごとに /health を呼ぶ）と、AWS のイベントの記録から
+targets:
+  availability_pct: 99.9   # R3：年に約9時間まで
+  rpo_min: 5               # R4：直前5分より前の注文は戻せる
+  outage_budget_sec: 60    # 1回の障害で、利用者がエラーを見てよい長さ（チームで決めた目安）
+
+tests:
+  - name: instance_termination
+    action: ap-northeast-1a のサーバーを1台、手で終了した
+    expected: 残りのサーバーが受け続け、Auto Scaling が新しいサーバーを足す
+    observed:
+      failed_requests: 9        # 502 が7回、タイムアウトが2回
+      outage_sec: 12
+      recovered_sec: 83         # 新しいサーバーが振り分けられるまで
+    meets_target: true
+
+  - name: db_failover
+    action: aws rds reboot-db-instance --force-failover
+    expected: 予備に切り替わり、1分以内に注文を受けられる
+    observed:
+      failed_requests: 11       # 503
+      outage_sec: 11
+      rds_event_sec: 24         # 「始まった」から「終わった」まで
+      primary_az: ap-northeast-1c -> ap-northeast-1a
+    meets_target: true
+
+  - name: point_in_time_restore
+    action: 注文を入れた時刻を控え、その時刻へ別のデータベースとして戻した
+    expected: 控えた時刻までの注文が、すべて戻る
+    observed:
+      restorable_lag_sec: 165   # 控えた時刻を LatestRestorableTime が過ぎるまで
+      restore_sec: 606
+      orders_match: true        # 4件、最大の id 5 が一致
+    meets_target: true
+
+  - name: rolling_update
+    action: 起動テンプレートを変え、instance refresh で全台を入れ替えた
+    expected: 入れ替えのあいだも、エラーを出さない
+    observed:
+      failed_requests: 0        # 894回中
+      outage_sec: 0
+      duration_sec: 553
+    meets_target: true
+
+findings:
+  - issue: データベースのパスワードは7日ごとに自動で変わるが、アプリは起動のときに1回しか読まない
+    risk: ローテーションのあと、新しい接続がすべて失敗し、全台がヘルスチェックに落ちる
+    action: 接続に失敗したら Secrets Manager から読み直す。または、RDS Proxy と IAM 認証にする
+  - issue: リクエストごとに TLS で接続し直しており、負荷試験でデータベースの CPU が 64% まで上がった
+    risk: 山が増えると、アプリより先にデータベースが限界になる
+    action: アプリで接続を使い回す（コネクションプール）か、RDS Proxy を置く
+  - issue: データベースのフェイルオーバーのあいだ、/health が全台で 503 になる
+    risk: ヘルスチェックの設定によっては、Auto Scaling が全台を入れ替え始め、止まる時間が延びる
+    action: ALB 用のヘルスチェックを浅くし、データベースの確認は監視（CloudWatch のアラーム）に分ける

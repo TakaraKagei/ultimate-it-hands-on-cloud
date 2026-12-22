@@ -30,5 +30,3 @@
 flowchart LR
   A["001 要件と設計<br>見積もり"] --> B["002 コンソール<br>S3＋CloudFront"] --> C["003 Terraform<br>（AWS）"] --> D["004 Google Cloud<br>Cloud CDN"] --> E["005 更新の自動化<br>OIDC"]
 ```
-
-ほかのレッスンは、順に公開していきます。

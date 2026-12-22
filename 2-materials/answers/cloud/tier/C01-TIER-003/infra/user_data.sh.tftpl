@@ -1,0 +1,58 @@
+#!/bin/bash
+# 起動したときに1回だけ動く。アプリを入れて、systemd で動かす
+set -euo pipefail
+
+dnf install -y python3-psycopg2
+
+TOKEN=$(curl -sS -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+md() { curl -sS -H "X-aws-ec2-metadata-token: $TOKEN" "http://169.254.169.254/latest/meta-data/$1"; }
+INSTANCE_ID=$(md instance-id)
+AZ=$(md placement/availability-zone)
+
+useradd --system --home-dir /var/lib/shop --no-create-home shop || true
+install -d -m 755 /opt/shop
+echo "${app_b64}" | base64 -d > /opt/shop/app.py
+# RDS の認証局の証明書。これで、接続先が本物の RDS かを確かめる（verify-full）
+curl -sSf -o /opt/shop/rds-ca.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
+
+# パスワードは Secrets Manager から読み、root だけが読めるファイルに置く
+SECRET=$(aws secretsmanager get-secret-value --region ap-northeast-1 --secret-id '${secret_arn}' --query SecretString --output text)
+umask 077
+python3 - "$SECRET" > /etc/shop.env <<'PY'
+import json, sys
+s = json.loads(sys.argv[1])
+print(f"DB_USER={s['username']}")
+print(f"DB_PASSWORD={s['password']}")
+PY
+cat >> /etc/shop.env <<ENV
+DB_HOST=${db_host}
+DB_NAME=shop
+DB_SSLMODE=verify-full
+DB_SSLROOTCERT=/opt/shop/rds-ca.pem
+INSTANCE_NAME=$INSTANCE_ID
+ZONE=$AZ
+ENV
+
+cat > /etc/systemd/system/shop.service <<'UNIT'
+[Unit]
+Description=Maruyama net super order API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=shop
+StateDirectory=shop
+EnvironmentFile=/etc/shop.env
+ExecStart=/usr/bin/python3 /opt/shop/app.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now shop

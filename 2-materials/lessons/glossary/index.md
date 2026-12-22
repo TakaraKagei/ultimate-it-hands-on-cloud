@@ -46,3 +46,26 @@
 | ☆一時的な認証情報 | 期限（1時間など）が来ると使えなくなる鍵。漏れても被害が小さい | [GitHub Actionsから届ける：キーを持たないデプロイ（OIDC）](../cloud/01-web/05-cicd.md) |
 | ☆Workload Identity連携 | Google Cloudで、外のサービス（GitHubなど）のトークンを、Google Cloudの権限に交換する仕組み | [GitHub Actionsから届ける：キーを持たないデプロイ（OIDC）](../cloud/01-web/05-cicd.md) |
 | ☆カスタムロール | 必要な権限だけを選んで作る、自分専用の役割 | [GitHub Actionsから届ける：キーを持たないデプロイ（OIDC）](../cloud/01-web/05-cicd.md) |
+
+## 02 3層のWebシステム
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>アベイラビリティーゾーン（AZ） | 同じリージョンの中の、電源や建物が別になったデータセンターの集まり | [要件と設計：止まらないネットスーパー](../cloud/02-tier/01-requirements.md) |
+| <span class="term-star">★</span>RPO・RTO | 失ってよいデータの時間・止まってよい時間。障害の目標をこの2つで決める | [要件と設計：止まらないネットスーパー](../cloud/02-tier/01-requirements.md) |
+| ☆静的安定性（Static stability） | 障害が起きても、新しく何かを作らずに動き続けられること。予備の台数を先に置いておく | [要件と設計：止まらないネットスーパー](../cloud/02-tier/01-requirements.md) |
+| ☆Multi-AZ（RDS） | 別のゾーンに予備のデータベースを置き、同期で写しておく構成 | [要件と設計：止まらないネットスーパー](../cloud/02-tier/01-requirements.md) |
+| <span class="term-star">★</span>ルートテーブル（Route table） | サブネットから出ていく通信の、行き先ごとの道を決める表 | [コンソールで作る：3層のネットワーク](../cloud/02-tier/02-console.md) |
+| <span class="term-star">★</span>セキュリティグループ（Security group） | サーバーなどの入口・出口で、通してよい通信を決める仕組み。ステートフル | [コンソールで作る：3層のネットワーク](../cloud/02-tier/02-console.md) |
+| ☆ゲートウェイ型のエンドポイント | S3・DynamoDBへ、インターネットを通らずにつなぐ道。無料 | [コンソールで作る：3層のネットワーク](../cloud/02-tier/02-console.md) |
+| <span class="term-star">★</span>起動テンプレート（Launch template） | サーバーを作るときの設定（OS、種類、IAMロール、起動時のスクリプト）のひな形 | [Terraformで作る：ALB・Auto Scaling・RDS](../cloud/02-tier/03-terraform.md) |
+| <span class="term-star">★</span>ヘルスチェック（Health check） | ロードバランサーが、サーバーが正しく答えるかを定期的に確かめる仕組み | [Terraformで作る：ALB・Auto Scaling・RDS](../cloud/02-tier/03-terraform.md) |
+| ☆IMDSv2 | サーバーのメタデータを、トークンを使って安全に読む方式 | [Terraformで作る：ALB・Auto Scaling・RDS](../cloud/02-tier/03-terraform.md) |
+| ☆サービスにリンクされたロール | AWSのサービスが、あなたの代わりに操作するための専用のロール。初めて使うときに自動で作られる | [Terraformで作る：ALB・Auto Scaling・RDS](../cloud/02-tier/03-terraform.md) |
+| <span class="term-star">★</span>マネージドインスタンスグループ（MIG） | 同じテンプレートから作ったVMの集まり。台数を保ち、自動修復し、少しずつ入れ替える | [Google Cloudで作る：MIG・Cloud SQL・ロードバランサー](../cloud/02-tier/04-gcp.md) |
+| <span class="term-star">★</span>自動修復（Autohealing） | ヘルスチェックに落ちたVMを、MIGが作り直す仕組み | [Google Cloudで作る：MIG・Cloud SQL・ロードバランサー](../cloud/02-tier/04-gcp.md) |
+| ☆プライベートサービスアクセス | Googleが管理するサービス（Cloud SQLなど）に、VPCピアリングでプライベートにつなぐ仕組み | [Google Cloudで作る：MIG・Cloud SQL・ロードバランサー](../cloud/02-tier/04-gcp.md) |
+| ☆書き込み専用の属性（Write-only argument） | Terraformが、値を使うが状態ファイルやプランに保存しない属性 | [Google Cloudで作る：MIG・Cloud SQL・ロードバランサー](../cloud/02-tier/04-gcp.md) |
+| <span class="term-star">★</span>フェイルオーバー（Failover） | 主のシステムが止まったときに、予備に切り替えること | [障害試験と復旧：止めて、切り替えて、戻す](../cloud/02-tier/05-failure.md) |
+| <span class="term-star">★</span>ポイントインタイムリカバリ（PITR） | 過去の、指定した時刻の状態にデータを戻すこと | [障害試験と復旧：止めて、切り替えて、戻す](../cloud/02-tier/05-failure.md) |
+| ☆カオスエンジニアリング | 本番に近い環境で、わざと障害を起こして、弱いところを先に見つけるやり方。AWSにはFault Injection Serviceがある | [障害試験と復旧：止めて、切り替えて、戻す](../cloud/02-tier/05-failure.md) |

@@ -1,0 +1,27 @@
+# AWS 東京リージョン（ap-northeast-1）の料金。2026年12月に AWS Price List API で調べた値（税抜き、米ドル）
+usd_jpy: 155
+hours_per_month: 730
+
+ec2:
+  t4g.micro: 0.0108      # 1時間あたり
+  t4g.small: 0.0216
+alb:
+  hour: 0.0243
+  lcu_hour: 0.008        # 使った処理量の単位。小さなサイトなら 1〜2 LCU
+rds_postgres:
+  db.t4g.micro:
+    single_az: 0.025
+    multi_az: 0.050
+  storage_gp3_gb_month:
+    single_az: 0.138
+    multi_az: 0.276
+nat_gateway:
+  hour: 0.062            # ゾーン型は1つあたり。リージョナルは「広がったゾーンの数」だけかかる
+  gb_processed: 0.062
+vpc_endpoint:
+  interface_hour: 0.014  # インターフェース型。1つのエンドポイントの、1つのゾーンあたり
+  interface_gb: 0.01
+  gateway_hour: 0.0      # ゲートウェイ型（S3・DynamoDB）は無料
+public_ipv4_hour: 0.005  # 使っているパブリック IPv4 アドレス1つあたり
+secrets_manager:
+  secret_month: 0.40

@@ -1,0 +1,42 @@
+# まるやまスーパー ネットスーパーの設計（模範解答の一例）
+availability:
+  azs: 2
+  survive_az_loss: true      # R3：1つのゾーンが止まっても、残りのゾーンで夕方の山を受ける
+compute:
+  service: ec2_auto_scaling  # R6：今の Python アプリをそのまま動かす
+  instance_type: t4g.micro
+  per_az_at_peak: 2          # ceil(2,652 ÷ (1 × 2,340)) = 2
+  min_offpeak: 2             # 夜はゾーンごとに1台
+  scheduled_scaling: "16:30（日本時間）に4台へ増やし、20:30に2台へ戻す"
+  access: session_manager    # R7：SSH の鍵を使わない。22番を開けない
+network:
+  subnets: [public, app, db]
+  db_route_to_internet: false
+  egress: regional_nat
+  egress_reason: >-
+    アプリは、パッケージと Secrets Manager のために外へ出る。
+    ゾーン型を1つだけ置くと、そのゾーンが止まったときに両方のゾーンのサーバーが外へ出られない（R3 に合わない）。
+    リージョナル NAT なら、サーバーのあるゾーンに自動で広がる。
+  s3_gateway_endpoint: true  # 無料。dnf のパッケージは S3 から来るので、NAT の処理量が減る
+database:
+  service: rds
+  engine: postgres
+  multi_az: true             # R3：ゾーンが止まったら、もう一方のゾーンの予備に切り替わる
+  publicly_accessible: false # R5
+  backup_retention_days: 7
+  point_in_time_recovery: true  # R4：復元できるのは、ふつう直前の約5分前まで
+  maintenance_window_jst: "月曜 3:00-3:30"  # R9
+secrets:
+  db_password: secrets_manager  # RDS に管理させる。コードにも状態ファイルにも書かない
+cost:
+  monthly_jpy: 27326         # capacity.py の 2ゾーン・regional の行（LCU・ストレージ・転送は別）
+  within_budget: true        # R8：月5万円まで
+rejected:
+  - option: single_server
+    reason: 今と同じく、1台が壊れると止まる（R3）
+  - option: db_on_ec2
+    reason: バックアップ・切り替え・パッチを自分で作ることになり、担当者2人では回らない（R7）
+  - option: zonal_single_nat
+    reason: いちばん安いが、NAT のあるゾーンが止まると、もう一方のゾーンのサーバーも外へ出られない（R3）
+  - option: ssh_keys
+    reason: 鍵の管理ができていない（R7）。Session Manager なら、操作が記録され、22番も開けなくてよい

@@ -11,5 +11,10 @@ lessons:
   C01-WEB-003: 2-materials/lessons/cloud/01-web/03-terraform.md
   C01-WEB-004: 2-materials/lessons/cloud/01-web/04-gcp.md
   C01-WEB-005: 2-materials/lessons/cloud/01-web/05-cicd.md
+  C01-TIER-001: 2-materials/lessons/cloud/02-tier/01-requirements.md
+  C01-TIER-002: 2-materials/lessons/cloud/02-tier/02-console.md
+  C01-TIER-003: 2-materials/lessons/cloud/02-tier/03-terraform.md
+  C01-TIER-004: 2-materials/lessons/cloud/02-tier/04-gcp.md
+  C01-TIER-005: 2-materials/lessons/cloud/02-tier/05-failure.md
 
 renamed: {}
