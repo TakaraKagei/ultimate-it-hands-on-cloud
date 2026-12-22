@@ -104,3 +104,7 @@
 | <span class="term-star">★</span>同時実行数（Lambda） | 同じ瞬間に動いているLambdaの数。アカウントごとに上限がある | [AWSで作る：API Gateway・Lambda・DynamoDB・Cognito](../cloud/04-svls/02-aws.md) |
 | ☆moto | AWSのサービスのまねをするPythonのライブラリ。本物を使わずにテストできる | [AWSで作る：API Gateway・Lambda・DynamoDB・Cognito](../cloud/04-svls/02-aws.md) |
 | ☆予約語 | DynamoDBの式の中で、そのままでは属性の名前に使えない言葉 | [AWSで作る：API Gateway・Lambda・DynamoDB・Cognito](../cloud/04-svls/02-aws.md) |
+| <span class="term-star">★</span>Cloud Run functions | 関数のソースコードを渡すと、Cloud Runのサービスとして動かしてくれる仕組み | [Google Cloudで作る：Cloud Run functions・Firestore・Identity Platform](../cloud/04-svls/03-gcp.md) |
+| <span class="term-star">★</span>Identity Platform | Googleの会員登録・ログインのサービス。Firebase Authenticationと同じ仕組み | [Google Cloudで作る：Cloud Run functions・Firestore・Identity Platform](../cloud/04-svls/03-gcp.md) |
+| ☆複合インデックス | 2つ以上の項目を組み合わせた索引。Firestoreでは、組み合わせの絞り込みに要る | [Google Cloudで作る：Cloud Run functions・Firestore・Identity Platform](../cloud/04-svls/03-gcp.md) |
+| ☆TTLのポリシー（Firestore） | 決めた項目の時刻を過ぎたドキュメントを、自動で消す設定 | [Google Cloudで作る：Cloud Run functions・Firestore・Identity Platform](../cloud/04-svls/03-gcp.md) |

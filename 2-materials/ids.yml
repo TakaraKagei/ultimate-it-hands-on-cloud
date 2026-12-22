@@ -22,5 +22,6 @@ lessons:
   C01-CNTR-004: 2-materials/lessons/cloud/03-cntr/04-cicd.md
   C01-SVLS-001: 2-materials/lessons/cloud/04-svls/01-requirements.md
   C01-SVLS-002: 2-materials/lessons/cloud/04-svls/02-aws.md
+  C01-SVLS-003: 2-materials/lessons/cloud/04-svls/03-gcp.md
 
 renamed: {}

@@ -48,6 +48,7 @@ nav = [
       "cloud/04-svls/index.md",
       "cloud/04-svls/01-requirements.md",
       "cloud/04-svls/02-aws.md",
+      "cloud/04-svls/03-gcp.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

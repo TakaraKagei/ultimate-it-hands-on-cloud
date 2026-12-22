@@ -21,14 +21,16 @@
 |---|---|---|---|---|
 | `C01-SVLS-001` | [要件と設計：集中・定員・二重申し込みを、キーと取引で守る](01-requirements.md) | 必須 | 150分 | 無料 |
 | `C01-SVLS-002` | [AWSで作る：API Gateway・Lambda・DynamoDB・Cognito](02-aws.md) | 必須 | 240分 | ほぼ0円 |
+| `C01-SVLS-003` | [Google Cloudで作る：Cloud Run functions・Firestore・Identity Platform](03-gcp.md) | 必須 | 240分 | ほぼ0円 |
 
 ```mermaid
 flowchart LR
   A["001 要件と設計<br>キーと取引"] --> B["002 AWS<br>Lambda・DynamoDB"]
+  B --> C["003 Google Cloud<br>関数・Firestore"]
 ```
 
 !!! tip "初級・中級とのつながり"
 
     中級のデータベース（取引、競合）、HTTP（状態コード、冪等）、セキュリティ（認証とトークン）、テスト（まねっこを使う単体テスト）の知識を使います。
 
-ほかのレッスン（Google Cloudで作る、集中と制限に耐える）は、順に公開していきます。
+次のレッスン（集中と制限に耐える）は、順に公開していきます。
