@@ -44,6 +44,11 @@ nav = [
       "cloud/03-cntr/03-ecs.md",
       "cloud/03-cntr/04-cicd.md",
     ] },
+    { "04 サーバーレスのAPI" = [
+      "cloud/04-svls/index.md",
+      "cloud/04-svls/01-requirements.md",
+      "cloud/04-svls/02-aws.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

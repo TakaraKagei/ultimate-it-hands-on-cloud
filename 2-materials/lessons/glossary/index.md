@@ -90,3 +90,17 @@
 | <span class="term-star">★</span>iam:PassRole | AWSのサービスに、あるロールを使わせる権限。渡せるロールを必ず絞る | [CI/CDで届ける：試験・両方のクラウドへのリリース・自動で戻す](../cloud/03-cntr/04-cicd.md) |
 | ☆concurrency（GitHub Actions） | 同じグループのワークフローを、同時に1つだけ動かす設定 | [CI/CDで届ける：試験・両方のクラウドへのリリース・自動で戻す](../cloud/03-cntr/04-cicd.md) |
 | ☆rolloutState（ECS） | デプロイの状態。`IN_PROGRESS`・`COMPLETED`・`FAILED` | [CI/CDで届ける：試験・両方のクラウドへのリリース・自動で戻す](../cloud/03-cntr/04-cicd.md) |
+
+## 04 サーバーレスのAPI
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>アクセスパターン | データをどう読み、どう書くかの一覧。NoSQLのキーは、これから決める | [要件と設計：集中・定員・二重申し込みを、キーと取引で守る](../cloud/04-svls/01-requirements.md) |
+| <span class="term-star">★</span>条件付き書き込み | 「この条件のときだけ書く」という書き込み。条件が外れたら何も変わらない | [要件と設計：集中・定員・二重申し込みを、キーと取引で守る](../cloud/04-svls/01-requirements.md) |
+| <span class="term-star">★</span>取引（トランザクション） | 複数の書き込みを、全部行うか、全部行わないかのどちらかにする仕組み | [要件と設計：集中・定員・二重申し込みを、キーと取引で守る](../cloud/04-svls/01-requirements.md) |
+| ☆冪等（べきとう） | 同じ操作を何回行っても、1回行ったのと同じ結果になること | [要件と設計：集中・定員・二重申し込みを、キーと取引で守る](../cloud/04-svls/01-requirements.md) |
+| ☆ホットパーティション | 1つのキーに書き込みが集中し、そこだけ上限に当たること | [要件と設計：集中・定員・二重申し込みを、キーと取引で守る](../cloud/04-svls/01-requirements.md) |
+| <span class="term-star">★</span>JWTオーソライザー | API Gatewayの機能。トークンの署名・発行元・宛先・期限を確かめ、通ったものだけをLambdaに渡す | [AWSで作る：API Gateway・Lambda・DynamoDB・Cognito](../cloud/04-svls/02-aws.md) |
+| <span class="term-star">★</span>同時実行数（Lambda） | 同じ瞬間に動いているLambdaの数。アカウントごとに上限がある | [AWSで作る：API Gateway・Lambda・DynamoDB・Cognito](../cloud/04-svls/02-aws.md) |
+| ☆moto | AWSのサービスのまねをするPythonのライブラリ。本物を使わずにテストできる | [AWSで作る：API Gateway・Lambda・DynamoDB・Cognito](../cloud/04-svls/02-aws.md) |
+| ☆予約語 | DynamoDBの式の中で、そのままでは属性の名前に使えない言葉 | [AWSで作る：API Gateway・Lambda・DynamoDB・Cognito](../cloud/04-svls/02-aws.md) |

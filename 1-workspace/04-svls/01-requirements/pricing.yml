@@ -1,0 +1,21 @@
+# 東京リージョンの料金（2026年12月に、AWS の Price List API と Google の Cloud Billing Catalog API で確かめた）
+usd_jpy: 155
+aws:
+  api_gateway_http_per_million: 1.29
+  lambda_arm_gb_second: 0.0000133334
+  lambda_per_million_requests: 0.20
+  lambda_free_per_month: {requests: 1000000, gb_seconds: 400000}
+  dynamodb_on_demand_per_million_write_units: 0.715
+  dynamodb_on_demand_per_million_read_units: 0.1425
+  cognito_free_mau: 10000          # Lite と Essentials の無料枠（アカウントごと）
+  cognito_lite_per_mau: 0.0055
+  cognito_essentials_per_mau: 0.015
+gcp:
+  cloud_run_vcpu_second: 0.000024  # Cloud Run functions は Cloud Run の料金
+  cloud_run_gib_second: 0.0000025
+  cloud_run_per_million_requests: 0.40
+  firestore_per_100k_reads: 0.038
+  firestore_per_100k_writes: 0.115
+  firestore_free_per_day: {reads: 50000, writes: 20000}
+  identity_platform_free_mau: 50000   # メール・ソーシャルなど
+  identity_platform_per_mau: 0.0055

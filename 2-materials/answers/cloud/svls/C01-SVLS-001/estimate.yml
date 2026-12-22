@@ -1,0 +1,26 @@
+# 受付のある月の見積もり（pricing.yml の値を使う）
+assumptions:
+  users_in_month: 15000
+  api_requests_in_month: 600000      # 1人あたり約40回（残り枠の表示の再読み込みを含む）
+  lambda_memory_mb: 256
+  lambda_avg_ms: 60
+  entry_attempts_in_month: 20000     # 定員に達した後の申し込みや、やり直しを含む
+  peak_entry_per_sec: 150
+
+dynamodb:
+  write_units_per_entry: 4           # 2つの項目 × 取引は2回ずつ書く（準備と確定）
+  counter_item_peak_write_units_per_sec: 300
+  partition_limit_write_units_per_sec: 1000
+  hot_partition_ok: true
+
+cost_usd:
+  api_gateway: 0.77                  # 0.6百万 × 1.29
+  lambda: 0                          # 60万回・9,000 GB 秒で、無料枠の中
+  dynamodb: 0.14                     # 書き込み 8万 × 0.715 ／百万 ＋ 読み込み 60万 × 0.1425 ／百万
+  cognito_lite: 27.5                 # (15,000 − 10,000) × 0.0055
+  cognito_essentials: 75.0           # (15,000 − 10,000) × 0.015
+
+total_jpy:
+  with_lite: 4404
+  with_essentials: 11766
+choice: LITE
