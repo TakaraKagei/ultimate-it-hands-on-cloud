@@ -206,6 +206,9 @@
 | ☆限定公開の Google アクセス | 外部IPアドレスのないVMから、GoogleのAPIを使えるようにするサブネットの設定 | [コンソールで作る：VPC・ファイアウォールのルール・Cloud SQLへの道](../gcp/02-tier/02-console.md) |
 | <span class="term-star">★</span>自動修復（Autohealing） | ヘルスチェックに落ちたVMを、MIGが作り直す仕組み | [Terraformで作る：MIG・Cloud SQL・ロードバランサー](../gcp/02-tier/03-terraform.md) |
 | ☆書き込み専用の属性（Write-only argument） | Terraformが、値を使うが状態ファイルやプランに保存しない属性 | [Terraformで作る：MIG・Cloud SQL・ロードバランサー](../gcp/02-tier/03-terraform.md) |
+| <span class="term-star">★</span>フェイルオーバー（Failover） | 主のシステムが止まったときに、予備に切り替えること | [障害試験と復旧：固めて、切り替えて、戻す](../gcp/02-tier/04-failure.md) |
+| <span class="term-star">★</span>ポイントインタイムリカバリ（PITR） | 過去の、指定した時刻の状態にデータを戻すこと | [障害試験と復旧：固めて、切り替えて、戻す](../gcp/02-tier/04-failure.md) |
+| ☆ローリング更新（Rolling update） | VMを少しずつ入れ替えて、止めずに更新するやり方 | [障害試験と復旧：固めて、切り替えて、戻す](../gcp/02-tier/04-failure.md) |
 
 ### 03 コンテナのAPI
 

@@ -87,6 +87,7 @@ nav = [
       "gcp/02-tier/01-requirements.md",
       "gcp/02-tier/02-console.md",
       "gcp/02-tier/03-terraform.md",
+      "gcp/02-tier/04-failure.md",
     ] },
     { "03 コンテナのAPI" = [
       "gcp/03-cntr/index.md",

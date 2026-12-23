@@ -1,0 +1,65 @@
+# まるやまスーパー ネットスーパー注文システム 障害試験の報告（2026-12-23 実施）
+# 数字は、probe.py（0.5秒ごとに /health を呼ぶ）、ロードバランサーのログ、Cloud SQL の操作の記録から
+targets:
+  availability_pct: 99.9   # R3：年に約9時間まで
+  rpo_min: 5               # R4：直前5分より前の注文は戻せる
+  outage_budget_sec: 60    # 1回の障害で、利用者がエラーを見てよい長さ（チームで決めた目安）
+
+tests:
+  - name: app_hang
+    action: 1台の VM で、アプリのプロセスを止めた（SIGSTOP。VM は動いたまま、返事だけしない）
+    expected: ロードバランサーがその VM に振り分けなくなり、自動修復が VM を作り直す
+    observed:
+      failed_requests: 11       # どれもタイムアウト。ロードバランサーのログは 504 と 503（failed_to_connect_to_backend）
+      outage_sec: 35            # 失敗がとびとびに続いた長さ。もう1台に振り分けられたリクエストは成功
+      lb_removed_sec: 40        # ロードバランサーのヘルスチェックが UNHEALTHY にするまで
+      repair_started_sec: 87    # 自動修復が作り直しを決めるまで（recreateInstance）
+      recovered_sec: 625        # 作り直した VM が HEALTHY になるまで
+    meets_target: true
+
+  - name: db_failover
+    action: gcloud sql instances failover
+    expected: 予備に切り替わり、1分以内に注文を受けられる
+    observed:
+      failed_requests: 16       # タイムアウトのあと 503
+      outage_sec: 32
+      operation_sec: 36         # failover のコマンドが終わるまで
+      primary_zone: asia-northeast1-c -> asia-northeast1-b
+    meets_target: true
+
+  - name: point_in_time_restore
+    action: 注文を3件入れて時刻を控え、そのあと1件入れた。控えた時刻へ、別のインスタンスとして複製した
+    expected: 控えた時刻までの3件だけが戻る
+    observed:
+      restorable_lag_sec: 11    # 控えてから複製を頼むまで。11秒後の時刻でも受け付けられた
+      clone_sec: 1257           # 複製が使えるようになるまで（約21分）
+      orders_match: true        # 複製は id 1〜3、本番は 1〜4
+    meets_target: true
+
+  - name: rolling_update
+    action: rolling-action replace（max-surge 3、max-unavailable 0）で全台を入れ替えた
+    expected: 入れ替えのあいだも、エラーを出さない
+    observed:
+      failed_requests: 0        # 1,089回中
+      outage_sec: 0
+      duration_sec: 512
+    meets_target: true
+
+excluded:
+  - when: app_hang の途中、13:25:08〜13:26:06 の 48回の失敗
+    reason: 測る側（自分のパソコンのネットワーク）の不調
+    evidence: 失敗の多くが 1〜2 ミリ秒で返った（ふだんの往復は約65ミリ秒）。同じ時間のロードバランサーのログは、すべて 200
+
+findings:
+  - issue: 自動修復が作り直しを決めてから、VM を実際に止め始めるまで約6分半かかった
+    risk: そのあいだ VM が1台少ない。もう1台に何かあると、全部止まる
+    action: 最小の台数を3にして、1台減っても2台で受けられるようにする。作り直しの遅れを監視のアラートにする
+  - issue: 今回、自動修復の TCP のチェックがタイムアウトしたのは、待ち行列（listen の backlog 5）があふれたから。待ち行列が大きいアプリだと、固まっても TCP はつながり、作り直されないかもしれない
+    risk: 固まった VM が残り続け、台数が減ったままになる
+    action: 自動修復に、プロセスの中まで確かめる浅い HTTP のチェック（/livez のように、データベースは見ない）を作る
+  - issue: 時間を指定した複製は、元と同じ高可用性の構成で作られ、約21分かかった
+    risk: 復旧の目標時間（RTO）の見積もりがずれる。確かめるだけの複製でも、費用が倍になる
+    action: 戻す手順の時間を RTO に入れて、お客さまと合意する。確かめ終えたら、すぐ消す
+  - issue: 複製が使えるようになってからも、複製の操作が約16分続き、そのあいだ複製も元のインスタンスも消せなかった
+    risk: 片付けや、元のインスタンスの変更が遅れる。費用もかかり続ける
+    action: 手順書に「操作が終わったことを gcloud sql operations list で確かめる」を入れる
