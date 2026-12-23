@@ -1,0 +1,9 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: C01-DATA-004-H1
+lesson: C01-DATA-004
+target: 06-data/04-daily
+solution: 2-materials/answers/cloud/data/C01-DATA-004
+files:
+  - job/checks.py
+  - job/engines.py
+  - job/main.py

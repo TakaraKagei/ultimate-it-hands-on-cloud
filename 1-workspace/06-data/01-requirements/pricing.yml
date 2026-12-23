@@ -1,0 +1,20 @@
+# 料金（東京リージョン。2026年12月に、AWS の Price List API・Cloud Billing Catalog API と公式の料金ページで確かめた）
+usd_jpy: 155
+gcp:
+  bigquery_query_per_tib: 7.5          # オンデマンド。月1TiBまで無料。テーブルごとに最低10MB
+  bigquery_free_query_tib_per_month: 1
+  bigquery_storage_active_gib_month: 0.023   # 論理ストレージ。月10GiBまで無料
+  bigquery_storage_long_term_gib_month: 0.016 # 90日更新のないテーブル・パーティション
+  bigquery_free_storage_gib: 10
+  gcs_standard_gb_month: 0.023
+aws:
+  athena_per_tb_scanned: 5.0           # 1クエリ最低10MB。MB単位で切り上げ
+  athena_min_mb_per_query: 10
+  s3_standard_gb_month: 0.025
+  glue_catalog_free_objects: 1000000
+# このデータ（1年分）の大きさ。02・03のレッスンで、実際に作って測った値
+measured:
+  lines_per_year: 4450000
+  csv_mb_per_year: 450          # 届いた CSV（店ごと・日ごとに1ファイル。1年で14,240ファイル）
+  parquet_mb_per_year: 83       # Athena の Iceberg（Parquet・Snappy 圧縮）にした後
+  bigquery_mb_per_year: 530     # BigQuery の表の論理バイト（圧縮前の大きさで数える。料金もこの大きさで計算）

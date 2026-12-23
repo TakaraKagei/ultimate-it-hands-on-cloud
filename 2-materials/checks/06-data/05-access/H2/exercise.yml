@@ -1,0 +1,11 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: C01-DATA-005-H2
+lesson: C01-DATA-005
+target: 06-data/05-access
+solution: 2-materials/answers/cloud/data/C01-DATA-005
+files:
+  - sql/athena_pseudo.sql
+  - infra/versions.tf
+  - infra/backend.tf
+  - infra/providers.tf
+  - infra/main.tf

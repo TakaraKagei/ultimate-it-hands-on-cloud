@@ -132,3 +132,29 @@
 | <span class="term-star">★</span>補償（compensation） | 途中まで進んだ手順を、取り消しの操作で1つずつ戻すこと | [複数の手順をつなぐ：Step FunctionsとWorkflowsで、やり直しと補償を設計する](../cloud/05-evnt/04-workflow.md) |
 | ☆冪等キー | 同じ依頼の2回目だと相手に分かるように渡す、決まった文字列 | [複数の手順をつなぐ：Step FunctionsとWorkflowsで、やり直しと補償を設計する](../cloud/05-evnt/04-workflow.md) |
 | ☆Saga（サーガ） | 補償を組み合わせて、複数のサービスにまたがる手順の整合をとるやり方 | [複数の手順をつなぐ：Step FunctionsとWorkflowsで、やり直しと補償を設計する](../cloud/05-evnt/04-workflow.md) |
+
+## 06 データ分析基盤
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>データレイク | 届いたデータを、形を変えずにそのまま貯めておく場所 | [要件と設計：データレイク・ファイル形式・パーティション・読む量](../cloud/06-data/01-requirements.md) |
+| <span class="term-star">★</span>DWH（データウェアハウス） | 分析のために、形をそろえて貯めたデータと、それを速く読む仕組み | [要件と設計：データレイク・ファイル形式・パーティション・読む量](../cloud/06-data/01-requirements.md) |
+| <span class="term-star">★</span>パーティション | 表を日付などで区切ること。条件に合う区切りだけを読む | [要件と設計：データレイク・ファイル形式・パーティション・読む量](../cloud/06-data/01-requirements.md) |
+| ☆列指向の形式（Parquet） | 列ごとに分けて保存する形式。必要な列だけを読める | [要件と設計：データレイク・ファイル形式・パーティション・読む量](../cloud/06-data/01-requirements.md) |
+| ☆スキャン量 | クエリで読んだデータの量。分析のサービスの料金のもとになる | [要件と設計：データレイク・ファイル形式・パーティション・読む量](../cloud/06-data/01-requirements.md) |
+| <span class="term-star">★</span>外部テーブル | ファイルを移さずに、表として読めるようにしたもの | [BigQueryで分析する：外部テーブル・パーティション・クラスタ・費用の上限](../cloud/06-data/02-bigquery.md) |
+| <span class="term-star">★</span>クラスタ | 区切りの中のデータを、指定した列の順に並べておくこと | [BigQueryで分析する：外部テーブル・パーティション・クラスタ・費用の上限](../cloud/06-data/02-bigquery.md) |
+| ☆ドライラン | クエリを実行せず、読む量だけを見積もること | [BigQueryで分析する：外部テーブル・パーティション・クラスタ・費用の上限](../cloud/06-data/02-bigquery.md) |
+| ☆論理バイト | 圧縮する前の大きさ。BigQueryのオンデマンドの料金は、この大きさで数える | [BigQueryで分析する：外部テーブル・パーティション・クラスタ・費用の上限](../cloud/06-data/02-bigquery.md) |
+| <span class="term-star">★</span>データカタログ | どこに、どんな形のデータがあるかを書いた目録。Athenaは、これを見てS3を読む | [S3＋Athenaで分析する：Glue・パーティション射影・Iceberg](../cloud/06-data/03-athena.md) |
+| <span class="term-star">★</span>CTAS | クエリの結果を、新しい表として保存するSQL（`CREATE TABLE AS SELECT`） | [S3＋Athenaで分析する：Glue・パーティション射影・Iceberg](../cloud/06-data/03-athena.md) |
+| ☆パーティション射影 | 区切りの決まりを表の設定に書き、1つずつ登録せずに使う方法 | [S3＋Athenaで分析する：Glue・パーティション射影・Iceberg](../cloud/06-data/03-athena.md) |
+| ☆Iceberg | 表の中身の一覧を自分で持つ、開かれた表の形式。行の削除や更新ができる | [S3＋Athenaで分析する：Glue・パーティション射影・Iceberg](../cloud/06-data/03-athena.md) |
+| ☆ワークグループ | Athenaのクエリをまとめる単位。結果の置き場所や、読む量の上限を決める | [S3＋Athenaで分析する：Glue・パーティション射影・Iceberg](../cloud/06-data/03-athena.md) |
+| <span class="term-star">★</span>データ品質チェック | データを使う前に、欠け・重複・食い違いがないかを確かめること | [毎朝の集計を自動化する：品質チェックと、やり直せる集計](../cloud/06-data/04-daily.md) |
+| ☆照合（コントロールトータル） | 別に送られた件数や合計と、届いたデータを突き合わせること | [毎朝の集計を自動化する：品質チェックと、やり直せる集計](../cloud/06-data/04-daily.md) |
+| ☆Cloud Run ジョブ | リクエストを待たず、最後まで動いて終わる処理を、コンテナで動かす仕組み | [毎朝の集計を自動化する：品質チェックと、やり直せる集計](../cloud/06-data/04-daily.md) |
+| <span class="term-star">★</span>承認済みビュー | 元のデータセットを読む許可を与えたビュー。見る人は、元の表の権限なしにビューを読める | [データの権限を設計する：承認済みビュー・会員キー・表ごとの権限](../cloud/06-data/05-access.md) |
+| <span class="term-star">★</span>仮名化 | 個人を直接表す値を、別の値に置き換えること。元の値と結びつける情報（salt）は別に守る | [データの権限を設計する：承認済みビュー・会員キー・表ごとの権限](../cloud/06-data/05-access.md) |
+| ☆salt | ハッシュの前に混ぜる秘密の文字。総当たりで元の値に戻すことを防ぐ | [データの権限を設計する：承認済みビュー・会員キー・表ごとの権限](../cloud/06-data/05-access.md) |
+| ☆行レベルのセキュリティ | 見る人によって、表の中の見える行を変える仕組み | [データの権限を設計する：承認済みビュー・会員キー・表ごとの権限](../cloud/06-data/05-access.md) |

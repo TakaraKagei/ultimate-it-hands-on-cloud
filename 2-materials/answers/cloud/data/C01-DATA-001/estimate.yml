@@ -1,0 +1,34 @@
+# 5年分の費用の見積もり（数字は、このデータで実際に測った値）
+assumptions:
+  years: 5
+  csv_mb_per_year: 450          # 届いた CSV
+  parquet_mb_per_year: 83       # Athena の Iceberg（Parquet・Snappy）にした後
+  bigquery_mb_per_year: 530     # BigQuery の表（論理バイト。圧縮前の大きさで数える）
+  analysts: 3
+  workdays_per_month: 20
+  queries_per_day_each: 50
+  avg_query_mb_bigquery: 100
+  avg_query_mb_athena: 15
+
+storage_gb_5y:
+  s3_raw_csv: 2.25
+  s3_parquet: 0.415
+  bigquery: 2.65
+
+monthly_cost_usd:
+  s3: 0.0666                    # (2.25 + 0.415) × 0.025
+  bigquery_storage: 0           # 10GiB まで無料
+  bigquery_queries: 0           # 3,000回 × 100MB ＝ 300GB。月1TiB の無料枠の中
+  athena_queries: 0.225         # 3,000回 × 15MB ＝ 45GB ＝ 0.045TB × 5ドル
+
+full_scan_5y_usd:               # 5年分を全部読むクエリ1回（無料枠は考えない）
+  athena_raw_csv: 0.01125       # 2.25GB ＝ 0.00225TB × 5ドル
+  athena_parquet: 0.002075
+  bigquery: 0.019409            # 2.65GB ÷ 1024 × 7.5ドル（TiB は 1024GB）
+
+budget:
+  jpy_per_month: 10000
+  full_scans_to_reach_budget:   # 月1万円に届くまでに、5年分の全部読みが何回できるか
+    athena_raw_csv: 5735
+    bigquery: 3324              # 1TiB の無料枠は考えない
+conclusion: guards_for_mistakes   # このデータの大きさなら、ふつうに使って1万円に届くことはない。守るのは「間違い」

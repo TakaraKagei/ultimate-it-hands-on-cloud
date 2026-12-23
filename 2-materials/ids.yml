@@ -28,5 +28,10 @@ lessons:
   C01-EVNT-002: 2-materials/lessons/cloud/05-evnt/02-aws.md
   C01-EVNT-003: 2-materials/lessons/cloud/05-evnt/03-gcp.md
   C01-EVNT-004: 2-materials/lessons/cloud/05-evnt/04-workflow.md
+  C01-DATA-001: 2-materials/lessons/cloud/06-data/01-requirements.md
+  C01-DATA-002: 2-materials/lessons/cloud/06-data/02-bigquery.md
+  C01-DATA-003: 2-materials/lessons/cloud/06-data/03-athena.md
+  C01-DATA-004: 2-materials/lessons/cloud/06-data/04-daily.md
+  C01-DATA-005: 2-materials/lessons/cloud/06-data/05-access.md
 
 renamed: {}

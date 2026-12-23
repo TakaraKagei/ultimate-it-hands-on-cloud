@@ -58,6 +58,14 @@ nav = [
       "cloud/05-evnt/03-gcp.md",
       "cloud/05-evnt/04-workflow.md",
     ] },
+    { "06 データ分析基盤" = [
+      "cloud/06-data/index.md",
+      "cloud/06-data/01-requirements.md",
+      "cloud/06-data/02-bigquery.md",
+      "cloud/06-data/03-athena.md",
+      "cloud/06-data/04-daily.md",
+      "cloud/06-data/05-access.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: C01-DATA-003-H2
+lesson: C01-DATA-003
+target: 06-data/03-athena
+solution: 2-materials/answers/cloud/data/C01-DATA-003
+files:
+  - sql/00_drop_sales.sql
+  - sql/01_curate_sales.sql
