@@ -1,0 +1,17 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-TIER-003-H1
+lesson: CA01-TIER-003
+target: aws/02-tier/03-terraform
+solution: 2-materials/answers/aws/tier/CA01-TIER-003
+files:
+  - infra/versions.tf
+  - infra/backend.tf
+  - infra/providers.tf
+  - infra/variables.tf
+  - infra/network.tf
+  - infra/security.tf
+  - infra/database.tf
+  - infra/compute.tf
+  - infra/user_data.sh.tftpl
+  - infra/alb.tf
+  - infra/outputs.tf

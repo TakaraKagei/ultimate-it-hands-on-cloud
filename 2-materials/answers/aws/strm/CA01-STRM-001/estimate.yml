@@ -1,0 +1,21 @@
+# ひなた農園 温室センサーの見積もり（1か月＝30日、1ドル150円）
+volume:
+  devices: 36
+  readings_per_day: 311040         # 36台 × 8,640回（10秒ごと）
+  readings_per_month: 9331200
+  gb_per_month: 1.773              # 9,331,200件 × 190バイト
+  records_per_second: 3.6          # 1シャード（毎秒1,000件）の1%に満たない
+
+month_usd:
+  kinesis_shard_hours: 14.04       # 720時間 × $0.0195。件数が少なくても、時間でかかる
+  kinesis_put_units: 0.2           # 9.33百万件 × $0.0215（1件が25KBより小さくても1単位）
+  firehose_billed_gb: 46.656       # 1件ごとに5KB に切り上げ：9,331,200 × 5KB
+  firehose_ingest: 1.68            # 46.656GB × $0.036
+  dynamic_partitioning_gb: 0.06    # 実際の量 1.773GB × $0.032
+  dynamic_partitioning_objects: 0.28  # 12棟 × 900秒ごと ＝ 34,560個 × $0.008／1,000個
+  total: 16.26
+
+conclusion:
+  fits_budget: true                # 月5,000円（約$33）に収まる
+  largest: kinesis_shard_hours
+  note: 1件が小さいので、Firehose の5KB の切り上げが効く。量より、シャードの時間代が大きい

@@ -1,0 +1,42 @@
+# AWSコースのロードマップ
+
+AWSコースでは、架空のクラウドインテグレーター「そらまど技研」の新人エンジニアとして、章ごとに違うお客さまの案件を担当します。どの案件も、**要件を聞いて設計し、AWSで一から組み立て、動かし続けて片付ける**ところまで行います。
+
+- 必須コース：約78時間
+- 任意レッスン：約0時間
+
+!!! warning "本物のクラウドを使います"
+
+    このコースでは、本物のAWSを使うので、**費用がかかります**。どのレッスンにも「費用の目安」と「片付け」の節があります。最初に00章で、予算の知らせ（使いすぎたらメールが届く仕組み）を必ず設定してください。
+
+## 1つの案件の進め方
+
+```mermaid
+flowchart LR
+  R["要件と設計<br>（妥当性を考える）"] --> C["コンソールで作る<br>（やさしい）"] --> I["Terraformで作る<br>（むずかしい）"] --> O["運用・障害・改善"]
+```
+
+- コンソール（画面）とTerraform（コード）は、どちらから始めてもかまいません。迷ったら、やさしいコンソールから始めましょう。
+- どの章からでも始められます。00章だけは、最初に必ず行ってください。
+- 作業フォルダは`1-workspace/aws/`です。答え合わせの問題IDは`CA01-`で始まります。
+
+## 章の一覧
+
+| 章 | 案件 | 主なテーマ |
+|---|---|---|
+| [00 クラウド特化の始め方](00-start/index.md) | – | 案件の進め方、予算とタグ、AWS CLI・Terraform |
+| [01 静的サイトを世界に届ける](01-web/index.md) | みなと市 防災情報サイト | 見積もり、S3・CloudFront・OAC、Terraform、OIDC |
+| [02 3層のWebシステム](02-tier/index.md) | まるやまスーパー ネットスーパー | 台数と費用、VPC、ALB・Auto Scaling・RDS、障害試験 |
+| [03 コンテナのAPI](03-cntr/index.md) | ゆるりフィット 会員チェックイン | Dockerfileのレビュー、ECR・ECS on Fargate、Secrets Manager、安全な入れ替え |
+| [04 サーバーレスのAPI](04-svls/index.md) | みどり川ハーフマラソン エントリー受付 | キーの設計、条件付きの書き込み、API Gateway・Lambda・DynamoDB・Cognito、上限 |
+| [05 イベント駆動の処理](05-evnt/index.md) | 写真共有アプリ フォトリレー | やり直し・DLQ・冪等、S3・SQS・Lambda、Step Functions |
+| [06 データ分析基盤](06-data/index.md) | さくら書店 売上分析 | S3・Glue・Athena、Parquet・Iceberg、毎朝の集計、IAMで表ごとの権限 |
+| [07 IoTとストリーミング](07-strm/index.md) | ひなた農園 温室センサー | イベント時刻、Kinesis・Firehose、Lambdaの検知役、CloudWatchのアラーム |
+
+ほかの章は、順に公開していきます（予定は [カリキュラム](https://github.com/TakaraKagei/ultimate-it-hands-on-cloud/blob/main/3-documents/CLOUD_CURRICULUM.md)）。
+
+!!! info "もう一方のクラウドも"
+
+    同じ案件を、[Google Cloudコース](../gcp/index.md)でも作れます。1つのクラウドで最後まで進んでから、もう一方で同じ案件を作ると、違いがよく分かります。
+
+登場する会社・人物・団体は架空のもので、実在のものとは関係ありません。

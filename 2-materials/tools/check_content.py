@@ -19,8 +19,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "2-materials" / "lessons"
 ANSWERS = ROOT / "2-materials" / "answers"
-ID_RE = re.compile(r"^C\d{2}-[A-Z]+-\d{3}$")
-SUB_ID_RE = re.compile(r"\b(C\d{2}-[A-Z]+-\d{3})-([QHR]\d+)\b")
+ID_RE = re.compile(r"^C[AG]\d{2}-[A-Z]+-\d{3}$")
+TRACK = {"CA": "aws", "CG": "gcp"}
+SUB_ID_RE = re.compile(r"\b(C[AG]\d{2}-[A-Z]+-\d{3})-([QHR]\d+)\b")
 REQUIRED_KEYS = ["id", "title", "level", "area", "required", "time_min", "cost", "env", "checked"]
 
 errors: list[str] = []
@@ -53,6 +54,8 @@ def main() -> int:
         if lesson_id in seen:
             errors.append(f"{rel}: ID {lesson_id} が {seen[lesson_id]} と重複しています")
         seen[lesson_id] = page
+        if not rel.startswith(f"2-materials/lessons/{TRACK.get(str(lesson_id)[:2], '?')}/"):
+            errors.append(f"{rel}: ID {lesson_id} のコース（CA=aws, CG=gcp）とフォルダが合っていません")
         if registry.get(lesson_id) != rel:
             errors.append(f"{rel}: ids.yml の {lesson_id} が {registry.get(lesson_id)!r} になっています")
 
@@ -66,7 +69,7 @@ def main() -> int:
 
         if sub_ids:
             area = lesson_id.split("-")[1].lower()
-            answer = ANSWERS / "cloud" / area / f"{lesson_id}.md"
+            answer = ANSWERS / TRACK[lesson_id[:2]] / area / f"{lesson_id}.md"
             if not answer.exists():
                 errors.append(f"{rel}: 答え合わせファイル {answer.relative_to(ROOT)} がありません")
                 continue

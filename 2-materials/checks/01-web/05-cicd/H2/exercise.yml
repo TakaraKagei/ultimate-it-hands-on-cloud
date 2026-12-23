@@ -1,7 +1,0 @@
-# 動作確認の情報（2-materials/tools/runner.py が使う）
-id: C01-WEB-005-H2
-lesson: C01-WEB-005
-target: 01-web/05-cicd
-solution: 2-materials/answers/cloud/web/C01-WEB-005
-files:
-  - site-repo/.github/workflows/deploy.yml

@@ -1,0 +1,11 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-STRM-003-H2
+lesson: CG01-STRM-003
+target: gcp/07-strm/03-detect
+solution: 2-materials/answers/gcp/strm/CG01-STRM-003
+files:
+  - monitoring/hot_metric.yaml
+  - monitoring/hot_policy.json
+  - monitoring/silent_policy.json
+  - deploy.sh
+  - cleanup.sh

@@ -1,0 +1,15 @@
+# 料金（東京リージョン、オンデマンド、2026年12月に AWS Price List API で確かめた値）
+usd_jpy: 155
+hours_per_month: 730
+
+fargate_arm64:
+  per_vcpu_hour: 0.04045
+  per_gb_hour: 0.00442
+fargate_x86:
+  per_vcpu_hour: 0.05056
+  per_gb_hour: 0.00553
+
+alb_hour: 0.0243
+public_ipv4_hour: 0.005
+interface_endpoint_hour_per_az: 0.014
+regional_nat_hour_per_az: 0.062

@@ -1,0 +1,104 @@
+# main に app/ の変更が入ったら、試験 → Cloud Run へ届ける
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", ".github/workflows/release.yml"]
+  workflow_dispatch:
+
+# 既定ではトークンに何も許さない。要るジョブでだけ足す
+permissions: {}
+
+# 2つのリリースが同時に走らないようにする（後から来たほうは、前が終わるまで待つ）
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.sha }}
+  NAME: uitho-checkin
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: イメージを作り、中で動かして試す
+        run: |
+          docker build -t "$NAME:test" app
+          QR_SECRET=$(python3 -c "import secrets; print(secrets.token_hex(32))")
+          export QR_SECRET
+          docker run -d --name api -e QR_SECRET -e STORE=memory -e APP_VERSION="$TAG" -p 8080:8080 "$NAME:test"
+          for _ in $(seq 1 20); do curl -fs localhost:8080/health && break; sleep 1; done
+          TOKEN=$(python3 app/make_token.py M0001)
+          code=$(curl -s -o /dev/null -w '%{http_code}' -XPOST localhost:8080/checkins \
+            -H 'Content-Type: application/json' \
+            -d "{\"member_id\":\"M0001\",\"gym\":\"nakano\",\"token\":\"$TOKEN\"}")
+          test "$code" = 201
+          test "$(docker run --rm --entrypoint id "$NAME:test" -u)" != 0
+
+  gcp:
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 20
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      REGION: asia-northeast1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - name: amd64 のイメージを Artifact Registry に置く
+        run: |
+          IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/$NAME/api:$TAG"
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build --platform linux/amd64 -t "$IMAGE" app
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+      - name: トラフィックを流さずに新しいリビジョンを出す
+        run: |
+          # 今、利用者に届いているリビジョン（タグだけのものは percent がない）
+          PREV=$(gcloud run services describe "$NAME" --region "$REGION" --project "$PROJECT_ID" \
+            --format json | jq -r '.status.traffic[] | select(.percent == 100) | .revisionName')
+          echo "PREV=$PREV" >> "$GITHUB_ENV"
+          gcloud run deploy "$NAME" --region "$REGION" --project "$PROJECT_ID" --quiet \
+            --image "$IMAGE" --update-env-vars "APP_VERSION=$TAG" \
+            --no-traffic --tag candidate
+          REV=$(gcloud run services describe "$NAME" --region "$REGION" --project "$PROJECT_ID" \
+            --format 'value(status.latestCreatedRevisionName)')
+          URL=$(gcloud run services describe "$NAME" --region "$REGION" --project "$PROJECT_ID" \
+            --format 'value(status.url)')
+          echo "REV=$REV" >> "$GITHUB_ENV"
+          echo "URL=$URL" >> "$GITHUB_ENV"
+      - name: 新しいリビジョンだけを、タグの URL で試す
+        run: |
+          TAG_URL=$(gcloud run services describe "$NAME" --region "$REGION" --project "$PROJECT_ID" \
+            --format "value(status.traffic[].url)" | tr ';' '\n' | grep "candidate---")
+          body=$(curl -fs "$TAG_URL/health")
+          [[ "$body" == *"\"version\": \"$TAG\""* ]]
+      - name: すべてのトラフィックを新しいリビジョンへ
+        run: |
+          echo "SWITCHED=1" >> "$GITHUB_ENV"
+          gcloud run services update-traffic "$NAME" --region "$REGION" --project "$PROJECT_ID" \
+            --to-revisions "$REV=100"
+          body=$(curl -fs "$URL/health")
+          [[ "$body" == *"\"version\": \"$TAG\""* ]]
+      - name: 失敗したら、前のリビジョンに戻す
+        # 切り替える前の失敗なら、利用者は前のリビジョンのまま。戻す必要はない
+        if: failure() && env.SWITCHED == '1'
+        run: |
+          gcloud run services update-traffic "$NAME" --region "$REGION" --project "$PROJECT_ID" \
+            --to-revisions "$PREV=100"

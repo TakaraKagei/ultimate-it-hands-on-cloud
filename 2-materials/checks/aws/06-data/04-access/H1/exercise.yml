@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-DATA-004-H1
+lesson: CA01-DATA-004
+target: aws/06-data/04-access
+solution: 2-materials/answers/aws/data/CA01-DATA-004
+files:
+  - sql/athena_pseudo.sql

@@ -11,7 +11,7 @@
 
 ## はじめ方
 
-詳しい手順は、教材の「[00 クラウド特化の始め方](2-materials/lessons/cloud/00-start/index.md)」にあります。
+最初に、**AWSコース**と**Google Cloudコース**のどちらで進むかを選びます。章の案件は同じで、どちらのコースも、そのクラウドだけで最後まで進めます。詳しい手順は、教材の「00 クラウド特化の始め方」（[AWS](2-materials/lessons/aws/00-start/index.md)・[Google Cloud](2-materials/lessons/gcp/00-start/index.md)）にあります。
 
 まず、ブラウザでこのリポジトリをForkします（コマンドではなく、GitHubの画面で行います）。
 
@@ -37,7 +37,7 @@ code 1-workspace
 
 # 4. 演習の動作確認（作業フォルダの中で）
 cd 1-workspace
-python check.py C01-START-002-H1
+python check.py CA01-START-002-H1   # Google Cloudコースなら CG01-START-002-H1
 ```
 
 ## フォルダ構成
@@ -46,7 +46,7 @@ python check.py C01-START-002-H1
 
 | パス | 内容 | 学習者は |
 |---|---|---|
-| [`1-workspace/`](1-workspace/) | **作業フォルダ**。自分でフォルダとファイルを作り、コードを書く場所。演習で使うデータと、動作確認の入口`check.py`、自分だけのノート`progress/`がある | VS Codeで開いて作業する |
+| [`1-workspace/`](1-workspace/) | **作業フォルダ**。`aws/`と`gcp/`に分かれている。選んだコースのフォルダの中に、自分でフォルダとファイルを作り、コードを書く。演習で使うデータと、動作確認の入口`check.py`、自分だけのノート`progress/`がある | VS Codeで開いて作業する |
 | `2-materials/` | **教材**。`lessons/`（教材サイトの本文）、`answers/`（模範解答と答え合わせの観点）、`checks/`（動作確認のテスト）、`tools/`（検査スクリプト） | 教材サイトで読む（直接開かなくてよい） |
 | `3-documents/` | **設計資料**。方針は [`3-documents/DECISIONS.md`](3-documents/DECISIONS.md) | 読まなくてよい |
 | `.claude/` | Claude Code の設定（先生役 `tutor`、制作用 `authoring`） | — |

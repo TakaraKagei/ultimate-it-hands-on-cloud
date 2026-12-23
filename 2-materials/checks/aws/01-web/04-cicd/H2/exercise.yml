@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-WEB-004-H2
+lesson: CA01-WEB-004
+target: aws/01-web/04-cicd
+solution: 2-materials/answers/aws/web/CA01-WEB-004
+files:
+  - site-repo/.github/workflows/deploy.yml

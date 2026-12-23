@@ -1,0 +1,55 @@
+# ゆるりフィット 会員チェックインAPI 設計（CG01-CNTR-001）
+platform:
+  service: cloud_run
+  reason: リクエストが少ない時間が長い。OS の更新が要らず（R6）、使った分だけの課金で無料枠に収まりやすい
+  rejected:
+    - option: kubernetes（GKE）
+      reason: 2人では、クラスターの更新や設定の面倒を見きれない（R6）。この規模では割に合わない
+    - option: Cloud Run functions
+      reason: 関数の形に作り替える必要がある。コンテナのままなら、置き場所を見直すとき（R5）にも持っていきやすい
+    - option: 仮想マシン（Compute Engine）
+      reason: OS の更新が要る（R6）
+
+image:
+  registry: artifact_registry
+  tag: git_sha                 # 中身が変わらない、ひとつに決まる名前。latest で配らない
+  immutable_tags: true
+  base_image_pinned_by_digest: true
+  multi_stage: true
+  non_root: true
+  scan_on_push: true
+  architecture: amd64          # Cloud Run は linux/amd64 のイメージが要る
+
+portability:                   # R5：置き場所を見直すときに、作り替えるところを小さくする
+  store_selected_by_env: true  # STORE=memory・firestore。置き場所のコードを1か所に閉じ込める
+  config_from_env: true        # 秘密や接続先は、環境変数で受け取る
+
+secrets:
+  qr_secret:
+    store: secret_manager
+    injected_as: env           # 動かすときに環境変数として渡す
+    in_image: false
+    rotation: 年に1回。古い値と新しい値を両方受け付ける期間を作る
+
+runtime:
+  min_instances: 1             # R2：入口で待たせない（コールドスタートを避ける）
+  max_instances: 5
+  concurrency: 80
+  cpu: 1
+  memory: 512Mi
+  ingress: all
+  allow_unauthenticated: true  # 会員アプリとタブレットから呼ぶ。チェックインは QR の署名で確かめる
+
+data: firestore
+
+identity:
+  service_account: 専用のサービスアカウント
+  roles: [roles/datastore.user, roles/secretmanager.secretAccessor（その秘密だけ）]
+
+logging:
+  format: json_lines           # R8：1行1件の JSON。項目で検索できる
+  retention_days: 90
+
+cost:
+  monthly_jpy: 1600            # 最小インスタンス1つの待ち時間が中心。ほかは無料枠の中
+  within_budget: true

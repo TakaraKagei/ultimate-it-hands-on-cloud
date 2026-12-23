@@ -1,0 +1,16 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-SVLS-002-H2
+lesson: CA01-SVLS-002
+target: aws/04-svls/02-api
+solution: 2-materials/answers/aws/svls/CA01-SVLS-002
+files:
+  - src/entry.py
+  - infra/versions.tf
+  - infra/backend.tf
+  - infra/providers.tf
+  - infra/variables.tf
+  - infra/data.tf
+  - infra/auth.tf
+  - infra/lambda.tf
+  - infra/api.tf
+  - infra/outputs.tf

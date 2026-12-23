@@ -1,0 +1,26 @@
+# 受付のピークに、どの層の上限が効くかの見積もり（CA01-SVLS-003-H2）
+# 数字は、02 の測定と、公式ドキュメントの既定値から
+
+peak:
+  rps: 400            # R3：ピークの全体（残り枠の表示を含む）
+  entry_rps: 150      # R3：申し込み（POST）
+
+api_gateway:
+  stage_rate: 500           # ステージの絞り：ピーク 400 を通し、それ以上は 429 で止める
+  stage_burst: 1000
+  account_rate: 10000       # アカウント全体の既定（東京）。ほかの API と分け合う
+lambda:
+  duration_s: 0.1           # 1件の処理時間。測定は 22〜41ms（中央値）、初回は約 0.3 秒。余裕を見て 0.1
+  needed_concurrency: 40    # 同時実行数 ＝ 毎秒の件数 × 1件の秒数 ＝ 400 × 0.1
+  account_quota: 10         # このアカウントで測った上限（既定は 1,000 だが、新しいアカウントは低いことがある）
+  action: request_increase  # 上限 < 必要数 なので、受付の前に Service Quotas で引き上げを申請する
+dynamodb:
+  wcu_per_entry_on_counter: 2   # トランザクションの書き込みは、1項目につき2回分
+  counter_wcu_per_s: 300        # 150 × 2。1つの数え上げの項目に集まる
+  partition_limit_wcu: 1000     # 1つのパーティションの上限
+  shard_counter: false          # 300 < 1000 なので、数え上げを分けなくてよい
+
+client:
+  retry_on: [0, 429, 502, 503, 504]
+  max_attempts: 5
+  budget_s: 10                # 送り直しを含めて、利用者を待たせる上限

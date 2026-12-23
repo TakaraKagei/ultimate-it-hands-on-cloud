@@ -1,0 +1,32 @@
+# 受付のある月の見積もり（Google Cloud。pricing.yml の値を使う）
+assumptions:
+  users_in_month: 15000
+  api_requests_in_month: 600000      # 1人あたり約40回（残り枠の表示の再読み込みを含む）
+  slot_views_in_month: 560000        # そのうち、残り枠の表示
+  entry_attempts_in_month: 20000     # 定員に達した後の申し込みや、やり直しを含む
+  function_vcpu: 1
+  function_memory_gib: 0.5
+  function_avg_ms: 60
+  categories: 2
+  shards_per_category: 20
+
+firestore:
+  reads_per_slot_view_naive: 40      # 20個の枠を1つずつ読む × 2種目
+  reads_per_slot_view_sum: 2         # sum の集計は、1種目で1回（読んだ項目 1,000 件ごとに1回）
+  reads_per_entry: 22                # 残りのある枠を探す（最大20）＋ トランザクションで申し込みと枠を読む
+  writes_per_entry: 2                # 申し込みの作成と、枠の更新
+  monthly_reads_naive: 22840000
+  monthly_reads_sum: 1560000
+  monthly_writes: 40000
+
+cost_usd:
+  cloud_run: 0                       # 3.6万 vCPU 秒・1.8万 GiB 秒・60万回で、無料枠の中
+  identity_platform: 0               # 15,000人。5万人までは無料
+  firestore_naive: 8.73              # 2,284万 ÷ 10万 × 0.038 ＋ 4万 ÷ 10万 × 0.115
+  firestore_sum: 0.64                # 156万 ÷ 10万 × 0.038 ＋ 4万 ÷ 10万 × 0.115
+
+total_jpy:
+  naive: 1352
+  with_sum: 99
+choice: sum_aggregation
+note: 1日ごとの無料枠（読み取り5万回）は、受付の初日に集中するので、ほとんど効かないと考えて計算していない

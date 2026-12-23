@@ -1,0 +1,61 @@
+# フォトリレーの画像処理の設計（CG01-EVNT-001-H1）
+
+platform:
+  trigger: eventarc                  # google.cloud.storage.object.v1.finalized
+  transport: pubsub                  # Eventarc は、Pub/Sub でイベントを運ぶ（push）
+  compute: cloud_run
+  state: firestore
+  reason: 写真が来たときだけ動き、ふだんはほぼ0円（R8）。お祭りの直後だけ自動で増える（R2）。サーバーの面倒もない（R9）
+  rejected:
+    - name: いまの定期実行を、サーバーを大きくして続ける
+      reason: 5分待ちが残る（R2）。2つの実行が同じ原本を処理する。1枚で全体が止まる（R4）
+    - name: Cloud Storage の通知を受けずに、アプリから処理を直接呼ぶ
+      reason: 呼び出しが失敗したときのやり直しと、やり直しても終わらないものの行き先を、自分で作ることになる。アプリが待たされる
+
+buckets:
+  upload: uitho-photo-upload         # 原本。公開しない
+  public: uitho-photo-public         # 表示用・サムネイル
+  same_bucket: false
+  reason: 同じバケットに書き出すと、書き出した画像でまた通知が来て、処理が止まらなくなる（再帰ループ）。公開の範囲も分けられる
+  upload_lifecycle_days: 7           # 原本は7日で消す（R7・R8。見積もりを参照）
+
+delivery:
+  dead_letter_topic: true
+  max_delivery_attempts: 5           # 5回届けても終わらなければ、デッドレターのトピックへ（最小値は5）
+  retry_delay_s: {min: 10, max: 60}  # やり直しの間隔。すぐに戻すと、混んでいるときにさらに混む
+  dead_letter_hold_subscription: true  # デッドレターのトピックに、溜めておくサブスクリプションを付ける（付けないと消える）
+  alarm: dead_letter_messages > 0    # 15分以内に気づく（R4）
+
+cloud_run:
+  timeout_s: 60
+  memory_gib: 1
+  cpu: 1
+  concurrency: 1                     # 画像の処理は1件で CPU を使い切る。同時に受けると、1件ずつが遅くなる
+  max_instances: 100                 # お祭りの直後に必要な数（見積もりで60）より大きく
+  allow_unauthenticated: false       # Eventarc のサービスアカウントだけが呼べる
+
+errors:
+  permanent:
+    examples: [壊れた画像, 対応していない形式, 大きすぎる画像]
+    action: record_and_ack           # 状態を failed にして記録し、2xx で終える（何度やっても同じなので、やり直さない）
+  transient:
+    examples: [Cloud Storage や Firestore の一時的な失敗, タイムアウト]
+    action: retry                    # 例外を外に出して 500 を返す。Pub/Sub がやり直し、5回でデッドレターへ
+
+idempotency:
+  photo_id_from: object_name         # アプリが上げるときに付ける uploads/<photo_id>.jpg
+  output_keys: "{size}/{photo_id}.jpg"   # 何回作っても、同じ場所に同じ画像（上書き）
+  state_write: create_if_absent      # Firestore の photos/<photo_id> を create。すでにあれば AlreadyExists で2回目と分かる
+  feed_post: once_per_photo_id       # フィードの投稿も photo_id で1つ（R5）
+
+privacy:
+  strip_metadata: true               # Exif を全部捨てる（R3）
+  apply_orientation_before_strip: true   # 向きの情報を捨てる前に、画像を回しておく
+
+ordering:
+  rely_on_event_order: false         # Cloud Storage の通知は、順番どおりとは限らない。2回届くこともある
+  sort_by: taken_at                  # Exif の撮影日時を、捨てる前に Firestore に残し、それで並べる（R6）
+
+identity:
+  run_service_account: 原本を読む・出力を書く・Firestore だけ
+  trigger_service_account: このサービスを呼ぶ（run.invoker）と、イベントを受ける（eventarc.eventReceiver）だけ

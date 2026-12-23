@@ -1,0 +1,10 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-STRM-003-H2
+lesson: CA01-STRM-003
+target: aws/07-strm/03-detect
+solution: 2-materials/answers/aws/strm/CA01-STRM-003
+files:
+  - infra/versions.tf
+  - infra/backend.tf
+  - infra/providers.tf
+  - infra/main.tf

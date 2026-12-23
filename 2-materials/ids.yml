@@ -3,39 +3,90 @@
 # 2-materials/tools/check_content.py が、教材のfront matterと突き合わせて検査する。
 
 lessons:
-  C01-START-001: 2-materials/lessons/cloud/00-start/01-guide.md
-  C01-START-002: 2-materials/lessons/cloud/00-start/02-safe-account.md
-  C01-START-003: 2-materials/lessons/cloud/00-start/03-tools.md
-  C01-WEB-001: 2-materials/lessons/cloud/01-web/01-requirements.md
-  C01-WEB-002: 2-materials/lessons/cloud/01-web/02-console.md
-  C01-WEB-003: 2-materials/lessons/cloud/01-web/03-terraform.md
-  C01-WEB-004: 2-materials/lessons/cloud/01-web/04-gcp.md
-  C01-WEB-005: 2-materials/lessons/cloud/01-web/05-cicd.md
-  C01-TIER-001: 2-materials/lessons/cloud/02-tier/01-requirements.md
-  C01-TIER-002: 2-materials/lessons/cloud/02-tier/02-console.md
-  C01-TIER-003: 2-materials/lessons/cloud/02-tier/03-terraform.md
-  C01-TIER-004: 2-materials/lessons/cloud/02-tier/04-gcp.md
-  C01-TIER-005: 2-materials/lessons/cloud/02-tier/05-failure.md
-  C01-CNTR-001: 2-materials/lessons/cloud/03-cntr/01-requirements.md
-  C01-CNTR-002: 2-materials/lessons/cloud/03-cntr/02-cloudrun.md
-  C01-CNTR-003: 2-materials/lessons/cloud/03-cntr/03-ecs.md
-  C01-CNTR-004: 2-materials/lessons/cloud/03-cntr/04-cicd.md
-  C01-SVLS-001: 2-materials/lessons/cloud/04-svls/01-requirements.md
-  C01-SVLS-002: 2-materials/lessons/cloud/04-svls/02-aws.md
-  C01-SVLS-003: 2-materials/lessons/cloud/04-svls/03-gcp.md
-  C01-SVLS-004: 2-materials/lessons/cloud/04-svls/04-limits.md
-  C01-EVNT-001: 2-materials/lessons/cloud/05-evnt/01-requirements.md
-  C01-EVNT-002: 2-materials/lessons/cloud/05-evnt/02-aws.md
-  C01-EVNT-003: 2-materials/lessons/cloud/05-evnt/03-gcp.md
-  C01-EVNT-004: 2-materials/lessons/cloud/05-evnt/04-workflow.md
-  C01-DATA-001: 2-materials/lessons/cloud/06-data/01-requirements.md
-  C01-DATA-002: 2-materials/lessons/cloud/06-data/02-bigquery.md
-  C01-DATA-003: 2-materials/lessons/cloud/06-data/03-athena.md
-  C01-DATA-004: 2-materials/lessons/cloud/06-data/04-daily.md
-  C01-DATA-005: 2-materials/lessons/cloud/06-data/05-access.md
-  C01-STRM-001: 2-materials/lessons/cloud/07-strm/01-requirements.md
-  C01-STRM-002: 2-materials/lessons/cloud/07-strm/02-pubsub.md
-  C01-STRM-003: 2-materials/lessons/cloud/07-strm/03-kinesis.md
-  C01-STRM-004: 2-materials/lessons/cloud/07-strm/04-detect.md
+  CA01-START-001: 2-materials/lessons/aws/00-start/01-guide.md
+  CA01-START-002: 2-materials/lessons/aws/00-start/02-safe-account.md
+  CA01-START-003: 2-materials/lessons/aws/00-start/03-tools.md
+  CA01-WEB-001: 2-materials/lessons/aws/01-web/01-requirements.md
+  CA01-WEB-002: 2-materials/lessons/aws/01-web/02-console.md
+  CA01-WEB-003: 2-materials/lessons/aws/01-web/03-terraform.md
+  CA01-WEB-004: 2-materials/lessons/aws/01-web/04-cicd.md
+  CA01-TIER-001: 2-materials/lessons/aws/02-tier/01-requirements.md
+  CA01-TIER-002: 2-materials/lessons/aws/02-tier/02-console.md
+  CA01-TIER-003: 2-materials/lessons/aws/02-tier/03-terraform.md
+  CA01-TIER-004: 2-materials/lessons/aws/02-tier/04-failure.md
+  CA01-CNTR-001: 2-materials/lessons/aws/03-cntr/01-requirements.md
+  CA01-CNTR-002: 2-materials/lessons/aws/03-cntr/02-ecs.md
+  CA01-CNTR-003: 2-materials/lessons/aws/03-cntr/03-cicd.md
+  CA01-SVLS-001: 2-materials/lessons/aws/04-svls/01-requirements.md
+  CA01-SVLS-002: 2-materials/lessons/aws/04-svls/02-api.md
+  CA01-SVLS-003: 2-materials/lessons/aws/04-svls/03-limits.md
+  CA01-EVNT-001: 2-materials/lessons/aws/05-evnt/01-requirements.md
+  CA01-EVNT-002: 2-materials/lessons/aws/05-evnt/02-pipeline.md
+  CA01-EVNT-003: 2-materials/lessons/aws/05-evnt/03-workflow.md
+  CA01-DATA-001: 2-materials/lessons/aws/06-data/01-requirements.md
+  CA01-DATA-002: 2-materials/lessons/aws/06-data/02-athena.md
+  CA01-DATA-003: 2-materials/lessons/aws/06-data/03-daily.md
+  CA01-DATA-004: 2-materials/lessons/aws/06-data/04-access.md
+  CA01-STRM-001: 2-materials/lessons/aws/07-strm/01-requirements.md
+  CA01-STRM-002: 2-materials/lessons/aws/07-strm/02-kinesis.md
+  CA01-STRM-003: 2-materials/lessons/aws/07-strm/03-detect.md
+  CG01-START-001: 2-materials/lessons/gcp/00-start/01-guide.md
+  CG01-START-002: 2-materials/lessons/gcp/00-start/02-safe-account.md
+  CG01-START-003: 2-materials/lessons/gcp/00-start/03-tools.md
+  CG01-WEB-001: 2-materials/lessons/gcp/01-web/01-requirements.md
+  CG01-WEB-003: 2-materials/lessons/gcp/01-web/03-terraform.md
+  CG01-WEB-004: 2-materials/lessons/gcp/01-web/04-cicd.md
+  CG01-TIER-001: 2-materials/lessons/gcp/02-tier/01-requirements.md
+  CG01-TIER-003: 2-materials/lessons/gcp/02-tier/03-terraform.md
+  CG01-CNTR-001: 2-materials/lessons/gcp/03-cntr/01-requirements.md
+  CG01-CNTR-002: 2-materials/lessons/gcp/03-cntr/02-cloudrun.md
+  CG01-CNTR-003: 2-materials/lessons/gcp/03-cntr/03-cicd.md
+  CG01-SVLS-001: 2-materials/lessons/gcp/04-svls/01-requirements.md
+  CG01-SVLS-002: 2-materials/lessons/gcp/04-svls/02-api.md
+  CG01-SVLS-003: 2-materials/lessons/gcp/04-svls/03-limits.md
+  CG01-EVNT-001: 2-materials/lessons/gcp/05-evnt/01-requirements.md
+  CG01-EVNT-002: 2-materials/lessons/gcp/05-evnt/02-pipeline.md
+  CG01-EVNT-003: 2-materials/lessons/gcp/05-evnt/03-workflow.md
+  CG01-DATA-001: 2-materials/lessons/gcp/06-data/01-requirements.md
+  CG01-DATA-002: 2-materials/lessons/gcp/06-data/02-bigquery.md
+  CG01-DATA-003: 2-materials/lessons/gcp/06-data/03-daily.md
+  CG01-DATA-004: 2-materials/lessons/gcp/06-data/04-access.md
+  CG01-STRM-001: 2-materials/lessons/gcp/07-strm/01-requirements.md
+  CG01-STRM-002: 2-materials/lessons/gcp/07-strm/02-pubsub.md
+  CG01-STRM-003: 2-materials/lessons/gcp/07-strm/03-detect.md
 
-renamed: {}
+renamed:  # 2026-12-23 AWS コースと Google Cloud コースに分けた
+  C01-START-001: [CA01-START-001, CG01-START-001]
+  C01-START-002: [CA01-START-002, CG01-START-002]
+  C01-START-003: [CA01-START-003, CG01-START-003]
+  C01-WEB-001: [CA01-WEB-001, CG01-WEB-001]
+  C01-WEB-002: [CA01-WEB-002]
+  C01-WEB-003: [CA01-WEB-003]
+  C01-WEB-004: [CG01-WEB-003]
+  C01-WEB-005: [CA01-WEB-004, CG01-WEB-004]
+  C01-TIER-001: [CA01-TIER-001, CG01-TIER-001]
+  C01-TIER-002: [CA01-TIER-002]
+  C01-TIER-003: [CA01-TIER-003]
+  C01-TIER-004: [CG01-TIER-003]
+  C01-TIER-005: [CA01-TIER-004]
+  C01-CNTR-001: [CA01-CNTR-001, CG01-CNTR-001]
+  C01-CNTR-002: [CG01-CNTR-002]
+  C01-CNTR-003: [CA01-CNTR-002]
+  C01-CNTR-004: [CA01-CNTR-003, CG01-CNTR-003]
+  C01-SVLS-001: [CA01-SVLS-001, CG01-SVLS-001]
+  C01-SVLS-002: [CA01-SVLS-002]
+  C01-SVLS-003: [CG01-SVLS-002]
+  C01-SVLS-004: [CA01-SVLS-003, CG01-SVLS-003]
+  C01-EVNT-001: [CA01-EVNT-001, CG01-EVNT-001]
+  C01-EVNT-002: [CA01-EVNT-002]
+  C01-EVNT-003: [CG01-EVNT-002]
+  C01-EVNT-004: [CA01-EVNT-003, CG01-EVNT-003]
+  C01-DATA-001: [CA01-DATA-001, CG01-DATA-001]
+  C01-DATA-002: [CG01-DATA-002]
+  C01-DATA-003: [CA01-DATA-002]
+  C01-DATA-004: [CA01-DATA-003, CG01-DATA-003]
+  C01-DATA-005: [CA01-DATA-004, CG01-DATA-004]
+  C01-STRM-001: [CA01-STRM-001, CG01-STRM-001]
+  C01-STRM-002: [CG01-STRM-002]
+  C01-STRM-003: [CA01-STRM-002]
+  C01-STRM-004: [CA01-STRM-003, CG01-STRM-003]

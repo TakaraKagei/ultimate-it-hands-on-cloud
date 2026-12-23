@@ -1,0 +1,18 @@
+# 見積もりに使う値段（2026年12月に確かめた東京リージョンの値段。ドル）
+# 最新の値段は、各社の料金のページで確かめる
+aws:
+  kinesis_provisioned_shard_hour: 0.0195      # 1シャード1時間
+  kinesis_put_payload_unit_per_million: 0.0215 # 25KB ごとに1単位。1件が小さくても1単位
+  kinesis_on_demand_stream_hour: 0.052         # オンデマンドの基本料金（1ストリーム1時間）
+  kinesis_on_demand_gb_in: 0.104
+  firehose_gb_ingested: 0.036                  # Kinesis から読む場合も同じ。1件ごとに5KB 単位に切り上げる
+  firehose_record_rounding_kb: 5
+  firehose_dynamic_partitioning_gb: 0.032
+  firehose_dynamic_partitioning_per_1000_objects: 0.008
+  firehose_jq_hour: 0.112
+  s3_standard_gb_month: 0.025
+  athena_per_tb: 5.0
+  cloudwatch_alarm_month: 0.10
+yen_per_usd: 150
+measured:                                      # 1件の大きさ（シミュレーターで測った値）
+  json_bytes_per_reading: 190

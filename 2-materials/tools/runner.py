@@ -1,7 +1,7 @@
 """演習の動作確認を実行する。
 
 学習者は作業フォルダ（1-workspace）で、次のように実行する:
-    python check.py C01-WEB-002-H1
+    python check.py CA01-WEB-002-H1
 
 このスクリプトは「プログラムが正しく動くか」を確かめます。
 理解できているかどうかは、Claudeとの答え合わせで確かめましょう。
@@ -67,7 +67,7 @@ def run_tests(check_dir: Path, target: Path, workspace: Path) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="演習の動作確認")
-    parser.add_argument("id", nargs="?", help="問題ID（例：C01-WEB-002-H1）")
+    parser.add_argument("id", nargs="?", help="問題ID（例：CA01-WEB-002-H1）")
     parser.add_argument("--target", help="（制作用）確かめるフォルダ")
     parser.add_argument("--workspace", help="（制作用）作業フォルダの代わりに使うフォルダ")
     args = parser.parse_args()
@@ -75,7 +75,7 @@ def main() -> int:
     if not args.id or args.id not in exercises:
         if args.id:
             print(f"問題ID「{args.id}」の動作確認は見つかりません。IDを確かめてください。\n")
-        print("使い方：python check.py 問題ID　（例：python check.py C01-WEB-002-H1）\n")
+        print("使い方：python check.py 問題ID　（例：python check.py CA01-WEB-002-H1）\n")
         print("動作確認がある問題：")
         for ex_id, folder in exercises.items():
             print(f"  {ex_id:<20} 1-workspace/{load_meta(folder)['target']}/")

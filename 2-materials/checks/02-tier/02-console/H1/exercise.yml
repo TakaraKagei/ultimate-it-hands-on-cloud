@@ -1,7 +1,0 @@
-# 動作確認の情報（2-materials/tools/runner.py が使う）
-id: C01-TIER-002-H1
-lesson: C01-TIER-002
-target: 02-tier/02-console
-solution: 2-materials/answers/cloud/tier/C01-TIER-002
-files:
-  - netcheck.sh

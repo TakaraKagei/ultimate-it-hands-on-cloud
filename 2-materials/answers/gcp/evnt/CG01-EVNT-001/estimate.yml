@@ -1,0 +1,40 @@
+# 月の費用と、お祭りの直後の見積もり（CG01-EVNT-001-H2）
+
+assumptions:
+  photos_per_month: 300000
+  original_mb: 4
+  outputs_mb: 0.33                  # 表示用とサムネイルの合計
+  seconds_per_photo: 1.2            # 1 vCPU・1GiB で、1枚を読んで2つ作って書く
+  vcpu: 1
+  memory_gib: 1
+  peak_photos_per_sec: 50
+  peak_minutes: 10
+
+storage_gb:
+  originals_30_days: 1200           # 30万枚 × 4MB
+  originals_7_days: 280             # 7日分（7万枚） × 4MB
+  outputs_first_month: 99           # 30万枚 × 0.33MB（月ごとに増えていく）
+
+cost_usd:
+  storage_originals_30_days: 27.6
+  storage_originals_7_days: 6.44
+  storage_outputs: 2.277
+  class_a: 4.5                      # 原本 30万 + 出力 60万 ＝ 90万回
+  class_b: 0.12                     # 原本を読む 30万回
+  cloud_run: 4.32                   # 36万 vCPU 秒のうち、無料枠の18万を超えた分。メモリ（36万 GiB 秒）とリクエストは無料枠の中
+  firestore: 0.345                  # 1枚1回の書き込み × 30万
+  pubsub: 0                         # 30万件 × 最低1KB × 2（届く・渡す）で約0.6GB。無料枠（10GiB）の中
+  eventarc: 0                       # Google のサービスからのイベントは0円
+
+total_jpy:
+  originals_30_days: 6070           # 39.162 ドル × 155
+  originals_7_days: 2790            # 18.002 ドル × 155
+choice: originals_7_days            # 30日では R8（5,000円）を超える
+
+peak:
+  needed_instances: 60              # 50枚/秒 × 1.2秒 ÷ 同時に受ける数1
+  photos_in_peak: 30000             # 50 × 600秒
+  with_max_instances_10:
+    photos_per_sec: 8.33            # 10 ÷ 1.2
+    minutes_to_catch_up_after_peak: 50   # 溜まる 2.5万枚 ÷ 8.33枚/秒 ＝ 3,000秒
+  action: raise_max_instances       # 10では R2（1分以内）を守れない。100にし、リージョンの割り当てが足りるかも確かめる

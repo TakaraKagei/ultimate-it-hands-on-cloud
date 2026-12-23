@@ -1,4 +1,4 @@
-"""レッスンの front matter の time_min を、章の目次とクラウド編のトップページに反映する。
+"""レッスンの front matter の time_min を、章の目次と各コース（aws/・gcp/）のトップページに反映する。
 
 使い方:
     python 2-materials/tools/sync_times.py
@@ -8,10 +8,15 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-LEVEL_DIR = ROOT / "2-materials" / "lessons" / "cloud"
+LESSONS = ROOT / "2-materials" / "lessons"
 
 
 def main() -> None:
+    for track in ("aws", "gcp"):
+        sync(LESSONS / track)
+
+
+def sync(LEVEL_DIR: Path) -> None:
     required = optional = 0
     for chapter in sorted(p for p in LEVEL_DIR.iterdir() if p.is_dir()):
         index = chapter / "index.md"
@@ -37,7 +42,7 @@ def main() -> None:
     text = re.sub(r"^- 必須コース：約\d+時間$", f"- 必須コース：約{round(required / 60)}時間", text, flags=re.M)
     text = re.sub(r"^- 任意レッスン：約\d+時間", f"- 任意レッスン：約{round(optional / 60)}時間", text, flags=re.M)
     top.write_text(text, encoding="utf-8")
-    print(f"必須 {required / 60:.1f} 時間、任意 {optional / 60:.1f} 時間")
+    print(f"{LEVEL_DIR.name}: 必須 {required / 60:.1f} 時間、任意 {optional / 60:.1f} 時間")
 
 
 if __name__ == "__main__":

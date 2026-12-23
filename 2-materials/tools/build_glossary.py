@@ -1,8 +1,8 @@
 """各レッスンの「覚えておく言葉」の表から、用語辞典（2-materials/lessons/glossary/index.md）を作り直すスクリプト（制作者向け）。
 
-- 2-materials/lessons/cloud/ の章フォルダを番号順に、レッスンをファイル名順に読む
+- 2-materials/lessons/aws/ と gcp/ の章フォルダを番号順に、レッスンをファイル名順に読む
 - 「| ★用語 | 意味 |」「| ☆用語 | 意味 |」の行を集める
-- 同じ用語が複数のページにあるときは、最初に出てきたページを載せる
+- AWSとGoogle Cloudで節を分ける。同じ節で同じ用語が複数のページにあるときは、最初に出てきたページを載せる
 
 使い方:
     python 2-materials/tools/build_glossary.py
@@ -16,6 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "2-materials" / "lessons"
 OUTPUT = DOCS / "glossary" / "index.md"
+TRACKS = [("aws", "AWSコース"), ("gcp", "Google Cloudコース")]
 STAR = '<span class="term-star">★</span>'
 # 用語の行：1列目が ★ か ☆ で始まる表の行。2列目を意味として使う（3列以上の表もある）
 ROW = re.compile(r"^\|\s*(" + re.escape(STAR) + r"|☆)\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|")
@@ -47,15 +48,18 @@ def first_heading(path: Path) -> str:
 
 def render() -> tuple[str, int]:
     """用語辞典の中身（Markdown）と語数を返す。"""
-    seen = set()
+    total = 0
     parts = [HEADER]
-    for chapter in sorted(p for p in (DOCS / "cloud").iterdir() if p.is_dir()):
+    for track, label in TRACKS:
+      seen = set()
+      parts.append(f"## {label}\n")
+      for chapter in sorted(p for p in (DOCS / track).iterdir() if p.is_dir()):
         rows = []
         for lesson in sorted(chapter.glob("*.md")):
             if lesson.name == "index.md":
                 continue
             meta = front_matter(lesson)
-            link = f"[{meta.get('title', lesson.stem)}](../cloud/{chapter.name}/{lesson.name})"
+            link = f"[{meta.get('title', lesson.stem)}](../{track}/{chapter.name}/{lesson.name})"
             for line in lesson.read_text(encoding="utf-8").splitlines():
                 match = ROW.match(line)
                 if not match:
@@ -66,9 +70,10 @@ def render() -> tuple[str, int]:
                 seen.add(term)
                 rows.append(f"| {mark}{term} | {meaning} | {link} |")
         if rows:
-            parts.append(f"## {first_heading(chapter / 'index.md')}\n")
+            parts.append(f"### {first_heading(chapter / 'index.md')}\n")
             parts.append("| 用語 | 意味 | 学ぶページ |\n|---|---|---|\n" + "\n".join(rows) + "\n")
-    return "\n".join(parts), len(seen)
+      total += len(seen)
+    return "\n".join(parts), total
 
 
 def main() -> None:

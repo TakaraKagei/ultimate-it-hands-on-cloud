@@ -1,0 +1,20 @@
+# ひなた農園 温室センサーの見積もり（1か月＝30日、1ドル150円）
+volume:
+  devices: 36
+  readings_per_day: 311040         # 36台 × 8,640回（10秒ごと）
+  readings_per_month: 9331200
+  gb_per_month: 1.773              # 9,331,200件 × 190バイト
+  records_per_second: 3.6          # 1シャード（毎秒1,000件）の1%に満たない
+
+month_usd:
+  pubsub_billed_gb: 18.66          # 送る・受け取る（push）それぞれ 1件1KB として：9,331,200 × 1KB × 2
+  pubsub: 0.29                     # (18.66GB − 無料の10GiB) × $40／TiB
+  bigquery_subscription: 0.08      # 1.773GB × $50／TiB
+  cloud_run_requests: 2.93         # (9,331,200 − 2,000,000) × $0.40／100万回
+  cloud_run_cpu: 0                 # 測ると1回約8ミリ秒。月に約7.5万秒で、無料枠の中
+  total: 3.3
+
+conclusion:
+  fits_budget: true                # 月5,000円（約$33）に収まる
+  largest: cloud_run_requests
+  note: 1件が小さいので、Pub/Sub の1KB の切り上げと、1件ずつ push で呼ぶリクエストが効く

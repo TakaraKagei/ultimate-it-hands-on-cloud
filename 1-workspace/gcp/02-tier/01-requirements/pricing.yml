@@ -1,0 +1,33 @@
+# Google Cloud 東京リージョン（asia-northeast1）の料金。
+# 2026年12月に Cloud Billing Catalog API（SKU の一覧）で調べた値（税抜き、米ドル）
+usd_jpy: 155
+hours_per_month: 730
+
+compute_engine:
+  e2_vcpu_hour: 0.02802642     # E2 の vCPU 1つ・1時間
+  e2_ram_gib_hour: 0.00373911  # E2 のメモリー 1GiB・1時間
+  machine_types:               # 共有コアは、vCPU の「割合」で数える
+    e2-micro: {vcpu: 0.25, ram_gib: 1}
+    e2-small: {vcpu: 0.5, ram_gib: 2}
+    e2-medium: {vcpu: 1, ram_gib: 4}
+  balanced_pd_gib_month: 0.13  # ブートディスク（バランス永続ディスク）
+load_balancer:
+  forwarding_rule_hour: 0.025  # グローバルの転送ルール。最初の1つ（最低料金）
+  data_gib: 0.012              # 外部アプリケーションロードバランサーの処理量（東京）
+cloud_sql_postgres:
+  shared_core:                 # 共有コア。SLA の対象外で、本番には勧められていない
+    db-f1-micro: {zonal: 0.014, regional: 0.0273}
+    db-g1-small: {zonal: 0.046, regional: 0.091}
+  dedicated:                   # 専用コア（Enterprise エディション）
+    vcpu_hour: {zonal: 0.0537, regional: 0.1074}
+    ram_gib_hour: {zonal: 0.0091, regional: 0.0182}
+  ssd_gib_month: {zonal: 0.221, regional: 0.442}
+  backup_gib_month: 0.104
+cloud_nat:
+  vm_hour: 0.0014              # NAT を使う VM 1台・1時間。32台を超えると 0.044 の定額
+  vm_cap: 32
+  data_gib: 0.045
+  ip_hour: 0.005               # NAT に付く外部 IP アドレス1つ
+external_ip_hour: 0.005        # VM に付ける外部 IP アドレス1つ
+secret_manager:
+  version_month: 0.06          # シークレットのバージョンの写し1つ・1か月（請求先ごとに6つまで無料）

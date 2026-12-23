@@ -1,0 +1,10 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-START-003-H1
+lesson: CA01-START-003
+target: aws/00-start/03-tools
+solution: 2-materials/answers/aws/start/CA01-START-003
+files:
+  - infra/versions.tf
+  - infra/backend.tf
+  - infra/providers.tf
+  - infra/main.tf

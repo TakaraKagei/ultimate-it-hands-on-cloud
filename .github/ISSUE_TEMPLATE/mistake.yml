@@ -6,7 +6,7 @@ body:
     id: lesson
     attributes:
       label: 教材ID
-      placeholder: C01-NET-003
+      placeholder: CA01-WEB-003
     validations:
       required: true
   - type: textarea

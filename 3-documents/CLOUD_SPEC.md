@@ -84,20 +84,21 @@ flowchart LR
 
 | パス | 内容 |
 |---|---|
-| `1-workspace/` | 作業フォルダ。案件の資料（キックオフのメモなど）、`check.py`、`progress/` |
-| `2-materials/lessons/cloud/` | 教材本文 |
-| `2-materials/answers/cloud/` | 模範解答と答え合わせの観点 |
-| `2-materials/checks/` | 演習の動作確認 |
+| `1-workspace/aws/`・`1-workspace/gcp/` | 作業フォルダ。案件の資料（キックオフのメモなど）。`1-workspace/`の直下に`check.py`、`progress/` |
+| `2-materials/lessons/aws/`・`lessons/gcp/` | 教材本文（コースごと） |
+| `2-materials/answers/aws/`・`answers/gcp/` | 模範解答と答え合わせの観点 |
+| `2-materials/checks/aws/`・`checks/gcp/` | 演習の動作確認 |
 | `3-documents/` | 設計書 |
 
-- IDは `C01-分野コード-番号-Q/H/R番号`（例：`C01-WEB-003-H1`）。分野コードは章ごとに決める（`CLOUD_CURRICULUM.md`）。
+- **AWSコースとGoogle Cloudコースに分ける。** 学習者は最初にどちらかを選び、そのクラウドだけで最後まで進む。1つのレッスンに、もう一方のクラウドの手順を混ぜない。章の案件（お客さま・要件）は、2つのコースで同じにする。
+- IDは `CA01-分野コード-番号-Q/H/R番号`（AWS）と `CG01-…`（Google Cloud）（例：`CA01-WEB-003-H1`）。分野コードは章ごとに決める（`CLOUD_CURRICULUM.md`）。古い `C01-` のIDは、`ids.yml` の `renamed` に新しいIDを記録した。
 - `check.py`、ノート、先生役（`tutor`）・制作用（`authoring`）のSkillは、初級・中級と同じ使い方にする。
 
 ## 7. ページの形
 
 中級のテンプレート（`LESSON_TEMPLATE.md`）に、次を足す。
 
-- front matter に `clouds`（`[aws]`・`[gcp]`・`[aws, gcp]`）と `cost`（費用の目安）を書く。
+- front matter に `clouds`（`[aws]`か`[gcp]`）と `cost`（費用の目安）を書く。
 - 「作る前に」の節：費用の目安・予算の知らせの確認・必要な権限。
 - 「片付け」の節：削除のコマンドと、消えたことの確かめ方。
 - コンソールの手順は、画面の名前とボタンの名前を文で書く（画像は使わない。画面は変わるため）。迷ったときは、Claude in Chromeで画面をClaudeに見てもらうよう案内する。

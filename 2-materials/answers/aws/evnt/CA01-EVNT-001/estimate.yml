@@ -1,0 +1,37 @@
+# 月の費用と、お祭りの直後の見積もり（CA01-EVNT-001-H2）
+
+assumptions:
+  photos_per_month: 300000
+  original_mb: 4
+  outputs_mb: 0.33                  # 表示用とサムネイルの合計
+  lambda_seconds_per_photo: 1.2     # 1GB のメモリで、1枚を読んで2つ作って書く
+  lambda_memory_gb: 1
+  peak_photos_per_sec: 50
+  peak_minutes: 10
+
+storage_gb:
+  originals_30_days: 1200           # 30万枚 × 4MB
+  originals_7_days: 280             # 7日分（7万枚） × 4MB
+  outputs_first_month: 99           # 30万枚 × 0.33MB（月ごとに増えていく）
+
+cost_usd:
+  s3_originals_30_days: 30.0
+  s3_originals_7_days: 7.0
+  s3_outputs: 2.475
+  s3_put: 4.23                      # 原本 30万 + 出力 60万 ＝ 90万回
+  s3_get: 0.111                     # 原本を読む 30万回
+  lambda: 0                         # 36万GB秒・30万回で、無料枠（40万GB秒・100万回）の中
+  sqs: 0                            # 1枚あたり3回ほど（送る・受け取る・消す）で約90万回。無料枠（100万回）の中
+
+total_jpy:
+  originals_30_days: 5706           # 36.816 ドル × 155
+  originals_7_days: 2141            # 13.816 ドル × 155
+choice: originals_7_days            # 30日では R8（5,000円）を超える
+
+peak:
+  needed_concurrency: 60            # 50枚/秒 × 1.2秒
+  photos_in_peak: 30000             # 50 × 600秒
+  with_concurrency_10:
+    photos_per_sec: 8.33            # 10 ÷ 1.2
+    minutes_to_catch_up_after_peak: 50   # 溜まる 2.5万枚 ÷ 8.33枚/秒 ＝ 3,000秒
+  action: request_quota_increase    # 上限10では R2（1分以内）を守れない

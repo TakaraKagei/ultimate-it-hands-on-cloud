@@ -1,0 +1,12 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-CNTR-003-H2
+lesson: CA01-CNTR-003
+target: aws/03-cntr/03-cicd
+solution: 2-materials/answers/aws/cntr/CA01-CNTR-003
+files:
+  - oidc/versions.tf
+  - oidc/backend.tf
+  - oidc/providers.tf
+  - oidc/variables.tf
+  - oidc/oidc.tf
+  - oidc/outputs.tf

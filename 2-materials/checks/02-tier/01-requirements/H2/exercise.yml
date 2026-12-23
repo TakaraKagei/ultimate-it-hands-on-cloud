@@ -1,7 +1,0 @@
-# 動作確認の情報（2-materials/tools/runner.py が使う）
-id: C01-TIER-001-H2
-lesson: C01-TIER-001
-target: 02-tier/01-requirements
-solution: 2-materials/answers/cloud/tier/C01-TIER-001
-files:
-  - design.yml

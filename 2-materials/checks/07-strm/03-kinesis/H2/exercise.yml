@@ -1,8 +1,0 @@
-# 動作確認の情報（2-materials/tools/runner.py が使う）
-id: C01-STRM-003-H2
-lesson: C01-STRM-003
-target: 07-strm/03-kinesis
-solution: 2-materials/answers/cloud/strm/C01-STRM-003
-files:
-  - infra/main.tf
-  - sql/readings_clean.sql

@@ -2,11 +2,11 @@
 
 中級のテンプレートに、「作る前に（費用・権限）」「片付け」を足した形。内容に合わないセクションは省いてよい。
 
-## ページ（`2-materials/lessons/cloud/<章>/<番号>-<名前>.md`）
+## ページ（`2-materials/lessons/<aws か gcp>/<章>/<番号>-<名前>.md`）
 
 ````markdown
 ---
-id: C01-WEB-002
+id: CA01-WEB-002
 title: コンソールで作る（AWS）
 level: クラウド
 area: 静的サイト配信
@@ -34,7 +34,7 @@ sources:
 | ファイル・フォルダ | 使い方 |
 |---|---|
 | `01-web/kickoff.md` | 最初からある（キックオフのメモ） |
-| `01-web/02-console-aws/verify.sh` | 自分で作る（`C01-WEB-002-H1`） |
+| `aws/01-web/02-console/verify.sh` | 自分で作る（`CA01-WEB-002-H1`） |
 
 ## 案件の場面
 
@@ -63,7 +63,7 @@ sources:
 
 ### 覚えておく言葉
 
-!!! question "考えてみよう　`C01-WEB-002-Q1`"
+!!! question "考えてみよう　`CA01-WEB-002-Q1`"
 
 ## 作る前に
 
@@ -71,7 +71,7 @@ sources:
 - 予算の知らせが設定してあることの確認（00章）
 - 必要な権限・使うリージョン・名前の付け方（`uitho-` で始め、タグ・ラベル `project=uitho-cloud`）
 
-## 作ってみよう／自分で書いてみよう　`C01-WEB-002-H1`
+## 作ってみよう／自分で書いてみよう　`CA01-WEB-002-H1`
 
 （図 → 設計（`<!-- design:path -->`）→ 手順 → 本物の出力 → `python check.py`）
 
@@ -81,7 +81,7 @@ sources:
 
 （削除のコマンド・順番と、消えたことを確かめるコマンドと出力）
 
-!!! question "考えてみよう　`C01-WEB-002-Q2`"
+!!! question "考えてみよう　`CA01-WEB-002-Q2`"
 
 ## Claudeと答え合わせしよう
 
@@ -92,6 +92,6 @@ sources:
 !!! next "次のレベル"
 ````
 
-## 答え合わせのファイル（`2-materials/answers/cloud/<分野>/<レッスンID>.md`）
+## 答え合わせのファイル（`2-materials/answers/<aws か gcp>/<分野>/<レッスンID>.md`）
 
 中級と同じ形。`## 問題ID` ごとに、模範解答・必ず押さえる観点（確認ポイント）・よくある誤解・理解を深める追加質問を書く。

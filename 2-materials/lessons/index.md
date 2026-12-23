@@ -3,7 +3,8 @@
 **お客さまに届けるシステムを、AWSとGoogle Cloudで、要件をもとに一から組み立てられる**ようになる教材です。[初級編](https://takarakagei.github.io/ultimate-it-hands-on/)・[中級編](https://takarakagei.github.io/ultimate-it-hands-on-intermediate/)で学んだIT基礎を、クラウドの現場で使います。
 
 - 架空のクラウドインテグレーター「そらまど技研」の新人として、章ごとに違うお客さまの案件を担当します。
-- 進む順番は、要件と設計 → コンソール → Terraform → もう一方のクラウド → 運用・改善です。
+- 最初に、AWSとGoogle Cloudのどちらのコースで進むかを選びます。
+- 進む順番は、要件と設計 → コンソール → Terraform → 運用・改善です。
 - 本物のクラウドを使うので、費用がかかります。どのレッスンにも、費用の目安と片付けの手順があります。
 - 難しいところは、図と身近な例えで説明します。
 - 答え合わせは、Claude Codeとの対話で行います。
@@ -25,9 +26,18 @@ flowchart LR
 | 上級 | 要件に合わせて設計し、性能・安全・費用を考えて改善できる | 予定 |
 | Specialist | AWS・ネットワーク・セキュリティ・AIなどを専門的に深掘りする | 予定 |
 
-## はじめる
+## はじめる：使うクラウドを選ぶ
 
-[クラウド編のロードマップへ進む](cloud/index.md){ .md-button .md-button--primary }
+AWSとGoogle Cloudの、どちらで案件を組み立てるかを、最初に選びます。章の案件は同じで、どちらのコースも、そのクラウドだけで最後まで進めます。迷ったら、仕事や学校で使う予定のあるほうを選びましょう。
+
+| | AWSコース | Google Cloudコース |
+|---|---|---|
+| 作業フォルダ | `1-workspace/aws/` | `1-workspace/gcp/` |
+| 問題IDの始まり | `CA01-` | `CG01-` |
+| 主に使う道具 | AWS CLI・Terraform | gcloud・Terraform |
+
+[AWSコースへ進む](aws/index.md){ .md-button .md-button--primary }
+[Google Cloudコースへ進む](gcp/index.md){ .md-button .md-button--primary }
 
 ## 教材の表示ルール
 

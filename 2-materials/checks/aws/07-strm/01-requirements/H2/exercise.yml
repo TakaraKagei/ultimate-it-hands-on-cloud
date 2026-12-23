@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-STRM-001-H2
+lesson: CA01-STRM-001
+target: aws/07-strm/01-requirements
+solution: 2-materials/answers/aws/strm/CA01-STRM-001
+files:
+  - estimate.yml

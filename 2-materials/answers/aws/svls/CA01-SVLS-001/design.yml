@@ -1,0 +1,59 @@
+# みどり川ハーフマラソン エントリー受付の設計
+platform: {api: api_gateway_http, compute: lambda, data: dynamodb_on_demand, auth: cognito_user_pool}
+platform_notes:
+  reason: 受付の2週間だけ集中し、ふだんはほぼ0（R5・R7）。使った分だけの料金で、サーバーの面倒もない
+  rejected:
+    - option: 仮想マシンかコンテナを常に動かす
+      reason: ふだんの月も料金がかかる。集中に合わせた台数を、前もって決めて用意する必要がある
+
+access_patterns:
+  - {id: A1, name: 申し込む, keys: "ENTRY#<user_id> / RACE#<race_id> と RACE#<race_id> / CAT#<category>"}
+  - {id: A2, name: 自分の申し込みを見る, keys: "ENTRY#<user_id> / RACE#<race_id>"}
+  - {id: A3, name: 取り消す, keys: A1 と同じ2つ}
+  - {id: A4, name: 残り枠を見る, keys: "RACE#<race_id> / CAT#half と CAT#10k"}
+  - {id: A5, name: 名簿を出す（年1回）, keys: テーブルのエクスポート（S3）。ふだんの処理には使わない}
+
+table:
+  name: uitho-entry
+  partition_key: pk
+  sort_key: sk
+  billing_mode: PAY_PER_REQUEST
+  items:
+    counter: {pk: "RACE#<race_id>", sk: "CAT#<category>", attributes: [capacity, entered]}
+    entry: {pk: "ENTRY#<user_id>", sk: "RACE#<race_id>", attributes: [category, name, birthday, emergency, created_at, expires_at]}
+  ttl_attribute: expires_at
+  point_in_time_recovery: true
+
+entry_write:
+  method: transact_write_items
+  # 申し込みと、定員の数え上げを、1つの取引で行う。どちらかの条件が外れたら、両方とも行わない
+  conditions:
+    entry: attribute_not_exists(pk)
+    counter: entered < capacity
+  user_id_from: token_sub      # 本文の会員番号は信じない
+  idempotency:
+    same_category_again: 200 で、すでにある申し込みを返す
+    other_category: 409
+  conflict_retry: TransactionConflict は、少し待って数回やり直す
+
+auth:
+  user_pool_tier: LITE
+  authorizer: jwt
+  others_entry: 自分の申し込みのキーは、トークンの sub から作る。だから、ほかの人の申し込みには届かない
+
+throttling:
+  api_rate_per_sec: 500
+  api_burst: 1000
+  lambda_reserved_concurrency: 100
+  reason: 想定の最大（毎秒400）より少し上で止め、DynamoDB と費用を守る
+
+personal_data:
+  fields: [name, birthday, emergency]
+  retention_days_after_race: 90
+  delete_by: ttl
+  encryption_at_rest: true
+  logs_contain_personal_data: false
+
+cost:
+  monthly_jpy: 4400
+  within_budget: true

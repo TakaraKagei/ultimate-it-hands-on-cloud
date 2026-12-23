@@ -1,0 +1,65 @@
+# みどり川ハーフマラソン エントリー受付の設計（Google Cloud）
+platform:
+  api: cloud_run_functions     # HTTP の関数1つで、4つのルートを受ける
+  compute: cloud_run_functions
+  data: firestore_native
+  auth: identity_platform
+  reason: 受付の2週間だけ集中し、ふだんはほぼ0（R5・R7）。使った分だけの料金で、サーバーの面倒もない
+  rejected:
+    - option: 仮想マシンかコンテナを常に動かす
+      reason: ふだんの月も料金がかかる。集中に合わせた台数を、前もって決めて用意する必要がある
+    - option: Cloud SQL
+      reason: 常に動くインスタンスの料金がかかり、ふだんの月も0円にならない（R7）
+
+access_patterns:
+  - {id: A1, name: 申し込む, docs: "races/<race_id>/entries/<uid> と races/<race_id>/shards/<shard_id>"}
+  - {id: A2, name: 自分の申し込みを見る, docs: "races/<race_id>/entries/<uid>"}
+  - {id: A3, name: 取り消す, docs: A1 と同じ2つ}
+  - {id: A4, name: 残り枠を見る, docs: "races/<race_id>/shards（category で絞り、remaining を sum で集計）"}
+  - {id: A5, name: 名簿を出す（年1回）, docs: エクスポート（Cloud Storage）。ふだんの処理には使わない}
+
+documents:
+  entry: {path: "races/<race_id>/entries/<uid>", fields: [category, shard, name, birthday, emergency, created_at, expires_at]}
+  shard: {path: "races/<race_id>/shards/<category>-<n>", fields: [category, remaining]}
+  ttl_field: expires_at
+  point_in_time_recovery: true
+
+entry_write:
+  method: firestore_transaction
+  # 申し込みの作成と、枠の remaining を減らすことを、1つのトランザクションで行う
+  conditions:
+    entry: まだない（あれば、同じ種目なら 200、違う種目なら 409）
+    shard: remaining > 0
+  shard_pick: 残りのある枠の中からランダムに1つ。ぶつかったら別の枠でやり直す
+  user_id_from: token_uid      # 本文の会員番号は信じない
+  idempotency:
+    same_category_again: 200 で、すでにある申し込みを返す
+    other_category: 409
+  conflict_retry: トランザクションは、ぶつかると自動で数回やり直す。それでも失敗したら 503
+
+counter:
+  design: sharded_capacity
+  shards_per_category: 20
+  reason: 1つのドキュメントを毎秒何十回も更新すると、トランザクションがぶつかって失敗する。定員を20個の枠に分け、合計で定員を超えないようにする
+  remaining_read_by: sum_aggregation   # 20個の枠を1つずつ読まず、集計で1回の読み取りにする
+
+auth:
+  provider: identity_platform
+  verify: firebase_admin_verify_id_token
+  others_entry: 自分の申し込みのドキュメントは、トークンの uid から作る。だから、ほかの人の申し込みには届かない
+
+throttling:
+  max_instances: 20
+  concurrency: 40
+  reason: 最大 20 × 40 = 800 件を同時に受ける。想定の最大（毎秒400）より少し上で止め、費用と Firestore を守る
+
+personal_data:
+  fields: [name, birthday, emergency]
+  retention_days_after_race: 90
+  delete_by: ttl               # TTL ポリシー。期限から24時間ほどのうちに消える
+  encryption_at_rest: true
+  logs_contain_personal_data: false
+
+cost:
+  monthly_jpy: 100
+  within_budget: true

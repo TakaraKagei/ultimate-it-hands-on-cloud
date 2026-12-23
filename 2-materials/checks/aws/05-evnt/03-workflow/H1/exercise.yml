@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-EVNT-003-H1
+lesson: CA01-EVNT-003
+target: aws/05-evnt/03-workflow
+solution: 2-materials/answers/aws/evnt/CA01-EVNT-003
+files:
+  - statemachine.asl.json

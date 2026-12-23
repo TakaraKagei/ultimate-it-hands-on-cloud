@@ -1,0 +1,58 @@
+# ゆるりフィット 会員チェックインAPI 設計（CA01-CNTR-001）
+platform:
+  service: ecs_fargate
+  reason: サーバーの OS を持たずにコンテナを常に動かせる（R6）。ALB と組み合わせて2つのゾーンに置ける
+  rejected:
+    - option: kubernetes（EKS）
+      reason: 2人では、クラスターの更新や設定の面倒を見きれない（R6）。この規模では、コントロールプレーンの費用も割に合わない
+    - option: lambda
+      reason: 実行の形が違い、アプリを作り替える必要がある。コンテナのままなら、置き場所を見直すとき（R5）にも持っていきやすい
+    - option: 仮想マシン（EC2）
+      reason: OS の更新が要る（R6）
+
+image:
+  registry: ecr
+  tag: git_sha                 # 中身が変わらない、ひとつに決まる名前。latest で配らない
+  immutable_tags: true
+  base_image_pinned_by_digest: true
+  multi_stage: true
+  non_root: true
+  scan_on_push: true
+  architecture: arm64          # Fargate の ARM64 は x86 より約2割安い
+
+portability:                   # R5：置き場所を見直すときに、作り替えるところを小さくする
+  store_selected_by_env: true  # STORE=memory・dynamodb。置き場所のコードを1か所に閉じ込める
+  config_from_env: true        # 秘密や接続先は、環境変数で受け取る
+
+secrets:
+  qr_secret:
+    store: secrets_manager
+    injected_as: env           # 動かすときに環境変数として渡す
+    in_image: false
+    rotation: 年に1回。古い値と新しい値を両方受け付ける期間を作る
+
+runtime:
+  desired_count: 2             # 2つのゾーンに1つずつ
+  cpu: 256
+  memory: 512
+  subnets: public
+  assign_public_ip: true
+  inbound_only_from_alb: true
+  reason_for_public_subnet: >-
+    インターフェース型のエンドポイント4つ×2ゾーン（月約82ドル）か NAT（月約91ドル）を置くと、
+    R7 の上限に近づく。タスクのセキュリティグループで ALB からの通信だけを入れ、
+    出口は443番だけにする。DynamoDB は無料のゲートウェイ型のエンドポイントを通す
+
+data: dynamodb_on_demand
+
+identity:
+  task_role: DynamoDB のそのテーブルへの PutItem・Query だけ
+  execution_role: ECR からの取得、ログの書き込み、その秘密の読み取り
+
+logging:
+  format: json_lines           # R8：1行1件の JSON。項目で検索できる
+  retention_days: 90
+
+cost:
+  monthly_jpy: 7800            # Fargate 2タスク、ALB、パブリック IPv4 4つ
+  within_budget: true

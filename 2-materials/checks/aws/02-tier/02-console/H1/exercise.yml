@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-TIER-002-H1
+lesson: CA01-TIER-002
+target: aws/02-tier/02-console
+solution: 2-materials/answers/aws/tier/CA01-TIER-002
+files:
+  - netcheck.sh

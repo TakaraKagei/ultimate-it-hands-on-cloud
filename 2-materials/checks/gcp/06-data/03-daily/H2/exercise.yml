@@ -1,0 +1,9 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-DATA-003-H2
+lesson: CG01-DATA-003
+target: gcp/06-data/03-daily
+solution: 2-materials/answers/gcp/data/CG01-DATA-003
+files:
+  - job/Dockerfile
+  - deploy.sh
+  - cleanup.sh

@@ -1,8 +1,0 @@
-# 動作確認の情報（2-materials/tools/runner.py が使う）
-id: C01-SVLS-003-H2
-lesson: C01-SVLS-003
-target: 04-svls/03-gcp
-solution: 2-materials/answers/cloud/svls/C01-SVLS-003
-files:
-  - seed.py
-  - deploy.sh

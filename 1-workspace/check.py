@@ -1,6 +1,6 @@
 """演習の動作確認。作業フォルダ（1-workspace）で実行する。
 
-    python check.py C01-WEB-002-H1
+    python check.py CA01-WEB-002-H1
 
 中身は 2-materials/tools/runner.py にあります。
 """

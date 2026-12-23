@@ -1,0 +1,14 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-WEB-003-H1
+lesson: CA01-WEB-003
+target: aws/01-web/03-terraform
+solution: 2-materials/answers/aws/web/CA01-WEB-003
+files:
+  - infra/versions.tf
+  - infra/backend.tf
+  - infra/providers.tf
+  - infra/variables.tf
+  - infra/s3.tf
+  - infra/cloudfront.tf
+  - infra/logging.tf
+  - infra/outputs.tf

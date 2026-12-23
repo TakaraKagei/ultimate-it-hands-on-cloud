@@ -1,7 +1,0 @@
-# 動作確認の情報（2-materials/tools/runner.py が使う）
-id: C01-STRM-002-H2
-lesson: C01-STRM-002
-target: 07-strm/02-pubsub
-solution: 2-materials/answers/cloud/strm/C01-STRM-002
-files:
-  - sql/03_device_health.sql

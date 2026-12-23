@@ -1,0 +1,14 @@
+# 東京リージョンの料金（2026年12月に、Google の Cloud Billing Catalog API と料金のページで確かめた）
+usd_jpy: 155
+gcp:
+  cloud_run_vcpu_second: 0.000024  # Cloud Run functions は Cloud Run の料金
+  cloud_run_gib_second: 0.0000025
+  cloud_run_per_million_requests: 0.40
+  firestore_per_100k_reads: 0.038
+  firestore_per_100k_writes: 0.115
+  firestore_free_per_day: {reads: 50000, writes: 20000}
+  identity_platform_free_mau: 50000   # メール・ソーシャルなど
+  identity_platform_per_mau: 0.0055
+  cloud_run_free_per_month: {vcpu_seconds: 180000, gib_seconds: 360000, requests: 2000000}  # 請求先アカウントごと
+  # 読み取りの数え方（料金のページ）：クエリは返したドキュメントの数だけ読み取り（0件でも1回）。
+  # sum・count などの集計は、読んだインデックスの項目 1,000 件ごとに1回（最低1回）

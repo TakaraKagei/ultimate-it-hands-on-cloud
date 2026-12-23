@@ -1,7 +1,0 @@
-# 動作確認の情報（2-materials/tools/runner.py が使う）
-id: C01-STRM-001-H1
-lesson: C01-STRM-001
-target: 07-strm/01-requirements
-solution: 2-materials/answers/cloud/strm/C01-STRM-001
-files:
-  - design.yml

@@ -1,0 +1,46 @@
+# みなと市 防災情報サイトの設計（Google Cloud 版）
+# 要件の番号（hearing.md の R1〜R11）と、見積もり（estimate.py の結果）をもとに決める。
+
+origin:                     # 配信の元（オリジン）
+  service: gcs
+  public: false             # R9：バケットを公開しない（allUsers に読ませない）
+  access: lb_service_account  # ロードバランサーのサービスアカウントにだけ、読み取りの役割を渡す
+
+cdn:
+  service: cloud_cdn        # 外部アプリケーションロードバランサーの後ろの、バックエンドバケットで有効にする
+  cache_mode: FORCE_CACHE_ALL   # 非公開のバケットの応答はキャッシュしない印が付くので、すべてキャッシュする
+  reason: >-
+    ページは HTML と PDF だけ（R7）なので、ストレージと CDN で配れる。台風の日の95倍のアクセスも、
+    エッジのコピーで受けるので、配信元は増えない（R3）。
+    ただし、転送ルールが待っているだけで月18.25ドル（約2,800円）かかり、ふつうの月でも約3,700円になる。
+
+https:
+  http_to_https_redirect: true   # R5：HTTP で来たら、HTTPS に 301 で転送する
+
+cache:
+  html_ttl_seconds: 60           # R4：5分以内に届く
+  urgent_update: invalidation    # 急ぎの更新は、キャッシュの無効化ですぐに消す
+
+logging:
+  enabled: true
+  retention_days: 90        # R8：ふつうの置き場所（_Default）は30日なので、90日のログバケットに送る
+  destination: log_bucket
+
+operations:                 # R11：サーバーを持たない。止まったら知らせる
+  servers_to_manage: 0
+  budget_alert: true        # Cloud CDN には上限も無料枠もない。使いすぎに気づけるようにする
+
+cost:                       # estimate.py の結果（ヒット率 90%、1ドル155円）
+  normal_month_jpy: 3700
+  peak_month_jpy: 8600
+  fits_budget: false        # R6（月3,000円）に収まらない
+  action: ask_customer      # 技術者が勝手に決めず、数字を見せてお客さまに相談する
+  question: >-
+    Google Cloud で作ると、ふつうの月で約3,700円、台風の月で約8,600円です。
+    月3,000円の予算を見直していただけますか。それとも、費用の決まり方が違う構成（AWS など）を比べた資料を作りましょうか。
+
+rejected:                   # 選ばなかった案と理由（妥当性の説明に使う）
+  - option: compute_engine_web_server
+    reason: サーバーの管理と夜間の対応が要る（R11）。30万PVの日に合わせて台数を用意すると、ふだんは無駄になる（R6）
+  - option: public_bucket
+    reason: バケットを allUsers に公開すると、配信の元のデータをだれでも直接見られる（R9）。キャッシュも記録も CDN の前で揃わない

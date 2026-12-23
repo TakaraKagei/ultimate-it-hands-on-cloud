@@ -1,0 +1,55 @@
+# フォトリレーの画像処理の設計（CA01-EVNT-001-H1）
+
+platform:
+  trigger: s3_event_notification     # ObjectCreated を SQS に送る
+  queue: sqs_standard                # S3 の通知は FIFO のキューに送れない
+  compute: lambda
+  state: dynamodb
+  reason: 写真が来たときだけ動き、ふだんはほぼ0円（R8）。お祭りの直後だけ自動で増える（R2）。サーバーの面倒もない（R9）
+  rejected:
+    - name: いまの定期実行を、サーバーを大きくして続ける
+      reason: 5分待ちが残る（R2）。2つの実行が同じ原本を処理する。1枚で全体が止まる（R4）
+    - name: S3 から Lambda を直接呼ぶ
+      reason: 失敗したときのやり直しの回数・行き先（DLQ）・同時に動く数を、キューほど細かく決められない。処理が溜まったときの「待ち行列」が見えない
+
+buckets:
+  upload: uitho-photo-upload         # 原本。公開しない
+  public: uitho-photo-public         # 表示用・サムネイル
+  same_bucket: false
+  reason: 同じバケットに書き出すと、書き出した画像でまた通知が来て、処理が止まらなくなる（再帰ループ）。公開の範囲も分けられる
+  upload_lifecycle_days: 7           # 原本は7日で消す（R7・R8。見積もりを参照）
+
+queue:
+  visibility_timeout_s: 360          # Lambda のタイムアウトの6倍以上（AWS の推奨）
+  max_receive_count: 5               # 5回受け取っても終わらなければ DLQ へ（AWS の推奨は5以上）
+  dlq: true
+  alarm: dlq_visible_messages > 0    # 15分以内に気づく（R4）
+
+lambda:
+  timeout_s: 60
+  memory_mb: 1024
+  batch_size: 10
+  partial_batch_response: true       # ReportBatchItemFailures。失敗した写真だけをやり直す
+  max_concurrency: 100               # お祭りの直後に必要な数（見積もりで60）より大きく
+
+errors:
+  permanent:
+    examples: [壊れた画像, 対応していない形式, 大きすぎる画像]
+    action: record_and_ack           # 状態を failed にして記録し、メッセージは終わりにする（何度やっても同じなので、やり直さない）
+  transient:
+    examples: [S3 や DynamoDB の一時的な失敗, タイムアウト]
+    action: retry                    # batchItemFailures で返し、少し後にやり直す。5回で DLQ
+
+idempotency:
+  photo_id_from: object_key          # アプリが上げるときに付ける uploads/<photo_id>.jpg
+  output_keys: "{size}/{photo_id}.jpg"   # 何回作っても、同じ場所に同じ画像（上書き）
+  state_write: conditional_put       # 状態の表に photo_id がまだないときだけ「投稿済み」にする（attribute_not_exists）
+  feed_post: once_per_photo_id       # フィードの投稿も photo_id で1つ（R5）
+
+privacy:
+  strip_metadata: true               # Exif を全部捨てる（R3）
+  apply_orientation_before_strip: true   # 向きの情報を捨てる前に、画像を回しておく
+
+ordering:
+  rely_on_event_order: false         # S3 の通知は、順番どおりに届くとは限らない。2回届くこともある
+  sort_by: taken_at                  # Exif の撮影日時を、捨てる前に状態の表に残し、それで並べる（R6）

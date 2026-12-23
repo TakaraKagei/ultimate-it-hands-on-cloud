@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-WEB-002-H1
+lesson: CA01-WEB-002
+target: aws/01-web/02-console
+solution: 2-materials/answers/aws/web/CA01-WEB-002
+files:
+  - verify.sh

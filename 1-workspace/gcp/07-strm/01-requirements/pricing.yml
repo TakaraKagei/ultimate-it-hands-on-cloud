@@ -1,0 +1,14 @@
+# 見積もりに使う値段（2026年12月に確かめた東京リージョンの値段。ドル）
+# 最新の値段は、各社の料金のページで確かめる
+gcp:
+  pubsub_throughput_tib: 40.0                  # 送る・受け取る量。毎月 10GiB まで無料
+  pubsub_free_gib: 10
+  pubsub_min_bytes_per_request: 1000           # 1回の送信（受信）ごとに、少なくとも1KB として数える
+  pubsub_bigquery_subscription_tib: 50.0       # BigQuery サブスクリプションで書く量（無料枠なし）
+  bigquery_active_storage_gib_month: 0.023     # 10GiB まで無料
+  bigquery_per_tib: 7.5                        # 毎月 1TiB まで無料
+  cloud_run_requests_per_million: 0.40         # 毎月 200万回まで無料
+  cloud_run_free_requests: 2000000
+yen_per_usd: 150
+measured:                                      # 1件の大きさ（シミュレーターで測った値）
+  json_bytes_per_reading: 190

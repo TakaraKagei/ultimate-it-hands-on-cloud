@@ -1,0 +1,14 @@
+# 料金（東京リージョン、オンデマンド、2026年12月に Cloud Billing Catalog API で確かめた値）
+usd_jpy: 155
+hours_per_month: 730
+
+cloud_run:              # リクエストに応じた課金（request-based billing）
+  cpu_per_vcpu_sec: 0.000024
+  memory_per_gib_sec: 0.0000025
+  requests_per_million: 0.40
+  idle_min_instance_cpu_per_vcpu_sec: 0.0000025     # 最小インスタンスが待っているあいだ
+  idle_min_instance_memory_per_gib_sec: 0.0000025
+  free_tier_monthly:    # 請求先アカウントごと。us-central1 の料金で換算した量
+    vcpu_sec: 180000
+    gib_sec: 360000
+    requests: 2000000

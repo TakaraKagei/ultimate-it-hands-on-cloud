@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-CNTR-001-H1
+lesson: CA01-CNTR-001
+target: aws/03-cntr/app
+solution: 2-materials/answers/aws/cntr/CA01-CNTR-001/app
+files:
+  - Dockerfile
+  - .dockerignore

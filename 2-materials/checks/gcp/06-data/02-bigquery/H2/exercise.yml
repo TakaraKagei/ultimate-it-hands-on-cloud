@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-DATA-002-H2
+lesson: CG01-DATA-002
+target: gcp/06-data/02-bigquery
+solution: 2-materials/answers/gcp/data/CG01-DATA-002
+files:
+  - setup.sh
+  - cleanup.sh

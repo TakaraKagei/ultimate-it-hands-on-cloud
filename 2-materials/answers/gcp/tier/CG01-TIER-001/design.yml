@@ -1,0 +1,47 @@
+# まるやまスーパー ネットスーパーの設計（Google Cloud・模範解答の一例）
+availability:
+  zones: 3
+  survive_zone_loss: true     # R3：1つのゾーンが止まっても、残りの2ゾーンで夕方の山を受ける
+compute:
+  service: regional_mig       # R6：今の Python アプリを VM でそのまま動かす。リージョンの MIG は既定で3ゾーンに均等に置く
+  machine_type: e2-small
+  per_zone_at_peak: 1         # ceil(2,652 ÷ (2 × 2,340)) = 1
+  min_instances: 3            # 1ゾーン1台。夜もこれより減らさない（減らすと R3 に合わない）
+  autoscaling: "CPU 60% を目安に、最大6台まで。山が伸びたら、スケジュールで夕方の前に増やす"
+  autohealing: true           # ヘルスチェックに落ちた VM を作り直す
+  access: os_login_iap        # R7：鍵を配らない。IAM で入れる人を決め、外部 IP なしで IAP を通って入る
+  external_ip: false
+network:
+  vpc: custom                 # 自動モードではなく、サブネットを自分で決める
+  subnets: [app]              # ロードバランサーはグローバルの部品で、サブネットに置かない
+  db_connectivity: private_service_access   # Cloud SQL は、プライベート IP だけでつなぐ
+  egress: cloud_nat
+  egress_reason: >-
+    アプリは、OS のパッケージを取るために外へ出る。VM に外部 IP を付けると、インターネットから VM が見えてしまう。
+    Cloud NAT はリージョンの部品で、1つのゾーンが止まっても外へ出られる。費用は VM の台数ぶんで小さい。
+  private_google_access: true # Secret Manager などの Google の API へは、NAT を通らずに行く
+database:
+  service: cloud_sql
+  engine: postgres
+  tier: db-custom-1-3840      # 専用コア。共有コア（db-f1-micro など）は SLA の対象外
+  availability_type: REGIONAL # R3：別のゾーンに予備を置き、ゾーンが止まったら切り替わる
+  public_ip: false            # R5
+  backup_retention_days: 7
+  point_in_time_recovery: true  # R4：ログから、指定した時刻まで戻す
+  maintenance_window_jst: "月曜 3:00-4:00（設定は UTC で、日曜 18 時）"  # R9
+secrets:
+  db_password: secret_manager # コードにも状態ファイルにも書かない
+cost:
+  monthly_jpy: 31040          # capacity.py の 3ゾーン・cloud_nat の行（処理量・ディスク・バックアップは別）
+  within_budget: true         # R8：月5万円まで
+rejected:
+  - option: single_server
+    reason: 今と同じく、1台が壊れると止まる（R3）
+  - option: shared_core_db
+    reason: db-f1-micro は安いが、Cloud SQL の SLA の対象外で、本番には勧められていない
+  - option: external_ip_per_vm
+    reason: VM がインターネットから見え、守る場所が増える。Cloud NAT と費用はほとんど変わらない
+  - option: ssh_keys
+    reason: 鍵の管理ができていない（R7）。OS Login と IAP なら、IAM で入れる人を決め、記録も残る
+  - option: db_on_compute_engine
+    reason: バックアップ・切り替え・パッチを自分で作ることになり、担当者2人では回らない（R7）

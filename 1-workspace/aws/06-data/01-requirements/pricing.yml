@@ -1,0 +1,12 @@
+# 料金（東京リージョン。2026年12月に、AWS の Price List API と公式の料金ページで確かめた）
+usd_jpy: 155
+aws:
+  athena_per_tb_scanned: 5.0           # 1クエリ最低10MB。MB単位で切り上げ
+  athena_min_mb_per_query: 10
+  s3_standard_gb_month: 0.025
+  glue_catalog_free_objects: 1000000
+# このデータ（1年分）の大きさ。02のレッスンで、実際に作って測った値
+measured:
+  lines_per_year: 4450000
+  csv_mb_per_year: 450          # 届いた CSV（店ごと・日ごとに1ファイル。1年で14,240ファイル）
+  parquet_mb_per_year: 83       # Athena の Iceberg（Parquet・Snappy 圧縮）にした後

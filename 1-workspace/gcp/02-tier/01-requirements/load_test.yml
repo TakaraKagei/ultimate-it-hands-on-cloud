@@ -1,0 +1,22 @@
+# そらまど技研で、以前の案件で行った負荷試験の結果（2026年12月）
+# 構成：2 vCPU のバースト型の小さなサーバー × 2台（2ゾーン）、ロードバランサー、
+#       小さな PostgreSQL（主と予備の2ゾーン）。測ったのは別のクラウドの、ほぼ同じ大きさの構成
+# 方法：ApacheBench で GET /api/orders を 3,000回。同時に送る数（c）を 10・30・60 と変えた
+# 注意：Google Cloud の e2-small で同じ数が出るとは限らない。作ったら、同じ方法で測り直す
+results:
+  - concurrency: 10
+    requests_per_second: 100.0
+    p95_ms: 154
+  - concurrency: 30
+    requests_per_second: 132.5
+    p95_ms: 326
+  - concurrency: 60
+    requests_per_second: 132.9
+    p95_ms: 669
+notes:
+  - c=30 から先は、1秒あたりの件数が増えず、待ち時間だけが延びた（限界に近い）
+  - そのとき、データベースの CPU が 64% まで上がった（アプリはリクエストごとに TLS で接続し直している）
+# 見積もりに使う値：2台で 1秒 132件 → 1台 1分あたり約 3,900件
+capacity_rpm: 3900
+# ふだんは、この割合までしか使わない（急な増加や、遅いリクエストに備える余裕）
+target_utilization: 0.6

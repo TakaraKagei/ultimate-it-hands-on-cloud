@@ -1,0 +1,16 @@
+# Cloud CDN と外部アプリケーションロードバランサーの料金
+# （2026年12月23日に Google Cloud の料金ページで確かめた値。日本の利用者に配る場合）
+# 料金は変わるので、使う前に https://cloud.google.com/cdn/pricing と
+# https://cloud.google.com/vpc/network-pricing で確かめる。
+usd_jpy: 155                       # 計算に使う為替（仮の値）
+gib_per_gb: 0.931323               # 料金は GiB 単位。1 GB（10億バイト）= 0.931 GiB
+
+cdn:
+  egress_usd_per_gib: 0.09         # キャッシュからの転送（アジア太平洋、月10 TiBまで）
+  cache_fill_usd_per_gib: 0.02     # キャッシュにないとき、配信元から取りに行く量（アジア太平洋の中）
+  lookup_usd_per_10k: 0.0075       # キャッシュの検索（HTTP/HTTPS のリクエスト）1万件あたり
+  free_tier: none                  # Cloud CDN に無料枠はない
+
+load_balancer:
+  forwarding_rules_usd_per_hour: 0.025   # グローバル転送ルール：最初の5つまで合わせて
+  hours_per_month: 730

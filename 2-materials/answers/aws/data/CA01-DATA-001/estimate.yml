@@ -1,0 +1,26 @@
+# 5年分の費用の見積もり（数字は、このデータで実際に測った値）
+assumptions:
+  years: 5
+  csv_mb_per_year: 450          # 届いた CSV
+  parquet_mb_per_year: 83       # Iceberg（Parquet・Snappy）にした後
+  analysts: 3
+  workdays_per_month: 20
+  queries_per_day_each: 50
+  avg_query_mb: 15              # 1回に読む量の平均（1クエリ最低10MB）
+
+storage_gb_5y:
+  s3_raw_csv: 2.25
+  s3_parquet: 0.415
+
+monthly_cost_usd:
+  s3: 0.0666                    # (2.25 + 0.415) × 0.025
+  athena_queries: 0.225         # 3,000回 × 15MB ＝ 45GB ＝ 0.045TB × 5ドル
+
+full_scan_5y_usd:               # 5年分を全部読むクエリ1回
+  athena_raw_csv: 0.01125       # 2.25GB ＝ 0.00225TB × 5ドル（TB は 1000GB）
+  athena_parquet: 0.002075
+
+budget:
+  jpy_per_month: 10000
+  full_scans_to_reach_budget: 5735   # 月1万円に届くまでに、CSV の5年分の全部読みが何回できるか
+conclusion: guards_for_mistakes   # このデータの大きさなら、ふつうに使って1万円に届くことはない。守るのは「間違い」

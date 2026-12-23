@@ -1,9 +1,0 @@
-# 動作確認の情報（2-materials/tools/runner.py が使う）
-id: C01-EVNT-004-H2
-lesson: C01-EVNT-004
-target: 05-evnt/04-workflow
-solution: 2-materials/answers/cloud/evnt/C01-EVNT-004
-files:
-  - workflow.yaml
-  - deploy_gcp.sh
-  - cleanup_gcp.sh

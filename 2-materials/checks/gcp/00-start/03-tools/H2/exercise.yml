@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-START-003-H2
+lesson: CG01-START-003
+target: gcp/00-start/03-tools
+solution: 2-materials/answers/gcp/start/CG01-START-003
+files:
+  - leftovers.sh

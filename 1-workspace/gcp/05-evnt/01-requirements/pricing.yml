@@ -1,0 +1,14 @@
+# 東京リージョンの料金（2026年12月に、Google の Cloud Billing Catalog API と公式の料金ページで確かめた）
+usd_jpy: 155
+gcp:
+  storage_standard_gb_month: 0.023     # Cloud Storage Standard（asia-northeast1）
+  storage_class_a_per_1000: 0.005      # 書き込み・一覧など（1つのリージョンのバケット）
+  storage_class_b_per_1000: 0.0004     # 読み出しなど
+  cloud_run_vcpu_second: 0.000024      # リクエストのあいだだけ課金（既定）
+  cloud_run_gib_second: 0.0000025
+  cloud_run_per_million_requests: 0.40
+  cloud_run_free_per_month: {vcpu_seconds: 180000, gib_seconds: 360000, requests: 2000000}  # 請求先アカウントごと
+  firestore_per_100k_writes: 0.115
+  pubsub_per_tib: 40                   # 月10GiBまで無料。1回のやり取りは最低1KBとして数える
+  pubsub_free_gib_per_month: 10
+  eventarc_google_sources: 0           # Google のサービスからのイベントは0円（運ぶ Pub/Sub は上の料金）

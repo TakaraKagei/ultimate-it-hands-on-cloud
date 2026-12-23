@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-CNTR-003-H1
+lesson: CG01-CNTR-003
+target: gcp/03-cntr/03-cicd
+solution: 2-materials/answers/gcp/cntr/CG01-CNTR-003
+files:
+  - repo/.github/workflows/release.yml
