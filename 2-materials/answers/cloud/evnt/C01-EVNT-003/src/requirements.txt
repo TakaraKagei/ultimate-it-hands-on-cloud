@@ -1,0 +1,4 @@
+functions-framework==3.10.3
+google-cloud-storage==3.18.2
+google-cloud-firestore==2.34.3
+pillow==13.0.0

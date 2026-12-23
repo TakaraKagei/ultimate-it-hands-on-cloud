@@ -21,14 +21,16 @@
 |---|---|---|---|---|
 | `C01-EVNT-001` | [要件と設計：やり直し・DLQ・冪等・順番](01-requirements.md) | 必須 | 150分 | 無料 |
 | `C01-EVNT-002` | [AWSで作る：S3・SQS・Lambda・DynamoDBで写真を処理する](02-aws.md) | 必須 | 240分 | ほぼ0円 |
+| `C01-EVNT-003` | [Google Cloudで作る：Cloud Storage・Eventarc・Pub/Sub・Cloud Run](03-gcp.md) | 必須 | 240分 | ほぼ0円 |
 
 ```mermaid
 flowchart LR
   A["001 要件と設計<br>やり直し・DLQ・冪等"] --> B["002 AWS<br>S3・SQS・Lambda"]
+  B --> C["003 Google Cloud<br>Eventarc・Cloud Run"]
 ```
 
 !!! tip "初級・中級とのつながり"
 
     中級のメッセージキュー（非同期、やり直し）、データベース（条件付きの書き込み）、セキュリティ（個人情報）、画像の形式の知識を使います。
 
-ほかのレッスン（Google Cloudで作る、複数の手順をつなぐ）は、順に公開していきます。
+次のレッスン（複数の手順をつなぐ）は、順に公開していきます。

@@ -124,3 +124,7 @@
 | <span class="term-star">★</span>部分的なバッチの応答 | まとめて受け取ったうち、失敗したものだけを返す仕組み（`ReportBatchItemFailures`） | [AWSで作る：S3・SQS・Lambda・DynamoDBで写真を処理する](../cloud/05-evnt/02-aws.md) |
 | ☆レイヤー | 関数のコードとは別に、ライブラリをまとめて載せる仕組み | [AWSで作る：S3・SQS・Lambda・DynamoDBで写真を処理する](../cloud/05-evnt/02-aws.md) |
 | ☆wheel | Pythonのパッケージの完成品。OSとCPUごとに作られることがある | [AWSで作る：S3・SQS・Lambda・DynamoDBで写真を処理する](../cloud/05-evnt/02-aws.md) |
+| <span class="term-star">★</span>Eventarc | Googleのサービスのできごとを、Cloud Runなどに届ける仕組み。中ではPub/Subを使う | [Google Cloudで作る：Cloud Storage・Eventarc・Pub/Sub・Cloud Run](../cloud/05-evnt/03-gcp.md) |
+| <span class="term-star">★</span>push・pull | メッセージを、受け手に送り込むか（push）、受け手が取りに行くか（pull） | [Google Cloudで作る：Cloud Storage・Eventarc・Pub/Sub・Cloud Run](../cloud/05-evnt/03-gcp.md) |
+| ☆サービスエージェント | Google Cloudのサービスが、裏で使う専用のアカウント | [Google Cloudで作る：Cloud Storage・Eventarc・Pub/Sub・Cloud Run](../cloud/05-evnt/03-gcp.md) |
+| ☆デッドレターのトピック | 決めた回数届けても受け取られなかったメッセージを、移しておくトピック | [Google Cloudで作る：Cloud Storage・Eventarc・Pub/Sub・Cloud Run](../cloud/05-evnt/03-gcp.md) |
