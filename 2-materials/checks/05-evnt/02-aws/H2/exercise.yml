@@ -1,0 +1,10 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: C01-EVNT-002-H2
+lesson: C01-EVNT-002
+target: 05-evnt/02-aws
+solution: 2-materials/answers/cloud/evnt/C01-EVNT-002
+files:
+  - infra/storage.tf
+  - infra/queue.tf
+  - infra/lambda.tf
+  - infra/variables.tf

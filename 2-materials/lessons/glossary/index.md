@@ -120,3 +120,7 @@
 | <span class="term-star">★</span>DLQ（デッドレターキュー） | 決めた回数やり直しても終わらなかったメッセージを、移しておく場所 | [要件と設計：やり直し・DLQ・冪等・順番](../cloud/05-evnt/01-requirements.md) |
 | ☆可視性タイムアウト | SQSで、受け取ったメッセージを、ほかの受け手から見えなくしておく時間 | [要件と設計：やり直し・DLQ・冪等・順番](../cloud/05-evnt/01-requirements.md) |
 | ☆Exif | 写真に付く情報（撮った日時、カメラ、位置など） | [要件と設計：やり直し・DLQ・冪等・順番](../cloud/05-evnt/01-requirements.md) |
+| <span class="term-star">★</span>イベントソースマッピング | LambdaがSQSなどからメッセージを取りに行く設定。まとめる数や同時に動く数を決める | [AWSで作る：S3・SQS・Lambda・DynamoDBで写真を処理する](../cloud/05-evnt/02-aws.md) |
+| <span class="term-star">★</span>部分的なバッチの応答 | まとめて受け取ったうち、失敗したものだけを返す仕組み（`ReportBatchItemFailures`） | [AWSで作る：S3・SQS・Lambda・DynamoDBで写真を処理する](../cloud/05-evnt/02-aws.md) |
+| ☆レイヤー | 関数のコードとは別に、ライブラリをまとめて載せる仕組み | [AWSで作る：S3・SQS・Lambda・DynamoDBで写真を処理する](../cloud/05-evnt/02-aws.md) |
+| ☆wheel | Pythonのパッケージの完成品。OSとCPUごとに作られることがある | [AWSで作る：S3・SQS・Lambda・DynamoDBで写真を処理する](../cloud/05-evnt/02-aws.md) |

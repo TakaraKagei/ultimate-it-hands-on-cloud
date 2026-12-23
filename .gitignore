@@ -44,3 +44,6 @@ crash.log
 # 学習者が自分の値を書くファイル（アカウントIDなど）
 *.auto.tfvars
 terraform.tfvars
+
+# Lambda のレイヤーなど、手元で作るもの
+build/

@@ -54,6 +54,7 @@ nav = [
     { "05 イベント駆動の処理" = [
       "cloud/05-evnt/index.md",
       "cloud/05-evnt/01-requirements.md",
+      "cloud/05-evnt/02-aws.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

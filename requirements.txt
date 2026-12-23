@@ -7,3 +7,5 @@ python-hcl2==8.3.0
 # AWS の SDK と、そのまねっこ（クラウドを使わずに単体テストをする）
 boto3==1.45.6
 moto[s3,sqs,dynamodb]==5.2.7
+# 画像の処理（05章）
+pillow==13.0.0
