@@ -127,6 +127,7 @@ nav = [
     { "08 機械学習（ML）" = [
       "gcp/08-ml/index.md",
       "gcp/08-ml/01-requirements.md",
+      "gcp/08-ml/02-bqml.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

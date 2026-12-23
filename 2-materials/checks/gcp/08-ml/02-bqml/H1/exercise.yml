@@ -1,0 +1,11 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-ML-002-H1
+lesson: CG01-ML-002
+target: gcp/08-ml/02-bqml
+solution: 2-materials/answers/gcp/ml/CG01-ML-002
+files:
+  - sql/01_views.sql
+  - sql/02_arima.sql
+  - sql/03_eval.sql
+  - sql/04_xreg.sql
+  - sql/05_eval_xreg.sql

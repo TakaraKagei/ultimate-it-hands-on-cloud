@@ -313,3 +313,6 @@
 | <span class="term-star">★</span>漏れ（Leakage） | 予測のときには分からない情報を、学習や評価に使ってしまうこと | [要件と設計：問題の立て方・ベースライン・評価・費用](../gcp/08-ml/01-requirements.md) |
 | ☆WAPE | 外れの合計を、実際の合計で割った誤差。数の小さい行にゆがみにくい | [要件と設計：問題の立て方・ベースライン・評価・費用](../gcp/08-ml/01-requirements.md) |
 | ☆ドリフト（Drift） | データの傾向が、時間とともに変わること。モデルが古くなる | [要件と設計：問題の立て方・ベースライン・評価・費用](../gcp/08-ml/01-requirements.md) |
+| <span class="term-star">★</span>BigQuery ML | BigQueryの中で、SQLでモデルを作り、予測できる機能 | [BigQuery MLで予測する：SQLで時系列のモデルを作り、ベースラインと比べる](../gcp/08-ml/02-bqml.md) |
+| ☆ARIMA_PLUS | BigQuery MLの時系列のモデル。曜日・季節・祝日のくせを自動で扱う | [BigQuery MLで予測する：SQLで時系列のモデルを作り、ベースラインと比べる](../gcp/08-ml/02-bqml.md) |
+| ☆予測の長さ（Horizon） | 何日先まで予測するか。先ほど外れやすい | [BigQuery MLで予測する：SQLで時系列のモデルを作り、ベースラインと比べる](../gcp/08-ml/02-bqml.md) |
