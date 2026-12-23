@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: C01-SVLS-004-H1
+lesson: C01-SVLS-004
+target: 04-svls/04-limits
+solution: 2-materials/answers/cloud/svls/C01-SVLS-004
+files:
+  - retry.py

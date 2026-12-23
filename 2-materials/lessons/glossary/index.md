@@ -108,3 +108,6 @@
 | <span class="term-star">★</span>Identity Platform | Googleの会員登録・ログインのサービス。Firebase Authenticationと同じ仕組み | [Google Cloudで作る：Cloud Run functions・Firestore・Identity Platform](../cloud/04-svls/03-gcp.md) |
 | ☆複合インデックス | 2つ以上の項目を組み合わせた索引。Firestoreでは、組み合わせの絞り込みに要る | [Google Cloudで作る：Cloud Run functions・Firestore・Identity Platform](../cloud/04-svls/03-gcp.md) |
 | ☆TTLのポリシー（Firestore） | 決めた項目の時刻を過ぎたドキュメントを、自動で消す設定 | [Google Cloudで作る：Cloud Run functions・Firestore・Identity Platform](../cloud/04-svls/03-gcp.md) |
+| <span class="term-star">★</span>指数バックオフ | 失敗が続くほど、待つ時間を2倍ずつ長くする送り直し方 | [集中と制限に耐える：上限の見積もりと、送り直しの決まり](../cloud/04-svls/04-limits.md) |
+| <span class="term-star">★</span>ジッター | 待つ時間に、わざとばらつきを入れること。みんなの送り直しが重ならない | [集中と制限に耐える：上限の見積もりと、送り直しの決まり](../cloud/04-svls/04-limits.md) |
+| ☆クォータ（上限） | クラウドが、アカウントやプロジェクトごとに決めている使える量。申請で引き上げられるものが多い | [集中と制限に耐える：上限の見積もりと、送り直しの決まり](../cloud/04-svls/04-limits.md) |
