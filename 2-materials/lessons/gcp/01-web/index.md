@@ -20,13 +20,15 @@
 | ID | レッスン | 必須/任意 | 目安 | 費用の目安 |
 |---|---|---|---|---|
 | `CG01-WEB-001` | [要件と設計：落ちない防災情報サイト](01-requirements.md) | 必須 | 120分 | 無料（クラウドを使わない） |
+| `CG01-WEB-002` | [コンソールで作る：非公開のCloud StorageとCloud CDN](02-console.md) | 必須 | 150分 | 約4円／時間（転送ルール。作ってから消すまで1時間なら数円） |
 | `CG01-WEB-003` | [Terraformで作る：Cloud Storage・ロードバランサー・Cloud CDN](03-terraform.md) | 必須 | 180分 | 約4円／時間（転送ルール。作ってから消すまで1時間なら数円） |
 | `CG01-WEB-004` | [GitHub Actionsから届ける：キーを持たないデプロイ（OIDC）](04-cicd.md) | 必須 | 180分 | 03を作り直す分（転送ルールが約4円／時間）。Workload Identity連携とIAMは無料 |
 
 ```mermaid
 flowchart LR
   N0["001 要件と設計"]
-  N1["003 Terraformで作る"]
-  N2["004 GitHub Actionsから届ける"]
-  N0 --> N1 --> N2
+  N1["002 コンソールで作る"]
+  N2["003 Terraformで作る"]
+  N3["004 GitHub Actionsから届ける"]
+  N0 --> N1 --> N2 --> N3
 ```

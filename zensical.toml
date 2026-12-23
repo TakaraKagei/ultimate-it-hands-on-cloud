@@ -78,6 +78,7 @@ nav = [
     { "01 静的サイトを世界に届ける" = [
       "gcp/01-web/index.md",
       "gcp/01-web/01-requirements.md",
+      "gcp/01-web/02-console.md",
       "gcp/01-web/03-terraform.md",
       "gcp/01-web/04-cicd.md",
     ] },

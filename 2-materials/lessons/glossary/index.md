@@ -182,7 +182,8 @@
 | <span class="term-star">★</span>無効化（Invalidation） | CDNのエッジにあるコピーを、TTLを待たずに消すこと | [要件と設計：落ちない防災情報サイト](../gcp/01-web/01-requirements.md) |
 | ☆バックエンドバケット（Backend bucket） | ロードバランサーの後ろに置く、Cloud Storageのバケット。ここでCloud CDNを有効にする | [要件と設計：落ちない防災情報サイト](../gcp/01-web/01-requirements.md) |
 | ☆転送ルール（Forwarding rule） | ロードバランサーの、IPアドレスとポートの受け口。置いておくだけで時間の料金がかかる | [要件と設計：落ちない防災情報サイト](../gcp/01-web/01-requirements.md) |
-| <span class="term-star">★</span>ロードバランサー（Load balancer） | 入口で受けたリクエストを、後ろの置き場所や複数のサーバーに振り分ける仕組み | [Terraformで作る：Cloud Storage・ロードバランサー・Cloud CDN](../gcp/01-web/03-terraform.md) |
+| <span class="term-star">★</span>ロードバランサー（Load balancer） | 入口で受けたリクエストを、後ろの置き場所や複数のサーバーに振り分ける仕組み | [コンソールで作る：非公開のCloud StorageとCloud CDN](../gcp/01-web/02-console.md) |
+| <span class="term-star">★</span>Cloud CDN | ロードバランサーの後ろの中身を、Googleの拠点にコピーして、近くから返す仕組み | [コンソールで作る：非公開のCloud StorageとCloud CDN](../gcp/01-web/02-console.md) |
 | ☆ログバケットとシンク（Log bucket / Sink） | Cloud Loggingの記録の置き場所と、記録を選んで送る決まり | [Terraformで作る：Cloud Storage・ロードバランサー・Cloud CDN](../gcp/01-web/03-terraform.md) |
 | <span class="term-star">★</span>OIDC（OpenID Connect） | 「だれか」を証明するトークンを発行・確かめるための標準の仕組み | [GitHub Actionsから届ける：キーを持たないデプロイ（OIDC）](../gcp/01-web/04-cicd.md) |
 | ☆一時的な認証情報 | 期限（1時間など）が来ると使えなくなる鍵。漏れても被害が小さい | [GitHub Actionsから届ける：キーを持たないデプロイ（OIDC）](../gcp/01-web/04-cicd.md) |

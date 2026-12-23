@@ -51,8 +51,8 @@ sources:
 
 !!! case "情報政策課の佐伯さんからの質問"
 
-    **佐伯さん：** 市の別のシステムは、Google Cloudで動いています。防災のサイトも、Google Cloudでも作れますか？ 作れるなら、違いも知りたいです。
-    **先輩 真壁さん：** 作れます。ただ、CDNの前に「ロードバランサー」を自分で組み立てる必要があって、部品が多いんです。同じ要件で作って、違いを表にして説明しよう。
+    **佐伯さん：** コンソールで作ったものは、本番でも同じように作れますか？ 担当が替わっても、同じものを作り直せるようにしてほしいです。
+    **先輩 真壁さん：** 02で作った部品は10個近くありました。画面の手順を繰り返すと、抜けが出ます。Terraformにして、セキュリティヘッダーや404のページ、記録の期間まで、コードで決めよう。
 
 ## まずイメージをつかもう
 
@@ -144,7 +144,9 @@ touch versions.tf backend.tf providers.tf variables.tf storage.tf lb.tf logging.
 6. `lb.tf`：
     - バックエンドバケット：`enable_cdn`と`compression_mode = "AUTOMATIC"`
     - `cdn_policy`は`FORCE_CACHE_ALL`。`default_ttl`と`client_ttl`は`var.html_ttl`
-    - `custom_response_headers`に、03と同じ5つのセキュリティヘッダー
+    - `custom_response_headers`に、5つのセキュリティヘッダー
+    - `Strict-Transport-Security`・`X-Content-Type-Options`・`X-Frame-Options`
+    - `Referrer-Policy`・`Content-Security-Policy`
     - グローバルIPアドレス、練習用の自己署名の証明書（`tls_private_key`・`tls_self_signed_cert`・`google_compute_ssl_certificate`）
     - HTTPS：URLマップ → `google_compute_target_https_proxy` → 転送ルール（443、`EXTERNAL_MANAGED`）
     - HTTP：`default_url_redirect`（`https_redirect = true`）のURLマップ → HTTPプロキシ → 転送ルール（80）
