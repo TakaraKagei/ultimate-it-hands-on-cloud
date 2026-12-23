@@ -85,6 +85,7 @@ nav = [
     { "02 3層のWebシステム" = [
       "gcp/02-tier/index.md",
       "gcp/02-tier/01-requirements.md",
+      "gcp/02-tier/02-console.md",
       "gcp/02-tier/03-terraform.md",
     ] },
     { "03 コンテナのAPI" = [

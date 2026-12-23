@@ -55,6 +55,7 @@ lessons:
   CG01-STRM-002: 2-materials/lessons/gcp/07-strm/02-pubsub.md
   CG01-STRM-003: 2-materials/lessons/gcp/07-strm/03-detect.md
   CG01-WEB-002: 2-materials/lessons/gcp/01-web/02-console.md
+  CG01-TIER-002: 2-materials/lessons/gcp/02-tier/02-console.md
 
 renamed:  # 2026-12-23 AWS コースと Google Cloud コースに分けた
   C01-START-001: [CA01-START-001, CG01-START-001]

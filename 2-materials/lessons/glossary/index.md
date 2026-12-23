@@ -200,8 +200,11 @@
 | ☆静的安定性（Static stability） | 障害が起きても、新しく何かを作らずに動き続けられること。予備の台数を先に置いておく | [要件と設計：止まらないネットスーパー](../gcp/02-tier/01-requirements.md) |
 | ☆マネージドインスタンスグループ（MIG） | 同じテンプレートから作ったVMの集まり。台数の維持・作り直し・増減をまかせられる | [要件と設計：止まらないネットスーパー](../gcp/02-tier/01-requirements.md) |
 | ☆高可用性構成（Cloud SQL） | 別のゾーンに予備のデータベースを置き、同期で写しておく構成 | [要件と設計：止まらないネットスーパー](../gcp/02-tier/01-requirements.md) |
+| <span class="term-star">★</span>ファイアウォールのルール（Firewall rule） | VPCに付ける、通してよい通信の決まり。送り元・対象（タグなど）・ポートで書く | [コンソールで作る：VPC・ファイアウォールのルール・Cloud SQLへの道](../gcp/02-tier/02-console.md) |
+| <span class="term-star">★</span>プライベートサービスアクセス | Cloud SQLなどGoogleが管理するサービスに、自分のVPCからプライベートIPでつなぐ仕組み | [コンソールで作る：VPC・ファイアウォールのルール・Cloud SQLへの道](../gcp/02-tier/02-console.md) |
+| ☆ネットワークタグ（Network tag） | VMに付ける名札。ファイアウォールのルールの対象を絞るのに使う | [コンソールで作る：VPC・ファイアウォールのルール・Cloud SQLへの道](../gcp/02-tier/02-console.md) |
+| ☆限定公開の Google アクセス | 外部IPアドレスのないVMから、GoogleのAPIを使えるようにするサブネットの設定 | [コンソールで作る：VPC・ファイアウォールのルール・Cloud SQLへの道](../gcp/02-tier/02-console.md) |
 | <span class="term-star">★</span>自動修復（Autohealing） | ヘルスチェックに落ちたVMを、MIGが作り直す仕組み | [Terraformで作る：MIG・Cloud SQL・ロードバランサー](../gcp/02-tier/03-terraform.md) |
-| ☆プライベートサービスアクセス | Googleが管理するサービス（Cloud SQLなど）に、VPCピアリングでプライベートにつなぐ仕組み | [Terraformで作る：MIG・Cloud SQL・ロードバランサー](../gcp/02-tier/03-terraform.md) |
 | ☆書き込み専用の属性（Write-only argument） | Terraformが、値を使うが状態ファイルやプランに保存しない属性 | [Terraformで作る：MIG・Cloud SQL・ロードバランサー](../gcp/02-tier/03-terraform.md) |
 
 ### 03 コンテナのAPI
