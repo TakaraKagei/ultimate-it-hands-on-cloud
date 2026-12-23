@@ -66,6 +66,13 @@ nav = [
       "cloud/06-data/04-daily.md",
       "cloud/06-data/05-access.md",
     ] },
+    { "07 IoTとストリーミング" = [
+      "cloud/07-strm/index.md",
+      "cloud/07-strm/01-requirements.md",
+      "cloud/07-strm/02-pubsub.md",
+      "cloud/07-strm/03-kinesis.md",
+      "cloud/07-strm/04-detect.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

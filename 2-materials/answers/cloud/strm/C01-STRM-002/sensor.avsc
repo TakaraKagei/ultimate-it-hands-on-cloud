@@ -1,0 +1,15 @@
+{
+  "type": "record",
+  "name": "Reading",
+  "fields": [
+    {"name": "device_id", "type": "string"},
+    {"name": "house_id", "type": "string"},
+    {"name": "seq", "type": "long"},
+    {"name": "measured_at", "type": "string"},
+    {"name": "temp_c", "type": "double"},
+    {"name": "humidity", "type": "double"},
+    {"name": "co2_ppm", "type": "long"},
+    {"name": "soil_moisture", "type": "double"},
+    {"name": "battery_v", "type": "double"}
+  ]
+}

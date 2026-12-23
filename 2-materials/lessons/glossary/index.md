@@ -158,3 +158,22 @@
 | <span class="term-star">★</span>仮名化 | 個人を直接表す値を、別の値に置き換えること。元の値と結びつける情報（salt）は別に守る | [データの権限を設計する：承認済みビュー・会員キー・表ごとの権限](../cloud/06-data/05-access.md) |
 | ☆salt | ハッシュの前に混ぜる秘密の文字。総当たりで元の値に戻すことを防ぐ | [データの権限を設計する：承認済みビュー・会員キー・表ごとの権限](../cloud/06-data/05-access.md) |
 | ☆行レベルのセキュリティ | 見る人によって、表の中の見える行を変える仕組み | [データの権限を設計する：承認済みビュー・会員キー・表ごとの権限](../cloud/06-data/05-access.md) |
+
+## 07 IoTとストリーミング
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>イベント時刻と処理時刻 | 出来事が起きた時刻と、仕組みが受け取った時刻。ストリーミングでは必ず分けて考える | [要件と設計：イベント時刻・重複・遅れ・知らせ方](../cloud/07-strm/01-requirements.md) |
+| <span class="term-star">★</span>M out of N | 「N回のうちM回」条件を満たしたら知らせる、アラームの決め方 | [要件と設計：イベント時刻・重複・遅れ・知らせ方](../cloud/07-strm/01-requirements.md) |
+| ☆遅延データ（遅れて届く値） | イベント時刻からかなり遅れて届く値。窓の計算に入れるか、別に扱うかを決める | [要件と設計：イベント時刻・重複・遅れ・知らせ方](../cloud/07-strm/01-requirements.md) |
+| <span class="term-star">★</span>イベント時刻 | 出来事が起きた時刻。ここではセンサーが測った時刻（`measured_at`） | [Google Cloudで受ける：Pub/Subのスキーマ・BigQueryサブスクリプション](../cloud/07-strm/02-pubsub.md) |
+| <span class="term-star">★</span>処理時刻 | 仕組みが値を受け取った時刻。ここではPub/Subの`publish_time` | [Google Cloudで受ける：Pub/Subのスキーマ・BigQueryサブスクリプション](../cloud/07-strm/02-pubsub.md) |
+| <span class="term-star">★</span>BigQueryサブスクリプション | Pub/Subが、受け取ったメッセージを直接BigQueryの表に書くサブスクリプション | [Google Cloudで受ける：Pub/Subのスキーマ・BigQueryサブスクリプション](../cloud/07-strm/02-pubsub.md) |
+| ☆スキーマ（Pub/Sub） | トピックに付ける、メッセージの形の決まり。合わないメッセージは送る時点で断られる | [Google Cloudで受ける：Pub/Subのスキーマ・BigQueryサブスクリプション](../cloud/07-strm/02-pubsub.md) |
+| <span class="term-star">★</span>シャード | Kinesisのストリームの中のレーン。書ける量・読める量の単位 | [AWSで受ける：Kinesis Data Streams・Firehoseの動的パーティション](../cloud/07-strm/03-kinesis.md) |
+| <span class="term-star">★</span>パーティションキー | 値がどのシャードに入るかを決める文字。同じキーの値は順番が保たれる | [AWSで受ける：Kinesis Data Streams・Firehoseの動的パーティション](../cloud/07-strm/03-kinesis.md) |
+| <span class="term-star">★</span>動的パーティション | Firehoseが値の中身から置き場所を決める機能 | [AWSで受ける：Kinesis Data Streams・Firehoseの動的パーティション](../cloud/07-strm/03-kinesis.md) |
+| ☆バッファ | まとめて書くまで、値を溜めておく場所。大きさと時間で決める | [AWSで受ける：Kinesis Data Streams・Firehoseの動的パーティション](../cloud/07-strm/03-kinesis.md) |
+| <span class="term-star">★</span>EMF | Embedded Metric Format。決まった形のログを書くと、CloudWatchが指標を作る | [異常を見つけて知らせる：重複を数えない検知役と、続いたら鳴るアラーム](../cloud/07-strm/04-detect.md) |
+| <span class="term-star">★</span>ログベースの指標 | 条件に合うログの行を数えて、Cloud Monitoringの指標にしたもの | [異常を見つけて知らせる：重複を数えない検知役と、続いたら鳴るアラーム](../cloud/07-strm/04-detect.md) |
+| ☆IteratorAge | Lambdaが読んでいる位置が、どれだけ遅れているか。大きくなり続けたら、読む側が止まっている | [異常を見つけて知らせる：重複を数えない検知役と、続いたら鳴るアラーム](../cloud/07-strm/04-detect.md) |

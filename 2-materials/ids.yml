@@ -33,5 +33,9 @@ lessons:
   C01-DATA-003: 2-materials/lessons/cloud/06-data/03-athena.md
   C01-DATA-004: 2-materials/lessons/cloud/06-data/04-daily.md
   C01-DATA-005: 2-materials/lessons/cloud/06-data/05-access.md
+  C01-STRM-001: 2-materials/lessons/cloud/07-strm/01-requirements.md
+  C01-STRM-002: 2-materials/lessons/cloud/07-strm/02-pubsub.md
+  C01-STRM-003: 2-materials/lessons/cloud/07-strm/03-kinesis.md
+  C01-STRM-004: 2-materials/lessons/cloud/07-strm/04-detect.md
 
 renamed: {}

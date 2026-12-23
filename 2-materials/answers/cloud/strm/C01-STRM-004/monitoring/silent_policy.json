@@ -1,0 +1,33 @@
+{
+  "displayName": "uitho-hinata-silent",
+  "documentation": {
+    "content": "センサーの値がトピックに届いていない。農園の通信の親機を確かめる。",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "トピックへの送信が5分ない（応答コードを問わず合計）",
+      "conditionAbsent": {
+        "filter": "resource.type = \"pubsub_topic\" AND resource.labels.topic_id = \"uitho-hinata-readings\" AND metric.type = \"pubsub.googleapis.com/topic/send_message_operation_count\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_SUM",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ],
+        "duration": "300s",
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ],
+  "alertStrategy": {
+    "autoClose": "1800s"
+  },
+  "userLabels": {
+    "project": "uitho-cloud"
+  }
+}

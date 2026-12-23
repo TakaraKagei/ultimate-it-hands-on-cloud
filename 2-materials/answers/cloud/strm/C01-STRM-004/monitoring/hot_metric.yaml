@@ -1,0 +1,16 @@
+# ログベースの指標：検知役が msg=hot と書いた回数を、棟ごとに数える
+name: uitho-hinata-hot
+description: 35℃以上の値の件数（重複・遅れを除いたもの）
+filter: >-
+  resource.type="cloud_run_revision"
+  AND resource.labels.service_name="uitho-hinata-detector"
+  AND jsonPayload.msg="hot"
+metricDescriptor:
+  metricKind: DELTA
+  valueType: INT64
+  unit: "1"
+  labels:
+    - key: house
+      valueType: STRING
+labelExtractors:
+  house: EXTRACT(jsonPayload.house)

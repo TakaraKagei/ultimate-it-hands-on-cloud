@@ -1,0 +1,45 @@
+# ひなた農園 温室センサーの設計
+ingest:                          # 受け口
+  gcp: pubsub_topic_with_schema  # 形の合わない値は、送る時点で断る
+  aws: kinesis_data_streams
+  aws_capacity_mode: provisioned # 量が少なく一定。1シャードで足りる（毎秒4件・約1KB）
+  aws_shards: 1
+  partition_key: device_id       # 同じセンサーの値は、同じシャードに入り、順番が保たれる
+
+storage:                         # 全部残す（R4）
+  gcp: bigquery_subscription     # 自分でコードを書かずに、Pub/Sub が表へ書く
+  aws: firehose_to_s3            # Firehose が S3 へまとめて書く。Athena で読む
+  partition_by: event_time       # 測った日で分ける。届いた日で分けると、遅れた値が別の日に入る
+  keep_days: 730
+
+time:
+  event_time: measured_at        # 測った時刻（センサーの時計）
+  processing_time: arrival       # クラウドに届いた時刻（Pub/Sub の publish_time など）
+  alert_window: processing_time  # 「いま暑い」を知らせる。窓は届いた時刻で数える
+  late_after_s: 120              # これより遅れて届いた値では知らせない（R5：もう昔の状態）
+  clock_skew: keep_both_times    # 時計のずれ（R7）は、2つの時刻の差で見つける
+
+dedup:                           # R6
+  key: [device_id, seq, measured_at]   # seq はセンサーの再起動で1に戻る。送り直しでも measured_at は同じ
+  not_message_id: 送り直された値は、別のメッセージとして届く。message_id は変わる
+  where: [query_view, detector]  # 調べるときはビューで、知らせるときは検知役で、1回だけ数える
+  detector_scope: hot_only       # 数える値（暑い値）だけ。全部を書くと、月に900万回を超える
+
+alerts:
+  hot:                           # R1・R2
+    threshold_c: 35
+    per_minute: 3                # 1分に3件以上（1棟3台 × 6回のうち）
+    datapoints: 2                # 3分のうち2回
+    of_periods: 3
+    notify_within_min: 5
+  farm_silent:                   # R3：全部止まった
+    signal: no_messages_5min
+    page: true
+  device_silent:                 # R3：1台だけ止まった（電池切れ）
+    signal: last_seen_query
+    page: false                  # 夜中に起こさない。朝の一覧で知らせる
+
+bad_messages:                    # 文字化けした値
+  gcp: [schema_reject, dead_letter_topic]
+  aws: [firehose_error_prefix, skip_and_log_in_detector]
+  never: block_the_stream        # 直らない値で、流れ全体を止めない
