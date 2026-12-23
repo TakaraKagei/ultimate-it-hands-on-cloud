@@ -1,0 +1,11 @@
+# AWS の料金（東京リージョン、2026年12月に AWS Price List API で確かめた値。変わることがある）
+sagemaker:
+  training_ml_m5_large_usd_per_hour: 0.149   # 2 vCPU・8GiB。秒単位で数える
+  batch_transform_ml_m5_large_usd_per_hour: 0.149
+  hosting_ml_m5_large_usd_per_hour: 0.149     # リアルタイムのエンドポイント。置いているあいだずっとかかる
+  serverless_inference_usd_per_second_per_gb: 0.00002  # 1GBのメモリなら1秒0.00002ドル。呼ばれた時間だけ
+s3:
+  standard_usd_per_gb_month: 0.025
+data:
+  rows: 9414
+  size_kb: 316

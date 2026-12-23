@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-ML-001-H2
+lesson: CG01-ML-001
+target: gcp/08-ml/01-requirements
+solution: 2-materials/answers/gcp/ml/CG01-ML-001
+files:
+  - baseline.py

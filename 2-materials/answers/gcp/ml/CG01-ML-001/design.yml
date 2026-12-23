@@ -1,0 +1,48 @@
+# こもれび珈琲チェーン 需要予測の設計
+problem:
+  target: qty                 # 1日・1店・1商品の、売れた数
+  unit: [date, store_id, item]
+  horizon_days: 7             # フードは翌日、豆は1週間先まで使う
+  run_at: "毎朝6時"           # 前の日の売上が届いたあと、フードの発注（15時）より前
+
+baseline:
+  method: same_weekday_last_week   # いまの店長のやり方（先週の同じ曜日）
+  wape_pct: 19.8                   # baseline.py で測った、最後の28日の値
+
+metric:
+  primary: WAPE
+  why_not_mape: 冬の冷たいコーヒーのように数が小さい日は、少しの外れで MAPE が何百%にもなり、全体の評価がゆがむ。WAPE は数の大きい日ほど重く見るので、発注の量の外れに近い
+  report_by: [item, store_id]       # 全体だけでなく、商品・店ごとにも見る
+
+split:
+  method: time
+  test_days: 28                     # 最後の28日を、予測の練習に使わない
+  why_not_random: 日付をばらばらに分けると、テストの日の前後のデータで学習してしまい、未来を知っている状態で評価することになる（実際より良く見える）
+
+features:
+  use: [lag_7, lag_14, mean_28_before_7, day_of_week, month, temp_max, rain_mm, is_holiday, store_id, item]
+  leakage:
+    temp_max: 学習は実際の最高気温で行うが、予測のときは天気予報の値を入れる。予報は外れるので、本番の誤差はテストより大きくなる。予報の値を残しておき、あとで比べる
+    lag_1: 7日先を予測するとき、前の日の数はまだ分からない。7日前より新しい数は使わない
+
+data_issues:
+  closed_days: 店が休みの日（全商品が0）は、学習にも評価にも入れない。0を「売れなかった」と学ばせない
+  new_store: S05 は7か月しかない。店ごとに別のモデルを作らず、全店を1つのモデルで学習して、店の違いを特徴量で表す
+  drift: S03 は2025年10月から、近くの競合店で客が減った。古いデータだけで学ぶと多めに予測する。最近の誤差を見張り、学び直す
+
+acceptance:
+  wape_target_pct: 16.8       # ベースラインより15%以上よくする（19.8 × 0.85）
+  must_beat_baseline_by: [hot, food]   # 数の多い商品では、必ずベースラインに勝つ
+
+retrain:
+  schedule: 毎週月曜
+  trigger: 直近7日の WAPE が、同じ期間のベースラインより悪くなったら、すぐ学び直して確かめる
+
+serving:
+  daily: Vertex AI のバッチ予測（毎朝、全店・全商品の7日分をまとめて出す）。結果は BigQuery の表に書き、発注の画面が読む
+  on_demand: エンドポイントは置かない（呼ばれなくても、置いているあいだ料金がかかる）。天気予報が変わったら、その店の分だけバッチ予測を出し直す
+  first_try: BigQuery ML（SQL だけで時系列のモデルを作れる。まずこれでベースラインに勝てるかを見る）
+
+cost:
+  month_usd: 3          # BigQuery ML の学習とバッチ予測を週1〜毎日。小さいデータなので数ドル
+  within_budget: true   # 月5,000円まで

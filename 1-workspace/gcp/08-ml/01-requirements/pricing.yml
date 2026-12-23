@@ -1,0 +1,16 @@
+# Google Cloud の料金（東京リージョン、2026年12月に Cloud Billing の料金表で確かめた値。変わることがある）
+bigquery:
+  query_usd_per_tib: 7.5            # 毎月1TiBまで無料
+  ml_create_model_usd_per_tib: 312.5 # 時系列などの組み込みモデルを作るとき（無料枠なし）
+  ml_predict_usd_per_tib: 7.5       # ML.EVALUATE・ML.FORECAST などは、ふつうのクエリと同じ
+vertex_ai:
+  training_e2_core_usd_per_hour: 0.0322   # e2-standard-4 なら 4コア
+  training_e2_ram_usd_per_gib_hour: 0.0043 # e2-standard-4 なら 16GiB
+  prediction_e2_core_usd_per_hour: 0.0322  # バッチ予測とオンライン予測（エンドポイント）で同じ
+  prediction_e2_ram_usd_per_gib_hour: 0.0043
+  # オンライン予測のエンドポイントは、呼ばれていなくても、置いているあいだ料金がかかる
+cloud_run:
+  free_requests_per_month: 2000000
+data:
+  rows: 9414
+  size_kb: 316
