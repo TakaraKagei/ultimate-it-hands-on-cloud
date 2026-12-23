@@ -24,5 +24,6 @@ lessons:
   C01-SVLS-002: 2-materials/lessons/cloud/04-svls/02-aws.md
   C01-SVLS-003: 2-materials/lessons/cloud/04-svls/03-gcp.md
   C01-SVLS-004: 2-materials/lessons/cloud/04-svls/04-limits.md
+  C01-EVNT-001: 2-materials/lessons/cloud/05-evnt/01-requirements.md
 
 renamed: {}

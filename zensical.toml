@@ -51,6 +51,10 @@ nav = [
       "cloud/04-svls/03-gcp.md",
       "cloud/04-svls/04-limits.md",
     ] },
+    { "05 イベント駆動の処理" = [
+      "cloud/05-evnt/index.md",
+      "cloud/05-evnt/01-requirements.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

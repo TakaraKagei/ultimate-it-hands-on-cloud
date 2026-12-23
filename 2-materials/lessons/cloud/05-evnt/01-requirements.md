@@ -1,0 +1,224 @@
+---
+id: C01-EVNT-001
+title: 要件と設計：やり直し・DLQ・冪等・順番
+level: クラウド
+area: イベント駆動の処理
+required: true
+time_min: 150
+cost: 無料（設計と見積もりだけ）
+clouds: [aws, gcp]
+env: [macOS, Linux, WSL2]
+checked: 2026-12-23
+sources:
+  - title: "Amazon S3 Event Notifications（Event ordering and duplicate events）"
+    url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-event-types-and-destinations.html"
+  - title: "Using Lambda with Amazon SQS（Configuring）"
+    url: "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html"
+  - title: "Handling errors for an SQS event source in Lambda"
+    url: "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html"
+  - title: "Use Lambda recursive loop detection to prevent infinite loops"
+    url: "https://docs.aws.amazon.com/lambda/latest/dg/invocation-recursion.html"
+  - title: "Dead-letter topics（Pub/Sub）"
+    url: "https://cloud.google.com/pubsub/docs/handling-failures"
+  - title: "Amazon S3 pricing"
+    url: "https://aws.amazon.com/s3/pricing/"
+---
+
+# 要件と設計：やり直し・DLQ・冪等・順番
+
+## このページでできるようになること
+
+- 定期実行の障害の記録から、3つの原因（遅れ・停止・二重）を説明できる
+- 通知・キュー・関数をつなぎ、やり直しと行き先（DLQ）を設計できる
+- 何度届いても結果が1つになる（冪等な）処理を、キーの決め方で作れる
+- 費用の大半がどこにかかるかを、見積もりで見つけ、原本の残し方を決められる
+
+## このレッスンで使うファイル
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `05-evnt/01-requirements/hearing.md` | 最初からある（ヒアリングのメモ） |
+| `05-evnt/01-requirements/current_system.md` | 最初からある（いまのスクリプトと、お祭りの夜の記録） |
+| `05-evnt/01-requirements/pricing.yml` | 最初からある（料金） |
+| `05-evnt/01-requirements/design.yml` | 自分で作る（`C01-EVNT-001-H1`） |
+| `05-evnt/01-requirements/estimate.yml` | 自分で作る（`C01-EVNT-001-H2`） |
+
+## 作る前に
+
+| 項目 | 内容 |
+|---|---|
+| 費用の目安 | 無料。クラウドには何も作らない |
+| かかる時間 | 読む・考える・書くで約2時間半 |
+
+## 案件の場面
+
+!!! case "1枚の写真で、6時間止まった"
+
+    **お客さま 野口さん：** 壊れた写真が1枚あっただけで、朝まで全部止まりました。S3に上がったらLambdaを直接呼べば、もう大丈夫ですよね？
+    **先輩 真壁さん：** 速さは解決します。でも、止まった原因と、二重になった原因は別です。「失敗したらどうなるか」「2回届いたらどうなるか」を、先に決めましょう。
+
+## まずイメージをつかもう
+
+!!! analogy "例えると"
+
+    いまの仕組みは、**5分ごとに郵便受けを見に行き、手紙を1通ずつ順に処理する**やり方です。
+    - 1通読めない手紙があると、その先の手紙に手を付けない
+    - 前の人が終わる前に次の人が来ると、同じ手紙を2人で処理する
+    - イベント駆動は、**手紙が届いたら番号札を配り、空いている係が1枚ずつ受け取る**やり方。読めない手紙は「保留の箱」（DLQ）に移して、ほかを進める
+
+    **例えが合わないところ：** 本物の郵便は1回しか届きません。クラウドの通知は「少なくとも1回」届く約束で、同じ通知が2回来ることがあります。
+
+```mermaid
+flowchart LR
+  App["アプリ"] -->|"署名付きURL"| Up[("原本のバケット")]
+  Up -->|"ObjectCreated"| Q["SQS"]
+  Q -->|"10枚ずつ"| L["Lambda"]
+  L -->|"320px・1280px<br>Exif なし"| Pub[("公開のバケット")]
+  L -->|"条件付きで1回"| St[("状態の表")]
+  Q -->|"5回失敗"| DLQ["DLQ"]
+  DLQ -->|"1件でも"| Al["アラーム"]
+```
+
+## 仕組みを知ろう
+
+### 1. お祭りの夜に何が起きたか
+
+`current_system.md`のスクリプトには、3つの問題があります。
+
+| できごと | 原因 |
+|---|---|
+| 最大40分の遅れ | 5分ごとに、1台が1枚ずつ順に処理する。前の実行が終わらないうちに次が始まる |
+| 6時間の停止 | 例外を受け止めていない。毎回、同じ壊れた写真で止まる |
+| 312件の二重投稿 | 2つの実行が同じ原本を処理した。投稿の`INSERT`に、同じ写真かを確かめる条件がない |
+
+位置情報が残ったのは、`exif=img.info.get("exif")`で、原本のExifをそのまま付けて保存していたからです。
+
+### 2. 通知は「少なくとも1回」、順番は保証されない
+
+S3のイベント通知は、少なくとも1回届くように作られています。やり直しの仕組みのため、同じ通知を2回受け取ることもあります。届く順番も、起きた順とは限りません。
+
+そこで、**2回動いても同じ結果になる**処理を作ります（冪等）。
+
+- 出力のキーを、写真のIDから決める（`display/<photo_id>.jpg`）。2回作っても上書きになるだけ
+- 「投稿済み」にするのは、状態の表にまだないときだけ（条件付きの書き込み）
+- アルバムは、処理が終わった順ではなく、撮った日時で並べる
+
+### 3. なぜキューをはさむのか
+
+S3から直接Lambdaを呼ぶこともできます。SQSをはさむと、次のことを自分で決められます。
+
+| 決めること | 設定 |
+|---|---|
+| 何回やり直すか | `maxReceiveCount`（AWSの推奨は5以上） |
+| やり直しても終わらないものの行き先 | DLQ（デッドレターキュー） |
+| 処理中のものを、ほかに渡さない時間 | 可視性タイムアウト（Lambdaのタイムアウトの6倍以上を推奨） |
+| 失敗したものだけをやり直す | `ReportBatchItemFailures`（失敗したメッセージのIDだけを返す） |
+| 同時に動く数の上限 | イベントソースの「最大の同時実行数」（2〜1,000） |
+
+溜まっている数（キューの長さ）が見えるので、遅れにも気づけます。
+
+### 4. やり直す失敗と、やり直さない失敗
+
+壊れた画像は、何度やり直しても壊れたままです。やり直すと、5回分の時間と料金をむだにしてから、DLQに行きます。そこで、失敗を2つに分けます。
+
+| 種類 | 例 | どうするか |
+|---|---|---|
+| ずっと失敗する | 壊れた画像、対応していない形式 | 状態を`failed`にして記録し、メッセージは終わりにする |
+| 一時的な失敗 | S3やDynamoDBの一時的な失敗、タイムアウト | 失敗として返し、少し後にやり直す。5回でDLQ |
+
+DLQに入ったものは、「想定していなかった失敗」です。1件でも入ったら、アラームで知らせます。
+
+### 5. 同じバケットに書かない
+
+原本のバケットに、作った画像を書き出すと、その書き込みでまた通知が来ます。処理が処理を呼び、止まらなくなります（再帰ループ）。Lambdaには、S3やSQSとの間のループを見つけて止める仕組みもあります。それでも、原本と公開のバケットを分けるのが基本です。公開の範囲も、バケットごとに分けられます。
+
+### 覚えておく言葉
+
+| 用語 | 意味 |
+|---|---|
+| <span class="term-star">★</span>イベント駆動 | 「ファイルが上がった」などのできごとをきっかけに、処理が動く作り |
+| <span class="term-star">★</span>DLQ（デッドレターキュー） | 決めた回数やり直しても終わらなかったメッセージを、移しておく場所 |
+| <span class="term-star">★</span>冪等（べきとう） | 同じ操作を何回行っても、1回行ったのと同じ結果になること |
+| ☆可視性タイムアウト | SQSで、受け取ったメッセージを、ほかの受け手から見えなくしておく時間 |
+| ☆Exif | 写真に付く情報（撮った日時、カメラ、位置など） |
+
+!!! question "考えてみよう　`C01-EVNT-001-Q1`"
+
+    野口さんは「S3に上がったらLambdaを直接呼べばいい」と考えています。
+
+    - 直接呼ぶ作りにしたとき、お祭りの夜の3つの問題（遅れ・停止・二重）は、それぞれ解決しますか。
+    - キューをはさんでも、解決しない問題はどれですか。それは何で解決しますか。
+
+## 自分で書いてみよう　`C01-EVNT-001-H1`
+
+**作るファイル：** `05-evnt/01-requirements/design.yml`
+
+<!-- design:05-evnt/01-requirements/design.yml -->
+**`design.yml`の設計**
+
+1. `platform`：
+    - `aws`（`trigger`・`queue`・`compute`・`state`）と`gcp`（`trigger`・`transport`・`compute`・`state`）
+    - `reason`と、`rejected`（定期実行の延長、S3から直接）
+2. `buckets`：`upload`・`public`・`same_bucket`・`reason`・`upload_lifecycle_days`。
+3. `queue`：`visibility_timeout_s`・`max_receive_count`・`dlq`・`alarm`。
+4. `lambda`：`timeout_s`・`memory_mb`・`batch_size`・`partial_batch_response`・`max_concurrency`。
+5. `errors`：`permanent`と`transient`の`examples`・`action`。
+6. `idempotency`（`photo_id_from`・`output_keys`・`state_write`・`feed_post`）・`privacy`・`ordering`。
+7. `gcp`：`dead_letter_topic`・`max_delivery_attempts`・`same_bucket`。
+<!-- /design -->
+
+```bash
+cd ~/ultimate-it-hands-on-cloud/1-workspace
+python check.py C01-EVNT-001-H1
+```
+
+## 自分で書いてみよう　`C01-EVNT-001-H2`
+
+**作るファイル：** `05-evnt/01-requirements/estimate.yml`
+
+<!-- design:05-evnt/01-requirements/estimate.yml -->
+**`estimate.yml`の設計**
+
+1. `assumptions`：
+    - 月30万枚、原本4MB、出力0.33MB
+    - Lambdaは1GB・1枚1.2秒
+    - ピークは毎秒50枚が10分
+2. `storage_gb`：`originals_30_days`・`originals_7_days`・`outputs_first_month`。
+3. `cost_usd`：
+    - `s3_originals_30_days`・`s3_originals_7_days`・`s3_outputs`
+    - `s3_put`（1枚3回）・`s3_get`・`lambda`・`sqs`
+4. `total_jpy`：`originals_30_days`・`originals_7_days`。`choice`。
+5. `peak`：
+    - `needed_concurrency`・`photos_in_peak`
+    - `with_concurrency_10`（`photos_per_sec`・`minutes_to_catch_up_after_peak`）・`action`
+<!-- /design -->
+
+```bash
+cd ~/ultimate-it-hands-on-cloud/1-workspace
+python check.py C01-EVNT-001-H2
+```
+
+!!! question "考えてみよう　`C01-EVNT-001-Q2`"
+
+    見積もりでは、原本を30日残すと、5,000円を超えました。原本を7日で消すことにします。
+
+    - 7日で消すと、どんな困りごとが起きますか。お客さまに、何を確かめますか。
+    - 原本を消さずに、費用を下げる方法はありますか。何と引き換えになりますか。
+
+## Claudeと答え合わせしよう
+
+```text
+C01-EVNT-001-H1
+design.yml を見て、同じ写真が2回届いたときと、壊れた写真が届いたときに、何が起きるか一緒にたどってください。
+```
+
+!!! essential "ここが大事"
+
+    - 通知は少なくとも1回、順番は保証されない。2回動いても同じ結果になるように作る
+    - キューで、やり直しの回数・行き先・同時に動く数を決める。DLQは見張る
+    - ずっと失敗するものはやり直さない。記録して先へ進む
+    - 費用の大半は、計算ではなく保存にかかることがある。見積もりで確かめる
+
+!!! next "次のレッスン"
+
+    次のレッスンでは、この設計で、S3・SQS・Lambda・DynamoDBを作ります。画像の処理は自分で書き、壊れた画像や2回の通知を、本物で試します。

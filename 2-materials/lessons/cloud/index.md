@@ -25,11 +25,12 @@ flowchart LR
 | [02 3層のWebシステム](02-tier/index.md) | まるやまスーパー ネットスーパー | 台数と費用、VPC、ALB・Auto Scaling・RDS、MIG・Cloud SQL、障害試験 |
 | [03 コンテナのAPI](03-cntr/index.md) | ゆるりフィット 会員チェックイン | Dockerfileのレビュー、Cloud Run、ECS on Fargate、秘密、安全な入れ替え |
 | [04 サーバーレスのAPI](04-svls/index.md) | みどり川ハーフマラソン エントリー受付 | キーの設計、条件付きの取引、Lambda・DynamoDB・Cognito、アカウントの上限 |
+| [05 イベント駆動の処理](05-evnt/index.md) | 写真共有アプリ フォトリレー | やり直し・DLQ・冪等、S3・SQS・Lambda、Eventarc・Pub/Sub・Cloud Run |
 
 ほかの章は、順に公開していきます（予定は [カリキュラム](https://github.com/TakaraKagei/ultimate-it-hands-on-cloud/blob/main/3-documents/CLOUD_CURRICULUM.md)）。
 
 !!! info "公開状況"
 
-    いまは、00章から04章までを公開しています。
+    いまは、00章から05章までを公開しています（05章は一部）。
 
 登場する会社・人物・団体は架空のもので、実在のものとは関係ありません。
