@@ -27,5 +27,6 @@ lessons:
   C01-EVNT-001: 2-materials/lessons/cloud/05-evnt/01-requirements.md
   C01-EVNT-002: 2-materials/lessons/cloud/05-evnt/02-aws.md
   C01-EVNT-003: 2-materials/lessons/cloud/05-evnt/03-gcp.md
+  C01-EVNT-004: 2-materials/lessons/cloud/05-evnt/04-workflow.md
 
 renamed: {}

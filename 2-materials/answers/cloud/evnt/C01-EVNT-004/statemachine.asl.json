@@ -1,0 +1,307 @@
+{
+  "Comment": "フォトブックの注文：決済の与信 → 本の生成 → 入稿 → 売上確定 → 通知。入稿できなければ与信を取り消す",
+  "StartAt": "ReservePayment",
+  "States": {
+    "ReservePayment": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${services_arn}",
+        "Payload": {
+          "action": "reserve_payment",
+          "order.$": "$.order",
+          "idempotency_key.$": "States.Format('{}#reserve_payment', $$.Execution.Name)"
+        }
+      },
+      "ResultSelector": {
+        "ref.$": "$.Payload.ref",
+        "attempt.$": "$.Payload.attempt"
+      },
+      "ResultPath": "$.results.reserve_payment",
+      "TimeoutSeconds": 10,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 3,
+          "BackoffRate": 2,
+          "JitterStrategy": "FULL"
+        },
+        {
+          "ErrorEquals": [
+            "VendorTransient",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 20,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "PaymentDeclined"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Declined"
+        }
+      ],
+      "Next": "RenderBook"
+    },
+    "RenderBook": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${services_arn}",
+        "Payload": {
+          "action": "render_book",
+          "order.$": "$.order",
+          "idempotency_key.$": "States.Format('{}#render_book', $$.Execution.Name)"
+        }
+      },
+      "ResultSelector": {
+        "ref.$": "$.Payload.ref",
+        "attempt.$": "$.Payload.attempt"
+      },
+      "ResultPath": "$.results.render_book",
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 3,
+          "BackoffRate": 2,
+          "JitterStrategy": "FULL"
+        },
+        {
+          "ErrorEquals": [
+            "VendorTransient",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 20,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "CancelPayment"
+        }
+      ],
+      "Next": "SubmitPrint"
+    },
+    "SubmitPrint": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${services_arn}",
+        "Payload": {
+          "action": "submit_print",
+          "order.$": "$.order",
+          "idempotency_key.$": "States.Format('{}#submit_print', $$.Execution.Name)"
+        }
+      },
+      "ResultSelector": {
+        "ref.$": "$.Payload.ref",
+        "attempt.$": "$.Payload.attempt"
+      },
+      "ResultPath": "$.results.submit_print",
+      "TimeoutSeconds": 10,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 3,
+          "BackoffRate": 2,
+          "JitterStrategy": "FULL"
+        },
+        {
+          "ErrorEquals": [
+            "VendorTransient",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 20,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "CancelPayment"
+        }
+      ],
+      "Next": "CapturePayment"
+    },
+    "CapturePayment": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${services_arn}",
+        "Payload": {
+          "action": "capture_payment",
+          "order.$": "$.order",
+          "idempotency_key.$": "States.Format('{}#capture_payment', $$.Execution.Name)"
+        }
+      },
+      "ResultSelector": {
+        "ref.$": "$.Payload.ref",
+        "attempt.$": "$.Payload.attempt"
+      },
+      "ResultPath": "$.results.capture_payment",
+      "TimeoutSeconds": 10,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 3,
+          "BackoffRate": 2,
+          "JitterStrategy": "FULL"
+        },
+        {
+          "ErrorEquals": [
+            "VendorTransient",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 5,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 20,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Next": "Notify"
+    },
+    "Notify": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${services_arn}",
+        "Payload": {
+          "action": "notify",
+          "order.$": "$.order",
+          "idempotency_key.$": "States.Format('{}#notify', $$.Execution.Name)"
+        }
+      },
+      "ResultSelector": {
+        "ref.$": "$.Payload.ref",
+        "attempt.$": "$.Payload.attempt"
+      },
+      "ResultPath": "$.results.notify",
+      "TimeoutSeconds": 10,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 3,
+          "BackoffRate": 2,
+          "JitterStrategy": "FULL"
+        },
+        {
+          "ErrorEquals": [
+            "VendorTransient",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 20,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "End": true
+    },
+    "CancelPayment": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${services_arn}",
+        "Payload": {
+          "action": "cancel_payment",
+          "order.$": "$.order",
+          "idempotency_key.$": "States.Format('{}#cancel_payment', $$.Execution.Name)"
+        }
+      },
+      "ResultSelector": {
+        "ref.$": "$.Payload.ref",
+        "attempt.$": "$.Payload.attempt"
+      },
+      "ResultPath": "$.results.cancel_payment",
+      "TimeoutSeconds": 10,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 3,
+          "BackoffRate": 2,
+          "JitterStrategy": "FULL"
+        },
+        {
+          "ErrorEquals": [
+            "VendorTransient",
+            "States.Timeout"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 5,
+          "BackoffRate": 2,
+          "MaxDelaySeconds": 20,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Next": "PrintFailed"
+    },
+    "PrintFailed": {
+      "Type": "Fail",
+      "Error": "PrintFailed",
+      "Cause": "入稿できなかったので、与信を取り消した"
+    },
+    "Declined": {
+      "Type": "Fail",
+      "Error": "PaymentDeclined",
+      "Cause": "決済が断られた"
+    }
+  }
+}

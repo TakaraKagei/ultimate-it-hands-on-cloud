@@ -1,0 +1,83 @@
+# フォトブックの注文（Google Cloud Workflows）
+# 決済の与信 → 本の生成 → 入稿 → 売上確定 → 通知。入稿できなければ、与信を取り消す
+main:
+  params: [args]
+  steps:
+    - init:
+        assign:
+          - order: ${args.order}
+          - url: ${sys.get_env("SERVICES_URL")}
+          - results: {}
+    - reserve_payment:
+        try:
+          call: service
+          args: {url: "${url}", action: reserve_payment, order: "${order}"}
+          result: r
+        except:
+          as: e
+          steps:
+            - is_declined:
+                switch:
+                  - condition: ${"HttpError" in e.tags and e.code == 402}
+                    raise: {code: "PaymentDeclined", message: "決済が断られた"}
+            - unknown:
+                raise: ${e}
+    - keep_payment:
+        assign:
+          - results.reserve_payment: ${r}
+    - make_and_submit:
+        try:
+          steps:
+            - render_book:
+                call: service
+                args: {url: "${url}", action: render_book, order: "${order}"}
+                result: book
+            - submit_print:
+                call: service
+                args: {url: "${url}", action: submit_print, order: "${order}"}
+                result: printed
+        except:
+          as: e
+          steps:
+            - cancel_payment:   # 補償：与信を取り消してから、失敗として終える
+                call: service
+                args: {url: "${url}", action: cancel_payment, order: "${order}"}
+            - print_failed:
+                raise: {code: "PrintFailed", message: "入稿できなかったので、与信を取り消した", cause: "${e}"}
+    - capture_payment:
+        call: service
+        args: {url: "${url}", action: capture_payment, order: "${order}"}
+        result: captured
+    - notify:
+        call: service
+        args: {url: "${url}", action: notify, order: "${order}"}
+    - done:
+        return: {status: "ordered", payment: "${captured.ref}", print: "${printed.ref}"}
+
+# 外のサービスを1回呼ぶ。一時的な失敗（429・502・503・504・つながらない）だけをやり直す
+# 冪等キーは「注文の ID＋操作」。同じ注文で2回実行されても、二重に請求しない
+service:
+  params: [url, action, order]
+  steps:
+    - call_service:
+        try:
+          call: http.post
+          args:
+            url: ${url}
+            auth:
+              type: OIDC
+            timeout: 30
+            body:
+              action: ${action}
+              order: ${order}
+              idempotency_key: ${order.order_id + "#" + action}
+          result: res
+        retry:
+          predicate: ${http.default_retry_predicate}
+          max_retries: 4
+          backoff:
+            initial_delay: 2
+            max_delay: 20
+            multiplier: 2
+    - give_back:
+        return: ${res.body}

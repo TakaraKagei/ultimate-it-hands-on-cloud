@@ -128,3 +128,7 @@
 | <span class="term-star">★</span>push・pull | メッセージを、受け手に送り込むか（push）、受け手が取りに行くか（pull） | [Google Cloudで作る：Cloud Storage・Eventarc・Pub/Sub・Cloud Run](../cloud/05-evnt/03-gcp.md) |
 | ☆サービスエージェント | Google Cloudのサービスが、裏で使う専用のアカウント | [Google Cloudで作る：Cloud Storage・Eventarc・Pub/Sub・Cloud Run](../cloud/05-evnt/03-gcp.md) |
 | ☆デッドレターのトピック | 決めた回数届けても受け取られなかったメッセージを、移しておくトピック | [Google Cloudで作る：Cloud Storage・Eventarc・Pub/Sub・Cloud Run](../cloud/05-evnt/03-gcp.md) |
+| <span class="term-star">★</span>ワークフロー | いくつもの手順の順番と、失敗したときの行き先を決めたもの | [複数の手順をつなぐ：Step FunctionsとWorkflowsで、やり直しと補償を設計する](../cloud/05-evnt/04-workflow.md) |
+| <span class="term-star">★</span>補償（compensation） | 途中まで進んだ手順を、取り消しの操作で1つずつ戻すこと | [複数の手順をつなぐ：Step FunctionsとWorkflowsで、やり直しと補償を設計する](../cloud/05-evnt/04-workflow.md) |
+| ☆冪等キー | 同じ依頼の2回目だと相手に分かるように渡す、決まった文字列 | [複数の手順をつなぐ：Step FunctionsとWorkflowsで、やり直しと補償を設計する](../cloud/05-evnt/04-workflow.md) |
+| ☆Saga（サーガ） | 補償を組み合わせて、複数のサービスにまたがる手順の整合をとるやり方 | [複数の手順をつなぐ：Step FunctionsとWorkflowsで、やり直しと補償を設計する](../cloud/05-evnt/04-workflow.md) |
