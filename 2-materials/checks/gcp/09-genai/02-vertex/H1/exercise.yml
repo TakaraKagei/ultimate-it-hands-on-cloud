@@ -1,0 +1,10 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-GENAI-002-H1
+lesson: CG01-GENAI-002
+target: gcp/09-genai/02-vertex
+solution: 2-materials/answers/gcp/genai/CG01-GENAI-002
+files:
+  - setup.sh
+  - gcp.py
+  - index.py
+  - ask.py

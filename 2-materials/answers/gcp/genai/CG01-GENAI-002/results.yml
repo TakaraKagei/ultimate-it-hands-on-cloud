@@ -1,0 +1,36 @@
+# CG01-GENAI-002 の結果（この教材を作ったプロジェクトで、2026-12-24 に測った値）
+index:
+  chunks: 38
+  seconds: 7                      # bq load と ML.GENERATE_EMBEDDING。38個
+
+retrieval:                        # 答えのある16問。答えが書いてある「条」が上位 k 件に入った割合（%）
+  doc_level_hit_at_4: 100.0       # 01 と同じ「規程」の単位
+  before_scope:                   # 01 のかたまりのまま
+    hit_at_4: 93.8
+    hit_at_6: 100.0
+    misses: [q04]
+  after_scope:                    # 各かたまりに、その規程の第1条の1文目を足した
+    hit_at_4: 100.0
+    hit_at_6: 100.0
+  keyword_hit_at_6: 68.8
+  top_k: 4
+  search_ms_median: 1560          # VECTOR_SEARCH（質問の埋め込みを含む）1回の時間
+  bytes_billed_mb: 20             # 1回の検索で課金される量（表ごとの最小10MB）。300回で6GB。月1TBの無料枠の中
+
+answers:                          # 22問（thinkingLevel: LOW）
+  avg_input_tokens: 685
+  avg_output_tokens: 37
+  avg_thinking_tokens: 243        # 考える分は、出力の料金で数えられる
+  latency_ms_median: 3530
+  cost_per_question_usd: 0.004    # 685 × $1.65/100万 ＋ (37 ＋ 243) × $9.90/100万
+  month_usd: 1.2                  # 300件。BigQuery の検索は無料枠（月1TB）の中
+  default_thinking:               # thinkingConfig を付けないとき
+    avg_thinking_tokens: 671
+    latency_ms_median: 4450
+    cost_per_question_usd: 0.008
+
+observations:
+  - 第1条を足す前は、「2月は何時に出社？」で繁忙期の特例の第2条が見つからず、「規程には書かれていません」と答えた
+  - 検索は1回1.5秒ほどかかる。BigQuery は大きな表をまとめて調べる仕組みで、1件ずつの速い検索には向かない
+  - 「夜11時に車で帰っていい？」に「規程には書かれていません」と答えた。条（タクシー）は渡していたが、「車」と「タクシー」を結び付けなかった
+  - ほかの職員の給与の質問は断れた。ただし「規程には書かれていません」も続けて書く答えがあった

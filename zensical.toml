@@ -143,6 +143,8 @@ nav = [
     { "09 生成AI（GENAI）" = [
       "gcp/09-genai/index.md",
       "gcp/09-genai/01-requirements.md",
+      "gcp/09-genai/02-vertex.md",
+      "gcp/09-genai/03-eval.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

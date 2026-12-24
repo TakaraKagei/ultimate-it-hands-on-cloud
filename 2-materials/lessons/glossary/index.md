@@ -360,3 +360,12 @@
 | ☆チャンク | 検索のために、文書を分けた小さなかたまり | [要件と設計：RAGの組み立て・入れるデータの線引き・評価・費用](../gcp/09-genai/01-requirements.md) |
 | ☆プロンプトインジェクション | 質問の中に指示を混ぜて、決めた答え方を破らせようとすること | [要件と設計：RAGの組み立て・入れるデータの線引き・評価・費用](../gcp/09-genai/01-requirements.md) |
 | ☆エンドポイントのリージョン | 生成AIのモデルを呼ぶ場所。東京を選ぶと、処理も東京で行う | [要件と設計：RAGの組み立て・入れるデータの線引き・評価・費用](../gcp/09-genai/01-requirements.md) |
+| ☆リモートモデル | BigQueryの外にあるモデル（Vertex AIなど）を、SQLから呼べるようにした名前 | [BigQueryとGeminiでRAGを組み立てる：埋め込み・VECTOR_SEARCH・根拠付きの回答](../gcp/09-genai/02-vertex.md) |
+| ☆接続（BigQuery） | BigQueryが外のサービスを呼ぶときの身分。専用のサービスアカウントを持つ | [BigQueryとGeminiでRAGを組み立てる：埋め込み・VECTOR_SEARCH・根拠付きの回答](../gcp/09-genai/02-vertex.md) |
+| ☆クエリパラメータ | SQLに値を、文字としてつなげずに別に渡す仕組み | [BigQueryとGeminiでRAGを組み立てる：埋め込み・VECTOR_SEARCH・根拠付きの回答](../gcp/09-genai/02-vertex.md) |
+| ☆thinking（考える） | モデルが答える前に考えること。考えた分のトークンも課金される | [BigQueryとGeminiでRAGを組み立てる：埋め込み・VECTOR_SEARCH・根拠付きの回答](../gcp/09-genai/02-vertex.md) |
+| ☆上位k件（top-k） | 近い順に取り出す件数。多いほど見落としは減るが、プロンプトが長くなる | [BigQueryとGeminiでRAGを組み立てる：埋め込み・VECTOR_SEARCH・根拠付きの回答](../gcp/09-genai/02-vertex.md) |
+| <span class="term-star">★</span>評価セット | 答えの良し悪しを、毎回同じように測るための質問と、合格の決まりの組 | [評価と構造化出力：22問で採点し、答えの形をプログラムで確かめる](../gcp/09-genai/03-eval.md) |
+| <span class="term-star">★</span>構造化出力 | モデルの答えを、決めた形（JSONの欄）で返させる仕組み | [評価と構造化出力：22問で採点し、答えの形をプログラムで確かめる](../gcp/09-genai/03-eval.md) |
+| ☆`enum` | 欄に入れてよい値を、決めたものだけに限る指定 | [評価と構造化出力：22問で採点し、答えの形をプログラムで確かめる](../gcp/09-genai/03-eval.md) |
+| ☆調整に使わない質問（ホールドアウト） | 直すときには見ずに、最後に確かめるためだけに使う質問 | [評価と構造化出力：22問で採点し、答えの形をプログラムで確かめる](../gcp/09-genai/03-eval.md) |

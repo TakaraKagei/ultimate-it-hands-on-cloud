@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-GENAI-003-H1
+lesson: CG01-GENAI-003
+target: gcp/09-genai/03-eval
+solution: 2-materials/answers/gcp/genai/CG01-GENAI-003
+files:
+  - eval.py
