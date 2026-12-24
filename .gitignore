@@ -48,3 +48,6 @@ terraform.tfvars
 # Lambda のレイヤーなど、手元で作るもの
 build/
 plan.out
+
+# 証明書（14章で手元に取ってくる CA の証明書など）
+*.pem

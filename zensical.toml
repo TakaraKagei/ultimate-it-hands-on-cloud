@@ -105,6 +105,12 @@ nav = [
       "aws/13-net/03-vpn.md",
       "aws/13-net/04-dns.md",
     ] },
+    { "14 バックアップと災害対策（DR）" = [
+      "aws/14-dr/index.md",
+      "aws/14-dr/01-requirements.md",
+      "aws/14-dr/02-backup.md",
+      "aws/14-dr/03-drill.md",
+    ] },
   ] },
   { "Google Cloudコース" = [
     "gcp/index.md",
@@ -197,6 +203,12 @@ nav = [
       "gcp/13-net/02-private-access.md",
       "gcp/13-net/03-vpn.md",
       "gcp/13-net/04-dns.md",
+    ] },
+    { "14 バックアップと災害対策（DR）" = [
+      "gcp/14-dr/index.md",
+      "gcp/14-dr/01-requirements.md",
+      "gcp/14-dr/02-backup.md",
+      "gcp/14-dr/03-drill.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

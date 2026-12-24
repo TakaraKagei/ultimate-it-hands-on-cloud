@@ -1,0 +1,9 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-DR-002-H1
+lesson: CA01-DR-002
+target: aws/14-dr/02-backup
+solution: 2-materials/answers/aws/dr/CA01-DR-002
+files:
+  - infra/backup.tf
+  - infra/receipts.tf
+  - infra/db.tf

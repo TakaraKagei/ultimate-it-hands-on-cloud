@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-DR-001-H1
+lesson: CA01-DR-001
+target: aws/14-dr/01-requirements
+solution: 2-materials/answers/aws/dr/CA01-DR-001
+files:
+  - dr.yml

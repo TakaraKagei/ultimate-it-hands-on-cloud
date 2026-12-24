@@ -1,0 +1,90 @@
+# いろは会計クラウド：バックアップと災害対策の設計（模範解答）
+# 料金は東京・大阪、1ドル150円、1か月730時間で計算（2027-11 時点の料金のページ）
+as_of: 2027-11-25
+primary_region: asia-northeast1      # 東京
+dr_region: asia-northeast2           # 大阪
+
+requirements:
+  scenarios:
+    mistake: {rpo_minutes: 5, rto_minutes: 120}
+    disaster: {rpo_minutes: 1440, rto_minutes: 480}
+    attack: {rpo_minutes: 1440, rto_minutes: 480}
+  drill_every_days: 183
+  budget_yen_per_month: 15000
+
+strategy:                            # リージョン全体が使えないときの作り方
+  options:
+    - {name: backup_restore, rpo_minutes: 1440, rto_minutes: 300, cost_yen_per_month: 2800,
+       note: "大阪にバックアップと書き出しだけ置く。災害のときに、IaC で DB とアプリを作る"}
+    - {name: pilot_light, rpo_minutes: 5, rto_minutes: 120, cost_yen_per_month: 19200,
+       note: "大阪にリージョンをまたぐ読み取り用のレプリカ（2 vCPU・4GB）を動かしておく"}
+    - {name: warm_standby, rpo_minutes: 5, rto_minutes: 30, cost_yen_per_month: 30000,
+       note: "大阪で、小さくした本番一式を動かしておく"}
+    - {name: active_active, rpo_minutes: 1, rto_minutes: 5, cost_yen_per_month: 70000,
+       note: "東京と大阪の両方で受け付ける。DB の作りから変える"}
+  choice: backup_restore
+  reason: "RPO 1日・RTO 8時間なら、バックアップから戻すので間に合う。いちばん安い。レプリカを動かすと予算を超える"
+
+items:
+  - name: journal_db
+    backups:
+      - name: pitr                   # Cloud SQL のポイントインタイムリカバリ。ログ（Enterprise は最大7日）の範囲の時刻に、クローンで戻す
+        interval_minutes: 5
+        retention_days: 7
+        region: asia-northeast1
+        immutable: false
+      - name: daily_backup_osaka     # 自動バックアップ。置き場所を大阪にする（指定しないと、近くのマルチリージョン）
+        interval_minutes: 1440
+        retention_days: 30
+        region: asia-northeast2
+        immutable: false             # プロジェクトの管理者なら消せる
+      - name: daily_export_locked    # 毎日 SQL を書き出し、大阪の保持ポリシーをロックしたバケットへ
+        interval_minutes: 1440
+        retention_days: 35
+        region: asia-northeast2
+        immutable: true              # ロックした保持ポリシー。35日間は管理者でも消せない
+  - name: receipts
+    keep_years: 10
+    backups:
+      - name: locked_bucket          # 保持ポリシー（10年）をロックしたバケット。上書きも削除もできない
+        interval_minutes: 0
+        retention_days: 3653
+        region: asia-northeast1
+        immutable: true
+      - name: dual_region_osaka      # 東京と大阪のデュアルリージョン。既定の複製は 99.9% を1時間、100% を12時間以内
+        interval_minutes: 720
+        retention_days: 3653
+        region: asia-northeast2
+        immutable: true
+
+runbooks:
+  mistake:
+    - {step: 気づいて、消えた範囲と時刻を決める, minutes: 15}
+    - {step: PITR で、消す直前の時刻のクローンを作る（本番は止めない）, minutes: 40}
+    - {step: 消えた行だけを、クローンから本番へ戻す, minutes: 30}
+    - {step: 確かめて、クローンを消す, minutes: 15}
+  disaster:
+    - {step: 東京の状況を確かめ、大阪で再開すると決める, minutes: 60}
+    - {step: 大阪のバックアップから DB を作る, minutes: 40}
+    - {step: IaC でアプリを大阪に作る, minutes: 60}
+    - {step: DNS を大阪に向ける, minutes: 15}
+    - {step: 確かめて、お客さまに知らせる, minutes: 30}
+  attack:
+    - {step: 乗っ取られた利用者を止め、何をされたか調べる, minutes: 120}
+    - {step: 管理者の鍵とパスワードをすべて変える, minutes: 60}
+    - {step: ロックしたバケットの書き出しから DB を作る, minutes: 60}
+    - {step: 確かめて、お客さまに知らせる, minutes: 60}
+
+drills:
+  - {date: 2027-11-20, scenario: disaster, measured_rto_minutes: 20, note: "大阪のバックアップから DB を作り、行数とハッシュを比べた（DB だけ。アプリと DNS は未測定）"}
+
+cost_yen_per_month:
+  sql_backups_osaka: 470             # 自動バックアップ 30GB × $0.104
+  export_locked_osaka: 960           # 書き出し 2GB × 35日分 × $0.023 と、毎日の転送 2GB × 30日 × 約$0.08
+  receipts_dual_region: 1360         # 300GB × （デュアルリージョン $0.0506 − 東京 $0.023）と、複製 10GB × $0.08
+  drills: 10                         # 半年に1回、大阪で DB を2時間（db-f1-micro）
+
+not_doing:
+  - {what: 大阪にレプリカを動かしておく（パイロットライト）, why: "RTO 8時間なら要らない。月に約16,000円増え、予算を超える"}
+  - {what: Cloud SQL のバックアップだけに頼る, why: "プロジェクトの管理者なら消せる。乗っ取られたときのために、ロックしたバケットへ書き出す"}
+  - {what: 帳簿を DB のバックアップで10年残す, why: "バックアップは戻すためのもの。10年残すのは、年度を締めたデータを証憑と同じロックしたバケットに書き出す"}

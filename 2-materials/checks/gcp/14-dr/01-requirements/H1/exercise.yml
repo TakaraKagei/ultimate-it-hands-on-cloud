@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-DR-001-H1
+lesson: CG01-DR-001
+target: gcp/14-dr/01-requirements
+solution: 2-materials/answers/gcp/dr/CG01-DR-001
+files:
+  - dr.yml

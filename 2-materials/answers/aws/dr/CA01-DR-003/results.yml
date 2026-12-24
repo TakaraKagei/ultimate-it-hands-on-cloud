@@ -1,0 +1,11 @@
+# 2026-12-25 に大阪で確かめた結果（CA01-DR-003）
+first_errors:                       # 戻すときの情報を、そのまま渡すと失敗した
+  - "Unrecognized key: DBSnapshotIdentifier"
+  - "DBName must be null when Restoring for this Engine."
+timeline_minutes:                   # 訓練を始めてからの分
+  restored: 8.7                     # AWS Backup の復元（大阪のコピーから、新しい DB）
+  password_reset: 10.1              # 大阪の Secrets Manager に、新しいパスワードを作らせた
+  verified: 10.1                    # つないで、行数とハッシュを比べた
+rto_minutes_db_only: 10.1
+data: {rows: 2000, sha256_16_match: true}
+note: "アプリと DNS の切り替えは含まない。手順書の DB の40分は、余裕を持たせた見積もり"

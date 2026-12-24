@@ -1,0 +1,35 @@
+# いろは会計クラウド：いまのバックアップの計画（中津さんがメモしたもの。問題がある）
+as_of: 2027-11-01
+primary_region: asia-northeast1
+
+requirements:
+  scenarios:                       # 起きたときに、どこまで戻し（RPO）、何分で再開するか（RTO）
+    mistake: {rpo_minutes: 5, rto_minutes: 120}      # 操作ミス
+    disaster: {rpo_minutes: 1440, rto_minutes: 480}  # リージョン全体が使えない
+    attack: {rpo_minutes: 1440, rto_minutes: 480}    # 乗っ取られて消された
+  drill_every_days: 183            # 半年に1回は戻す練習
+  budget_yen_per_month: 15000
+
+items:
+  - name: journal_db               # 仕訳のデータベース
+    backups:
+      - name: nightly_dump         # 毎晩2時の pg_dump。同じリージョンのバケットに置く
+        interval_minutes: 1440
+        retention_days: 7
+        region: asia-northeast1
+        immutable: false           # 管理者なら消せる
+    # Cloud SQL の自動バックアップは、まだ計画に入れていない
+  - name: receipts                 # 証憑
+    keep_years: 10
+    backups: []                    # バージョン管理もしていない
+
+runbooks:                          # 戻す手順と、それぞれにかかる分
+  mistake:
+    - {step: 気づいて、戻すと決める, minutes: 30}
+    - {step: ダンプから全体を戻す（その間、全社が使えない）, minutes: 180}
+    - {step: 確かめる, minutes: 30}
+
+drills: []                         # 戻す練習の記録
+
+cost_yen_per_month:
+  dump_storage: 100

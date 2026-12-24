@@ -1,0 +1,16 @@
+# 2026-12-25 に東京・大阪で確かめた結果（CG01-DR-002）
+apply_seconds: 747                  # Cloud SQL（db-f1-micro）の作成が 12分12秒
+seed: {rows: 2000, seconds: 93}
+tls:
+  strict_default: "SSLCertVerificationError: Missing Authority Key Identifier（Python 3.14 の既定の厳しい確かめ）"
+  strict_false: "つながった（CA は確かめている）"
+  wrong_ca: "unable to get local issuer certificate（違う CA ではつながらない）"
+backups:
+  automated_after_create: {location: asia-northeast2, note: "作った直後に1回。データを入れる前"}
+  on_demand: {location: asia-northeast2, seconds: 94}
+export_sql: {seconds: 18, size_bytes: 43801}
+retention_policy:
+  delete_export: "HTTPError 403: subject to bucket's retention policy（期限は入れた時刻の1日後）"
+  delete_receipt: "HTTPError 403"
+  overwrite_receipt: "HTTPError 403。中身は最初のまま"
+backup_audit: {issues_rpo_1440: 0, issues_rpo_1: [STALE, STALE_EXPORT]}

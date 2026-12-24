@@ -9,3 +9,5 @@ boto3==1.45.6
 moto[s3,sqs,dynamodb]==5.2.7
 # 画像の処理（05章）
 pillow==13.0.0
+# PostgreSQL に手元からつなぐ（14章）
+pg8000==1.31.8

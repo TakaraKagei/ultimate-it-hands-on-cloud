@@ -1,0 +1,11 @@
+# 大阪で DB を戻す訓練の決めごと（CG01-DR-003-H1）
+source_instance: uitho-iroha-journal-xxxxxx   # 02 で作ったインスタンスの名前に替える（--source でも渡せる）
+target_instance: uitho-iroha-drill-01         # 消した名前は、しばらく使えない。訓練ごとに番号を変える
+region: asia-northeast2                       # 東京が使えない前提。戻す先は大阪
+backup_location: asia-northeast2              # 大阪に置いたバックアップから戻す
+tier: db-f1-micro
+edition: ENTERPRISE
+ssl_mode: ENCRYPTED_ONLY
+expected: expected.json                       # バックアップを取ったときの要約（行数とハッシュ）
+rto_goal_minutes: 40                          # 手順書の「大阪のバックアップから DB を作る」の分
+delete_after: true                            # 訓練が終わったら消す

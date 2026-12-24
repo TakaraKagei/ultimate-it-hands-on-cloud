@@ -1,0 +1,10 @@
+# 2026-12-25 に大阪で確かめた結果（CG01-DR-003）
+first_error: "Overrides are only supported for backup name based restore to new instance.（番号 id ではなく、名前 name で指定する）"
+timeline_minutes:
+  restored: 19.8                    # gcloud sql backups restore で、大阪に新しいインスタンス
+  verified: 19.8                    # つないで、行数とハッシュを比べた
+rto_minutes_db_only: 19.8
+within_goal_40: true
+data: {rows: 2000, sha256_16_match: true}
+password: "戻したインスタンスでも、元の利用者とパスワードでつながった"
+note: "アプリと DNS の切り替えは含まない"

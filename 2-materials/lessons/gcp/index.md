@@ -2,7 +2,7 @@
 
 Google Cloudコースでは、架空のクラウドインテグレーター「そらまど技研」の新人エンジニアとして、章ごとに違うお客さまの案件を担当します。どの案件も、**要件を聞いて設計し、Google Cloudで一から組み立て、動かし続けて片付ける**ところまで行います。
 
-- 必須コース：約130時間
+- 必須コース：約137時間
 - 任意レッスン：約3時間
 
 !!! warning "本物のクラウドを使います"
@@ -38,6 +38,7 @@ flowchart LR
 | [11 監視と障害対応](11-ops/index.md) | こだまEC 夏のセール | SLOとエラーバジェット、Cloud MonitoringのSLO・燃え方のアラート・稼働時間チェック、ランブックとポストモーテム |
 | [12 セキュリティとコンプライアンス](12-sec/index.md) | あおば内科クリニック | 責任共有モデルと最小権限、Cloud KMS・CMEK・Secret Managerのローテーション、データアクセスの監査ログ・ログに基づくアラート、planのレビュー |
 | [13 ネットワーク](13-net/index.md) | やまびこ製作所 | アドレスの計画、カスタムモードのVPCと限定公開のGoogleアクセス、☆Google CloudとAWSのBGPのVPN、Cloud DNSの限定公開ゾーン |
+| [14 バックアップと災害対策](14-dr/index.md) | いろは会計クラウド | RPO・RTOと4つの作り方、Cloud SQLのPITRとバックアップの置き場所、保持ポリシー、大阪での復元の訓練 |
 
 ほかの章は、順に公開していきます（予定は [カリキュラム](https://github.com/TakaraKagei/ultimate-it-hands-on-cloud/blob/main/3-documents/CLOUD_CURRICULUM.md)）。
 

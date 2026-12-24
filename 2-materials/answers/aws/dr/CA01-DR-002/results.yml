@@ -1,0 +1,15 @@
+# 2026-12-25 に東京・大阪で確かめた結果（CA01-DR-002）
+apply_seconds: 488                  # RDS（db.t4g.micro）の作成が 7分53秒
+seed: {rows: 2000, seconds: 90}     # 手元から TLS（RDS の CA を確かめる）でつないで入れた
+backup_job: {state: COMPLETED, seconds: 265}      # その場で取るバックアップ（東京のボールト）
+copy_job: {state: COMPLETED, seconds: 205}        # 大阪のボールトへのコピー
+osaka_vault: {locked: true, min_retention_days: 1, max_retention_days: 35}
+delete_locked_recovery_point: "InvalidRequestException: RecoveryPoint cannot be deleted or updated (Backup vault configured with Lock)"
+object_lock_governance:
+  retention: "GOVERNANCE、入れた時刻のちょうど1日後まで"
+  delete_without_version: "削除マーカーができるだけ。元のバージョンは残る"
+  delete_version: "AccessDenied（object protected by object lock）"
+  overwrite: "新しいバージョンができ、古いバージョンも残る（2つ）"
+  shorten_retention: "AccessDenied"
+  delete_version_with_bypass: "消せた（管理者は s3:BypassGovernanceRetention を持つ）"
+backup_audit: {issues_rpo_1440: 0, issues_rpo_5: [STALE, STALE_COPY]}

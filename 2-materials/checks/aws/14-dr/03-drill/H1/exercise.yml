@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-DR-003-H1
+lesson: CA01-DR-003
+target: aws/14-dr/03-drill
+solution: 2-materials/answers/aws/dr/CA01-DR-003
+files:
+  - infra/network.tf
+  - infra/providers.tf
