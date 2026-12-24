@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-GENAI-001-H2
+lesson: CA01-GENAI-001
+target: aws/09-genai/01-requirements
+solution: 2-materials/answers/aws/genai/CA01-GENAI-001
+files:
+  - chunk.py

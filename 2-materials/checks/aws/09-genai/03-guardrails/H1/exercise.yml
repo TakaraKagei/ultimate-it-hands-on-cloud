@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-GENAI-003-H1
+lesson: CA01-GENAI-003
+target: aws/09-genai/03-guardrails
+solution: 2-materials/answers/aws/genai/CA01-GENAI-003
+files:
+  - eval.py

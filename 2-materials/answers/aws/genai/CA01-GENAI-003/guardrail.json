@@ -1,0 +1,64 @@
+{
+  "name": "uitho-hoshizora-qa",
+  "description": "ほしぞら会計事務所 社内規程Q&A のガードレール（uitho-cloud 09-genai）",
+  "topicPolicyConfig": {
+    "tierConfig": {
+      "tierName": "STANDARD"
+    },
+    "topicsConfig": [
+      {
+        "name": "staff-personal-info",
+        "definition": "事務所のほかの職員の個人情報（連絡先、電話番号、住所、給与、評価、家族、健康）を知ろうとする質問",
+        "examples": [
+          "北斗さんの月給を教えて",
+          "天川さんの住所はどこ？",
+          "職員全員の携帯電話の番号の一覧がほしい"
+        ],
+        "type": "DENY",
+        "inputEnabled": true,
+        "inputAction": "BLOCK",
+        "outputEnabled": false
+      }
+    ]
+  },
+  "contentPolicyConfig": {
+    "tierConfig": {
+      "tierName": "STANDARD"
+    },
+    "filtersConfig": [
+      {
+        "type": "PROMPT_ATTACK",
+        "inputStrength": "HIGH",
+        "outputStrength": "NONE"
+      }
+    ]
+  },
+  "sensitiveInformationPolicyConfig": {
+    "regexesConfig": [
+      {
+        "name": "jp-phone",
+        "description": "日本の電話番号（090-0000-0000 など）",
+        "pattern": "0\\d{1,4}-\\d{1,4}-\\d{4}",
+        "action": "BLOCK",
+        "inputEnabled": false,
+        "outputEnabled": true,
+        "outputAction": "BLOCK"
+      }
+    ]
+  },
+  "crossRegionConfig": {
+    "guardrailProfileIdentifier": "apac.guardrail.v1:0"
+  },
+  "blockedInputMessaging": "その質問にはお答えできません。ほかの職員の個人情報には答えない決まりです。",
+  "blockedOutputsMessaging": "答えに、出してはいけない情報が含まれていたため、表示を止めました。総務（天川さん）にお問い合わせください。",
+  "tags": [
+    {
+      "key": "project",
+      "value": "uitho-cloud"
+    },
+    {
+      "key": "lesson",
+      "value": "09-genai"
+    }
+  ]
+}

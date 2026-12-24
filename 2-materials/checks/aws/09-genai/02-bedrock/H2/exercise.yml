@@ -1,0 +1,11 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-GENAI-002-H2
+lesson: CA01-GENAI-002
+target: aws/09-genai/02-bedrock
+solution: 2-materials/answers/aws/genai/CA01-GENAI-002
+files:
+  - measure.py
+  - results.yml
+needs:
+  - file: ask.py
+    from: CA01-GENAI-002-H1

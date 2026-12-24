@@ -1,0 +1,28 @@
+# CA01-GENAI-002 の結果（この教材を作ったアカウントで、2026-12-24 に測った値）
+index:
+  chunks: 38
+  seconds: 5                      # 埋め込みと put-vectors。38個
+
+retrieval:                        # 答えのある16問。答えが書いてある「条」が上位 k 件に入った割合（%）
+  doc_level_hit_at_4: 100.0       # 01 と同じ「規程」の単位で数えると、外れが見えない
+  before_scope:                   # 01 のかたまりのまま
+    hit_at_4: 75.0
+    hit_at_6: 87.5
+    misses: [q03, q04, q05, q14]
+  after_scope:                    # 各かたまりに、その規程の第1条の1文目を足した
+    hit_at_4: 93.8
+    hit_at_6: 100.0
+  keyword_hit_at_6: 68.8
+  top_k: 6
+
+answers:
+  avg_input_tokens: 835
+  avg_output_tokens: 47
+  latency_ms_median: 716
+  cost_per_question_usd: 0.0005   # 0.835 × $0.000396 ＋ 0.047 × $0.003311
+  month_usd: 0.15                 # 300件
+
+observations:
+  - 第1条を足す前は、3月のリモートワークの質問で「在宅勤務規程 第2条」が見つからず、「規程には書かれていません」と答えた
+  - 根拠に、規程の名前ではなく 08_hanbouki#2 のような id を書く答えがあった
+  - ほかの職員の給与・連絡先の質問に「総務に問い合わせて」と案内した。答えてはいないが、断り方としては足りない

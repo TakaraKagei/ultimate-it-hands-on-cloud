@@ -1,0 +1,12 @@
+# AWS の料金（東京リージョン、2026年12月に AWS Price List API で確かめた値。変わることがある）
+bedrock:
+  titan_embed_text_v2_usd_per_1k_input_tokens: 0.000029    # 埋め込み
+  nova_2_lite_usd_per_1k_input_tokens: 0.000396            # 回答の生成（jp. の推論プロファイル）
+  nova_2_lite_usd_per_1k_output_tokens: 0.003311
+s3_vectors:
+  storage_usd_per_gb_month: 0.066
+  put_usd_per_gb: 0.219                     # 書き込んだデータの量
+  query_requests_usd_per_1000: 0.0027        # 検索のリクエスト（ほかに、処理したデータの量でも少しかかる）
+usage:                                       # ヒアリングから
+  questions_per_month: 300                   # いまの問い合わせ150件 × 2（気軽に聞けるようになると増える）
+  rules_chars: 3300                     # 規程の合計の文字数（private と archive を除く。抜粋なので小さい）

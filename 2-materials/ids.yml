@@ -65,6 +65,10 @@ lessons:
   CA01-ML-004: 2-materials/lessons/aws/08-ml/04-pipeline.md
   CG01-ML-003: 2-materials/lessons/gcp/08-ml/03-vertex.md
   CG01-ML-004: 2-materials/lessons/gcp/08-ml/04-pipeline.md
+  CA01-GENAI-001: 2-materials/lessons/aws/09-genai/01-requirements.md
+  CA01-GENAI-002: 2-materials/lessons/aws/09-genai/02-bedrock.md
+  CA01-GENAI-003: 2-materials/lessons/aws/09-genai/03-guardrails.md
+  CG01-GENAI-001: 2-materials/lessons/gcp/09-genai/01-requirements.md
 
 renamed:  # 2026-12-23 AWS コースと Google Cloud コースに分けた
   C01-START-001: [CA01-START-001, CG01-START-001]

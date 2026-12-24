@@ -1,0 +1,11 @@
+# Google Cloud の料金（東京リージョン asia-northeast1、2026年12月に料金のページで確かめた値。変わることがある）
+vertex_ai:
+  gemini_3_5_flash_usd_per_1m_input_tokens: 1.65     # 東京（グローバル以外）の値。グローバルは 1.50
+  gemini_3_5_flash_usd_per_1m_output_tokens: 9.90    # 考える分（thinking）のトークンも、出力に数える
+  gemini_embedding_usd_per_1m_input_tokens: 0.15
+bigquery:
+  query_usd_per_tib: 6.25                    # オンデマンド。毎月 1TiB までは無料
+  storage_usd_per_gib_month: 0.023           # アクティブな論理ストレージ（毎月 10GiB までは無料）
+usage:                                       # ヒアリングから
+  questions_per_month: 300                   # いまの問い合わせ150件 × 2（気軽に聞けるようになると増える）
+  rules_chars: 3300                          # 規程の合計の文字数（private と archive を除く。抜粋なので小さい）

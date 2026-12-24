@@ -73,6 +73,12 @@ nav = [
       "aws/08-ml/03-serverless.md",
       "aws/08-ml/04-pipeline.md",
     ] },
+    { "09 生成AI（GENAI）" = [
+      "aws/09-genai/index.md",
+      "aws/09-genai/01-requirements.md",
+      "aws/09-genai/02-bedrock.md",
+      "aws/09-genai/03-guardrails.md",
+    ] },
   ] },
   { "Google Cloudコース" = [
     "gcp/index.md",
@@ -133,6 +139,10 @@ nav = [
       "gcp/08-ml/02-bqml.md",
       "gcp/08-ml/03-vertex.md",
       "gcp/08-ml/04-pipeline.md",
+    ] },
+    { "09 生成AI（GENAI）" = [
+      "gcp/09-genai/index.md",
+      "gcp/09-genai/01-requirements.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
