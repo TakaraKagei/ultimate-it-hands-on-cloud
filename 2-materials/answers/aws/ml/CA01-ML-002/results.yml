@@ -1,0 +1,38 @@
+# CA01-ML-002 の結果と判断（この教材を作ったアカウントで、2026-12-24 に動かした値）
+quotas:                      # Service Quotas で調べた上限（台）
+  training_ml_m5_large: 0
+  transform_ml_m5_large: 0
+  processing_ml_t3_medium: 4
+
+design_change:
+  from: 学習ジョブとバッチ変換（ml.m5.large）
+  to: 処理ジョブ（ml.t3.medium）で学習とまとめての予測
+  reason: ml.m5.large は学習ジョブもバッチ変換も上限が0。GPU の種類は表のデータに要らず、高い。引き上げは申請中として、待たずに作る
+
+runs:
+  train_sec: 86              # 作ってから終わるまで（準備42秒・動いた時間44秒）
+  predict_sec: 84
+
+evaluation:                  # WAPE（%）
+  december:                  # 2025-12-04〜31。学習に使っていない28日
+    model: 14.9
+    baseline: 19.8
+  january:                   # 2026-01-01〜07。モデルを作ったあとの7日（天気は実際の値で代用）
+    model: 15.4
+    baseline: 20.3
+
+troubles:
+  - symptom: 学習は終わったのに、model.joblib の保存で PermissionError
+    cause: Dockerfile で USER を一般ユーザーにした。処理ジョブの出力のフォルダは root の持ち物
+    fix: root のまま動かす。そのかわりロールの権限を1つのバケット・1つのリポジトリにしぼる
+  - symptom: 上限を調べると None がたくさん出る
+    cause: CLI はページごとに --query をかけるので、[0] がページの数だけ None になる
+    fix: 末尾の [0] を付けず、一致した値だけを grep で取り出す
+
+approval:
+  approve: true
+  reason: 学習に使っていない12月と、作ったあとの1月の両方で、ベースラインより約25%小さい。01の合格の線（16.8%以下）も満たす
+  conditions:
+    - 1月の確かめでは、天気に実際の値を使った。本番の天気予報を渡したときの WAPE を、2週間ほど記録して確かめる
+    - 冷たい飲み物は約40%外れる。発注にそのまま使わず、店長の判断と並べる
+    - S03 は2025年10月から客が減っている。店ごとの外れ方を毎週見る（04で見張りを作る）

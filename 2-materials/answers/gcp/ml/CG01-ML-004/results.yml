@@ -1,0 +1,31 @@
+# CG01-ML-004 の結果と判断（この教材を作ったプロジェクトで、2026-12-24 に動かした値）
+monitor:
+  baseline_rule_fired: 0          # 01の条件（週のWAPEがベースラインより悪い）は一度も満たされなかった
+  bias_alerts:
+    - store: S03
+      weeks: [1, 2]               # +12.9%、+9.4%。同じ向きに±5%を超えて2週続いた
+
+pipeline:
+  passed:
+    status: SUCCEEDED
+    minutes: 30                   # train 24分（内部エラーで1回やり直し）・evaluate 1分・register 4分半
+    wape_model: 14.1              # 1月4日〜31日
+    wape_baseline: 22.6
+  failed:
+    status: FAILED                # 合格の線を10にして、too-weak で失敗
+    minutes: 1                    # train はキャッシュで SKIPPED
+
+retrain_effect:                   # 1月15日〜28日の S03 の偏り（%）
+  before: 6.0                     # 12月31日までで学習
+  after: 0.6
+  trained_until: 2026-01-14
+
+new_rule:
+  - 週ごとに、モデルのWAPEがベースラインより悪くないか（01の条件）
+  - 店ごとの偏りが、同じ向きに±5%を超えて2週続いていないか
+  - パイプラインが失敗で終わったら、すぐ知らせる（内部エラーのような一時的な失敗もある）
+
+approval:
+  - 新しい版の店ごとのWAPEと偏りを見て、どの店も前の版より悪くなっていないか
+  - S03の偏りが小さくなったか（知らせた理由が直ったか）
+  - 1週分だけバッチ予測で試し、出た数が極端でないか（0や、いつもの数倍）

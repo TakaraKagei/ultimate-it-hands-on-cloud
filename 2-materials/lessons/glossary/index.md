@@ -160,6 +160,15 @@
 | <span class="term-star">★</span>漏れ（Leakage） | 予測のときには分からない情報を、学習や評価に使ってしまうこと | [要件と設計：問題の立て方・ベースライン・評価・費用](../aws/08-ml/01-requirements.md) |
 | ☆WAPE | 外れの合計を、実際の合計で割った誤差。数の小さい行にゆがみにくい | [要件と設計：問題の立て方・ベースライン・評価・費用](../aws/08-ml/01-requirements.md) |
 | ☆ドリフト（Drift） | データの傾向が、時間とともに変わること。モデルが古くなる | [要件と設計：問題の立て方・ベースライン・評価・費用](../aws/08-ml/01-requirements.md) |
+| <span class="term-star">★</span>サービスクォータ | アカウントで使える量の上限。インスタンスの種類と使い方ごとに決まっている | [SageMakerで学習・登録・バッチ予測：上限を確かめ、1つのイメージで回す](../aws/08-ml/02-sagemaker.md) |
+| ☆処理ジョブ（Processing） | 指定したイメージを1回動かして終わるSageMakerのジョブ。前処理・評価・学習・まとめての予測に使える | [SageMakerで学習・登録・バッチ予測：上限を確かめ、1つのイメージで回す](../aws/08-ml/02-sagemaker.md) |
+| ☆Model Registry | モデルの版を、評価の結果と承認の状態と一緒に記録する場所 | [SageMakerで学習・登録・バッチ予測：上限を確かめ、1つのイメージで回す](../aws/08-ml/02-sagemaker.md) |
+| ☆モデルパッケージ | Model Registryに登録した1つの版。イメージとモデルの場所を持つ | [SageMakerで学習・登録・バッチ予測：上限を確かめ、1つのイメージで回す](../aws/08-ml/02-sagemaker.md) |
+| <span class="term-star">★</span>サーバーレス推論 | 呼ばれたときだけ動くSageMakerのエンドポイント。処理した時間とメモリの分だけ料金がかかる | [サーバーレス推論：押したときだけ動く窓口を作り、待ち時間と費用を測る](../aws/08-ml/03-serverless.md) |
+| ☆エンドポイントの設定 | エンドポイントで、どのモデルを、どの大きさで動かすかの設定。作ったら変えられない | [サーバーレス推論：押したときだけ動く窓口を作り、待ち時間と費用を測る](../aws/08-ml/03-serverless.md) |
+| ☆偏り（バイアス） | 予測が、いつも同じ向き（多め・少なめ）に外れること | [モデルを見張り、学び直す：店ごとの偏りを見つけ、SageMaker Pipelinesで回す](../aws/08-ml/04-pipeline.md) |
+| ☆SageMaker Pipelines | 学習・評価・登録などの手順を、JSONの定義で1本の流れにする仕組み | [モデルを見張り、学び直す：店ごとの偏りを見つけ、SageMaker Pipelinesで回す](../aws/08-ml/04-pipeline.md) |
+| ☆プロパティファイル | ステップが出したJSONのファイル。あとのステップで、中の値を読んで判断に使える | [モデルを見張り、学び直す：店ごとの偏りを見つけ、SageMaker Pipelinesで回す](../aws/08-ml/04-pipeline.md) |
 
 ## Google Cloudコース
 
@@ -316,3 +325,10 @@
 | <span class="term-star">★</span>BigQuery ML | BigQueryの中で、SQLでモデルを作り、予測できる機能 | [BigQuery MLで予測する：SQLで時系列のモデルを作り、ベースラインと比べる](../gcp/08-ml/02-bqml.md) |
 | ☆ARIMA_PLUS | BigQuery MLの時系列のモデル。曜日・季節・祝日のくせを自動で扱う | [BigQuery MLで予測する：SQLで時系列のモデルを作り、ベースラインと比べる](../gcp/08-ml/02-bqml.md) |
 | ☆予測の長さ（Horizon） | 何日先まで予測するか。先ほど外れやすい | [BigQuery MLで予測する：SQLで時系列のモデルを作り、ベースラインと比べる](../gcp/08-ml/02-bqml.md) |
+| <span class="term-star">★</span>カスタム学習ジョブ | 自分のコンテナで学習を動かすVertex AIのジョブ。終わったら機械は片付く | [Vertex AIで学習・登録・バッチ予測：自分のコードで学び、版をそろえて届ける](../gcp/08-ml/03-vertex.md) |
+| ☆事前構築済みコンテナ | Googleが用意した学習・予測用のコンテナ。中のライブラリの版が決まっている | [Vertex AIで学習・登録・バッチ予測：自分のコードで学び、版をそろえて届ける](../gcp/08-ml/03-vertex.md) |
+| ☆Model Registry | モデルの版を記録する場所。版ごとに別名を付けられる | [Vertex AIで学習・登録・バッチ予測：自分のコードで学び、版をそろえて届ける](../gcp/08-ml/03-vertex.md) |
+| ☆バッチ予測 | まとめて予測するジョブ。エンドポイントを作らない | [Vertex AIで学習・登録・バッチ予測：自分のコードで学び、版をそろえて届ける](../gcp/08-ml/03-vertex.md) |
+| ☆偏り（バイアス） | 予測が、いつも同じ向き（多め・少なめ）に外れること | [モデルを見張り、学び直す：店ごとの偏りを見つけ、Vertex AI Pipelinesで回す](../gcp/08-ml/04-pipeline.md) |
+| ☆Vertex AI Pipelines | KFPで書いたパイプラインを、Google Cloudの上で動かす仕組み。部品ごとにジョブを動かす | [モデルを見張り、学び直す：店ごとの偏りを見つけ、Vertex AI Pipelinesで回す](../gcp/08-ml/04-pipeline.md) |
+| ☆コンポーネント | パイプラインの部品。コンテナかPythonの関数で書き、入力と出力を持つ | [モデルを見張り、学び直す：店ごとの偏りを見つけ、Vertex AI Pipelinesで回す](../gcp/08-ml/04-pipeline.md) |

@@ -1,0 +1,6 @@
+# 予測のコンテナ（sklearn-cpu.1-6）の中と、同じ版にそろえる。
+# docker run --rm --entrypoint python <予測のイメージ> -c "import numpy,sklearn,joblib;..." で確かめた版
+scikit-learn==1.6.1
+numpy==1.26.4
+joblib==1.5.3
+pandas==2.2.3

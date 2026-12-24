@@ -1,0 +1,37 @@
+# CG01-ML-003 の結果と判断（この教材を作ったプロジェクトで、2026-12-23〜24 に動かした値）
+serving_container:
+  image: asia-docker.pkg.dev/vertex-ai/prediction/sklearn-cpu.1-6:latest
+  python: "3.10"
+  numpy: 1.26.4
+  scikit_learn: 1.6.1
+  joblib: 1.5.3
+
+runs:                        # 分
+  build_min: 1.4
+  train_min: 4.6             # 1回目は10.5分。どちらも機械の準備が大半
+  batch_min: 16.5
+
+evaluation:                  # WAPE（%）
+  december:                  # 2025-12-04〜31。学習に使っていない28日
+    model: 14.9
+    baseline: 19.8
+  january:                   # 2026-01-01〜07。モデルを作ったあとの7日（天気は実際の値で代用）
+    model: 15.4
+    baseline: 20.3
+
+troubles:
+  - symptom: バッチ予測が約13分後に Model server terminated で失敗。ログに PCG64 is not a known BitGenerator module
+    cause: 学習は numpy 2.2.6、予測用のコンテナは numpy 1.26.4。NumPy 2 で保存したモデルを読めなかった
+    fix: 予測用のコンテナの中の版を docker run で調べ、requirements.txt を == でそろえて学び直した
+  - symptom: 2回目の登録で Location ID is not provided
+    cause: --parent-model にモデルの ID だけを渡した
+    fix: projects/…/locations/…/models/ID の完全な名前を渡す
+
+decision:
+  use_version: 2             # 版をそろえて学び直した版（1は予測で読めない）
+  endpoint: false
+  reason: 予測は毎朝1回。バッチ予測なら予測しないあいだの料金がかからない。1月も合格の線（16.8%以下）を満たした
+  conditions:
+    - 天気予報を渡したときの WAPE を、2週間ほど記録して確かめる
+    - バッチ予測は準備を入れて約16分。発注の画面に出す1時間前には始め、失敗したらベースラインの数を出す
+    - 予報が変わったときの出し直しは、バッチ予測をもう一度動かす。すぐ返す必要が出たら、エンドポイントの費用と比べて決める

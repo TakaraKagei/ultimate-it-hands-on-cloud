@@ -1,0 +1,66 @@
+{
+  "Version": "2020-12-01",
+  "Metadata": {},
+  "Parameters": [
+    {"Name": "DataUri", "Type": "String", "DefaultValue": "s3://BUCKET/data-2026-01/"},
+    {"Name": "Cutoff", "Type": "String", "DefaultValue": "2026-01-03"},
+    {"Name": "MaxWape", "Type": "Float", "DefaultValue": 16.8}
+  ],
+  "Steps": [
+    {
+      "Name": "Train",
+      "Type": "Processing",
+      "Arguments": {
+        "RoleArn": "ROLE_ARN",
+        "AppSpecification": {"ImageUri": "IMAGE_URI", "ContainerArguments": ["train", "--cutoff", {"Get": "Parameters.Cutoff"}]},
+        "ProcessingResources": {"ClusterConfig": {"InstanceCount": 1, "InstanceType": "ml.t3.medium", "VolumeSizeInGB": 5}},
+        "StoppingCondition": {"MaxRuntimeInSeconds": 1800},
+        "ProcessingInputs": [
+          {"InputName": "data", "S3Input": {"S3Uri": {"Get": "Parameters.DataUri"}, "LocalPath": "/opt/ml/processing/input/data", "S3DataType": "S3Prefix", "S3InputMode": "File"}}
+        ],
+        "ProcessingOutputConfig": {"Outputs": [
+          {"OutputName": "model", "S3Output": {"S3Uri": {"Std:Join": {"On": "/", "Values": ["s3://BUCKET/pipeline", {"Get": "Execution.PipelineExecutionId"}, "model"]}}, "LocalPath": "/opt/ml/processing/output/model", "S3UploadMode": "EndOfJob"}},
+          {"OutputName": "evaluation", "S3Output": {"S3Uri": {"Std:Join": {"On": "/", "Values": ["s3://BUCKET/pipeline", {"Get": "Execution.PipelineExecutionId"}, "evaluation"]}}, "LocalPath": "/opt/ml/processing/output/evaluation", "S3UploadMode": "EndOfJob"}}
+        ]}
+      },
+      "PropertyFiles": [{"PropertyFileName": "Evaluation", "OutputName": "evaluation", "FilePath": "evaluation.json"}]
+    },
+    {
+      "Name": "CheckQuality",
+      "Type": "Condition",
+      "Arguments": {
+        "Conditions": [
+          {"Type": "LessThanOrEqualTo",
+           "LeftValue": {"Std:JsonGet": {"PropertyFile": {"Get": "Steps.Train.PropertyFiles.Evaluation"}, "Path": "wape_model"}},
+           "RightValue": {"Get": "Parameters.MaxWape"}},
+          {"Type": "LessThan",
+           "LeftValue": {"Std:JsonGet": {"PropertyFile": {"Get": "Steps.Train.PropertyFiles.Evaluation"}, "Path": "wape_model"}},
+           "RightValue": {"Std:JsonGet": {"PropertyFile": {"Get": "Steps.Train.PropertyFiles.Evaluation"}, "Path": "wape_baseline"}}}
+        ],
+        "IfSteps": [
+          {
+            "Name": "Register",
+            "Type": "RegisterModel",
+            "Arguments": {
+              "ModelPackageGroupName": "uitho-komorebi-demand",
+              "ModelApprovalStatus": "PendingManualApproval",
+              "InferenceSpecification": {
+                "Containers": [{"Image": "IMAGE_URI", "ModelDataUrl": {"Std:Join": {"On": "/", "Values": [{"Get": "Steps.Train.ProcessingOutputConfig.Outputs['model'].S3Output.S3Uri"}, "model.tar.gz"]}}}],
+                "SupportedContentTypes": ["application/json"],
+                "SupportedResponseMIMETypes": ["application/json"]
+              },
+              "ModelMetrics": {"ModelQuality": {"Statistics": {"ContentType": "application/json", "S3Uri": {"Std:Join": {"On": "/", "Values": [{"Get": "Steps.Train.ProcessingOutputConfig.Outputs['evaluation'].S3Output.S3Uri"}, "evaluation.json"]}}}}}
+            }
+          }
+        ],
+        "ElseSteps": [
+          {
+            "Name": "TooWeak",
+            "Type": "Fail",
+            "Arguments": {"ErrorMessage": {"Std:Join": {"On": " ", "Values": ["合格の線に届かない。WAPE", {"Std:JsonGet": {"PropertyFile": {"Get": "Steps.Train.PropertyFiles.Evaluation"}, "Path": "wape_model"}}, "/ ベースライン", {"Std:JsonGet": {"PropertyFile": {"Get": "Steps.Train.PropertyFiles.Evaluation"}, "Path": "wape_baseline"}}]}}}
+          }
+        ]
+      }
+    }
+  ]
+}

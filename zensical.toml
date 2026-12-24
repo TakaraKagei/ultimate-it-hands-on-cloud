@@ -69,6 +69,9 @@ nav = [
     { "08 機械学習（ML）" = [
       "aws/08-ml/index.md",
       "aws/08-ml/01-requirements.md",
+      "aws/08-ml/02-sagemaker.md",
+      "aws/08-ml/03-serverless.md",
+      "aws/08-ml/04-pipeline.md",
     ] },
   ] },
   { "Google Cloudコース" = [
@@ -128,6 +131,8 @@ nav = [
       "gcp/08-ml/index.md",
       "gcp/08-ml/01-requirements.md",
       "gcp/08-ml/02-bqml.md",
+      "gcp/08-ml/03-vertex.md",
+      "gcp/08-ml/04-pipeline.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

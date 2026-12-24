@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-ML-004-H1
+lesson: CA01-ML-004
+target: aws/08-ml/04-pipeline
+solution: 2-materials/answers/aws/ml/CA01-ML-004
+files:
+  - monitor.py

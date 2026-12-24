@@ -60,6 +60,11 @@ lessons:
   CA01-ML-001: 2-materials/lessons/aws/08-ml/01-requirements.md
   CG01-ML-001: 2-materials/lessons/gcp/08-ml/01-requirements.md
   CG01-ML-002: 2-materials/lessons/gcp/08-ml/02-bqml.md
+  CA01-ML-002: 2-materials/lessons/aws/08-ml/02-sagemaker.md
+  CA01-ML-003: 2-materials/lessons/aws/08-ml/03-serverless.md
+  CA01-ML-004: 2-materials/lessons/aws/08-ml/04-pipeline.md
+  CG01-ML-003: 2-materials/lessons/gcp/08-ml/03-vertex.md
+  CG01-ML-004: 2-materials/lessons/gcp/08-ml/04-pipeline.md
 
 renamed:  # 2026-12-23 AWS コースと Google Cloud コースに分けた
   C01-START-001: [CA01-START-001, CG01-START-001]
