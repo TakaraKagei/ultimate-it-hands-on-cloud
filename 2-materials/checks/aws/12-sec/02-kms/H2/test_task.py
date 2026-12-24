@@ -17,6 +17,9 @@ class FakeSecrets:
 
 def app():
     os.environ.setdefault("AWS_DEFAULT_REGION", "ap-northeast-1")
+    # 署名付きURLは手元で計算するだけなので、仮の認証情報で作れる（AWS には接続しない）
+    os.environ.setdefault("AWS_ACCESS_KEY_ID", "test")
+    os.environ.setdefault("AWS_SECRET_ACCESS_KEY", "test")
     os.environ.update(SECRET_ID="s", CACHE_SECS="300", BUCKET="b", TABLE="t")
     a = load("app", TARGET / "app")
     a.sm = FakeSecrets()
