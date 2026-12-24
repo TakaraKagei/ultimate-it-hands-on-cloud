@@ -1,0 +1,31 @@
+# EKS Auto Mode の ALB：同じ group の Ingress は、1つの ALB を分け合う
+# tags は書かない。Auto Mode の管理ポリシー（AmazonEKSLoadBalancingPolicy）は、決まったタグしか付けられず、
+# 自分のタグ（project など）を書くと、リスナーのルールを作るところで AccessDenied になる
+apiVersion: eks.amazonaws.com/v1
+kind: IngressClassParams
+metadata:
+  name: shift
+spec:
+  scheme: internet-facing
+  group:
+    name: uitho-shift
+---
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: shift
+spec:
+  controller: eks.amazonaws.com/alb
+  parameters:
+    apiGroup: eks.amazonaws.com
+    kind: IngressClassParams
+    name: shift
+---
+# NetworkPolicy を効かせる（EKS Auto Mode では、この ConfigMap で有効にする）
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: amazon-vpc-cni
+  namespace: kube-system
+data:
+  enable-network-policy-controller: "true"

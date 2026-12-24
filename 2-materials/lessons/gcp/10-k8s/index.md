@@ -14,7 +14,7 @@
 
 - Kubernetesを選ぶ理由と、テナントの分け方（名前空間・クラスタ・アプリの中）を、費用と強さで比べられる
 - 名前空間・ResourceQuota・NetworkPolicy・HPAを、テナントごとにプログラムで作れる
-- GKE Autopilotで、Workload Identity Federationでテナントごとに権限を分け、Gatewayでテナントに振り分けられる
+- GKE Autopilotの上で、Workload Identity Federationによってテナントごとに権限を分け、Gatewayでテナントに振り分けられる
 - 負荷をかけて台数の増減を確かめ、止めずに入れ替え、失敗したら戻せる
 
 ## レッスン

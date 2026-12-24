@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-K8S-001-H2
+lesson: CA01-K8S-001
+target: aws/10-k8s/01-requirements
+solution: 2-materials/answers/aws/k8s/CA01-K8S-001
+files:
+  - render.py

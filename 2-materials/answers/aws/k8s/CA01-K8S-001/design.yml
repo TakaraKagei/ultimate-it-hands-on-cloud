@@ -1,0 +1,50 @@
+# シフトくん マルチテナントAPI の設計（CA01-K8S-001）
+problem:
+  tenants_now: 2
+  tenants_in_a_year: 30
+  goals:
+    - テナントを、設定ファイル（tenants.yml）に1行足すだけで増やせる
+    - あるテナントの負荷が、ほかのテナントに響かない
+    - 止めずに更新し、失敗したらすぐ戻せる
+
+platform:
+  choice: eks_auto_mode
+  why:
+    - テナントごとの決まり（台数の上限・通信・権限）を、同じ形の設定でそろえて管理できる
+    - ノードの選び方・更新・修理と、ロードバランサの管理を AWS に任せられる。開発チームはノードの面倒を見られない
+    - Kubernetes の仕組みは、ほかのクラウドや手元でも同じように使える
+  alternatives:
+    ecs_fargate: テナントごとにサービスを分ければ作れる。30社までなら有力。テナントをまたぐ決まり（通信の制限など）は、セキュリティグループとタスクロールを組み合わせて自分で作る
+    ec2: 今のやり方。テナントが増えるほど手作業が増え、重いテナントの影響を止められない
+
+tenancy:
+  model: namespace_per_tenant
+  why: 名前空間ごとに、上限・通信・権限をまとめて付けられる。1つのクラスタを分け合うので安い
+  alternatives:
+    cluster_per_tenant: いちばん強く分かれる。クラスタの料金だけで1つ月約$73、30社で約$2,200。病院が求めたら、その分の料金で提案する
+    shared_app: 1つのAPIで全テナントを扱い、データに tenant_id を付ける。いちばん安いが、プログラムの誤り1つで、ほかのテナントのデータが見える
+
+isolation:                         # テナントを分ける仕組み（どれか1つではなく、重ねる）
+  data: テナントごとにバケットとIAMロールを分け、EKS Pod Identity で、そのテナントの名前空間のサービスアカウントだけに結び付ける
+  network: 名前空間ごとに、入ってくる通信を既定で拒否し、同じ名前空間と ALB のサブネットからだけ許す（NetworkPolicy）
+  resources: プランごとに、名前空間の requests の合計（ResourceQuota）と台数の上限（HPA の maxReplicas）を決める
+  kubernetes_api: API の Pod には、Kubernetes の API を使うトークンを渡さない（automountServiceAccountToken を false にする）
+  container: root で動かさない、書き込めないファイルシステム、権限（capabilities）をすべて外す
+
+scaling:
+  metric: cpu
+  target_utilization: 60
+  max_replicas: {standard: 2, premium: 4}
+
+deploy:
+  strategy: RollingUpdate
+  max_unavailable: 0              # 新しい Pod が準備できてから、古い Pod を止める
+  readiness: /readyz              # バケットを読めるかを見る。読めない Pod には通信を送らない
+  rollback: kubectl rollout undo
+
+cost:                              # 東京。1か月730時間
+  cluster_fee_usd: 73              # $0.10/時間
+  nodes_usd_month: 80              # Auto Mode のノード（EC2 と Auto Mode の管理料金）。小さいノード2台ほどの目安
+  nat_gateway_usd_month: 45        # NAT ゲートウェイ1つ（$0.062/時間）とデータ量
+  load_balancer_usd_month: 20      # ALB 1つ（目安）
+  month_usd: 218                   # 月2万円の予算はやや超える。NAT を VPC エンドポイントにするか、Fargate と比べ直す

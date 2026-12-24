@@ -79,6 +79,12 @@ nav = [
       "aws/09-genai/02-bedrock.md",
       "aws/09-genai/03-guardrails.md",
     ] },
+    { "10 Kubernetes（K8S）" = [
+      "aws/10-k8s/index.md",
+      "aws/10-k8s/01-requirements.md",
+      "aws/10-k8s/02-eks.md",
+      "aws/10-k8s/03-ops.md",
+    ] },
   ] },
   { "Google Cloudコース" = [
     "gcp/index.md",

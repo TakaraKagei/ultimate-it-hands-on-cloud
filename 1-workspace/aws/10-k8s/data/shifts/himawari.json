@@ -1,0 +1,5 @@
+{"tenant": "himawari", "week": "2027-01-04", "shifts": [
+  {"staff": "保育士A", "day": "mon", "start": "07:00", "end": "16:00"},
+  {"staff": "保育士B", "day": "mon", "start": "10:00", "end": "19:00"},
+  {"staff": "調理C", "day": "mon", "start": "08:30", "end": "15:30"}
+]}

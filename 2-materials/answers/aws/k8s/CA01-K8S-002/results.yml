@@ -1,0 +1,28 @@
+# CA01-K8S-002 の結果（この教材を作ったアカウントで、2026-12-24 に測った値）
+timings_seconds:
+  cluster_create: 641             # aws_eks_cluster（EKS Auto Mode、東京）。terraform apply 全体で約12分
+  first_pod_ready: 40             # apply してから最初の Pod が Ready まで。ノードは約20秒で1台足された
+  alb_first_200: 181              # Ingress を作ってから、外から 200 が返るまで
+  teardown: 218                   # Ingress（ALB）を消してから terraform destroy まで
+
+isolation:                        # tenant-himawari の Pod の中から（isolation.py）
+  own_bucket: 200
+  other_bucket: 403               # かもめ物流のバケットは読めない（ロールに権限がない）
+  other_api: 0                    # かもめ物流の API には届かない（3秒で時間切れ）
+  same_namespace_from_other_pod: 200
+  without_network_policy: 200     # かもめ物流の NetworkPolicy を消すと、ひまわり保育園の Pod から届いた。戻すと、また届かない
+
+alb:
+  host_routing:                   # Host ヘッダーで、テナントの API に振り分ける
+    himawari.shift.example: 200
+    kamome.shift.example: 200
+    alb_hostname_as_is: 404       # テナントのホスト名でないとき（ALB のアドレスのまま）。どの規則にも合わない
+  without_lb_rule:                # NetworkPolicy から、ALB のサブネットの許可を外したとき
+    first: "504 Gateway Timeout（10秒）"
+    target_health: "unhealthy（Target.Timeout）"
+    recovered_seconds: 5          # 許可を戻してから 200 が返るまで
+
+observations:
+  - EKS には metrics-server が入っていない。アドオンを足すまで、HPA は CPU を読めなかった（FailedGetResourceMetric）
+  - IngressClassParams に自分のタグ（project など）を書くと、ALB のリスナーのルールを作るところで AccessDenied になった。Auto Mode の管理ポリシーは、決まったタグしか付けられない
+  - ALB の許可を外すと、すべてのターゲットが unhealthy になる。ALB はそれでも送り続け、504 を返した（すべて unhealthy のときは、全部に送る）

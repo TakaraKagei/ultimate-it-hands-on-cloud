@@ -1,0 +1,5 @@
+{"tenant": "kamome", "week": "2027-01-04", "shifts": [
+  {"staff": "ドライバーA", "day": "mon", "start": "05:00", "end": "14:00"},
+  {"staff": "倉庫B", "day": "mon", "start": "13:00", "end": "22:00"},
+  {"staff": "配車C", "day": "mon", "start": "06:00", "end": "15:00"}
+]}

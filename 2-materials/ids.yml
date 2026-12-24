@@ -68,6 +68,9 @@ lessons:
   CA01-GENAI-001: 2-materials/lessons/aws/09-genai/01-requirements.md
   CA01-GENAI-002: 2-materials/lessons/aws/09-genai/02-bedrock.md
   CA01-GENAI-003: 2-materials/lessons/aws/09-genai/03-guardrails.md
+  CA01-K8S-001: 2-materials/lessons/aws/10-k8s/01-requirements.md
+  CA01-K8S-002: 2-materials/lessons/aws/10-k8s/02-eks.md
+  CA01-K8S-003: 2-materials/lessons/aws/10-k8s/03-ops.md
   CG01-GENAI-001: 2-materials/lessons/gcp/09-genai/01-requirements.md
   CG01-GENAI-002: 2-materials/lessons/gcp/09-genai/02-vertex.md
   CG01-GENAI-003: 2-materials/lessons/gcp/09-genai/03-eval.md

@@ -1,0 +1,40 @@
+# CA01-K8S-003 の結果（この教材を作ったアカウントで、2026-12-24 に測った値）
+autoscaling:                      # 2テナントに同時に、8本ずつ・work=200 で8分間
+  kamome:                         # premium（最大4台）
+    replicas: [1, 3, 4]           # 約20秒で3台、約50秒で4台
+    p50_ms: {before: 465, after: 315}
+    errors: 0
+    requests: 11643
+  himawari:                       # standard（最大2台）
+    replicas: [1, 2]              # 約40秒で2台
+    p50_ms: {before: 455, after: 400}
+    errors: 0
+    requests: 9174
+  nodes: 1                        # 6つの Pod が、Auto Mode のノード1台に収まった
+  scale_down_seconds: 360         # ひまわり保育園：負荷が止まってから1台に戻るまで。かもめ物流は入れ替えのあと約10分（4→2→1）
+
+rolling_update:                   # かもめ物流（4台）。負荷をかけたまま、環境変数を変えて入れ替え
+  seconds: 88
+  requests: 3963
+  errors: 0
+
+bad_rollout:                      # 存在しないイメージの版に入れ替え
+  new_pod: ImagePullBackOff
+  old_pods_serving: 4             # 古い4台はそのまま。外からは 200 が返り続けた
+  rollback: kubectl rollout undo  # 1秒で元に戻った。kubectl は「apply で使ったファイルとずれる」と警告を出した
+
+quota:
+  extra_deployment: rejected      # requests を書かない Deployment（4台）を足した
+  created_pods: 2                 # LimitRange の既定（250m・256Mi）が付き、上限に収まる2台までは作られた
+  message: "exceeded quota: tenant-quota, requested: limits.memory=256Mi,pods=1,requests.cpu=250m,requests.memory=256Mi"
+  note: 上限はテナントの中で分け合う。余計な Deployment が上限を使うと、API が増えられなくなる
+
+logging:
+  noise: 負荷のないときのログは、ほとんどが kubelet と ALB の /readyz・/healthz だった
+  where: kubectl logs で読んだ。CloudWatch Logs に送るには、別の仕組み（アドオンなど）を足す
+  fix: 確かめるための道（/readyz・/healthz）は、ログに出さない
+
+observations:
+  - premium は4台まで増え、待ち時間が下がった。standard は2台で止まり、待ち時間は高いままだった。プランの約束どおり
+  - 入れ替えに失敗しても、古い Pod が動き続けるので、利用者には見えない。気づくために、rollout status の時間切れを見張る
+  - ResourceQuota は、テナントの外への影響を止める。テナントの中では、上限を分け合うので、余計なものを置かない
