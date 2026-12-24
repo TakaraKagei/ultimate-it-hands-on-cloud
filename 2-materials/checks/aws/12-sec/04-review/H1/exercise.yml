@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-SEC-004-H1
+lesson: CA01-SEC-004
+target: aws/12-sec/04-review
+solution: 2-materials/answers/aws/sec/CA01-SEC-004
+files:
+  - review_plan.py

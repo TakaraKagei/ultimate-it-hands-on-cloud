@@ -1,0 +1,322 @@
+---
+id: CA01-SEC-002
+title: 暗号の鍵と秘密の値：KMS・鍵のポリシー・Secrets Managerのローテーション
+level: クラウド
+area: セキュリティとコンプライアンス
+required: true
+time_min: 180
+cost: 約5円（KMSの鍵・秘密の値・Lambda・S3・DynamoDBを1時間ほど。削除を予約した鍵には料金がかからない）
+clouds: [aws]
+env: [macOS, Linux, WSL2]
+checked: 2026-12-24
+sources:
+  - title: "Default key policy（AWS KMS）"
+    url: "https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html"
+  - title: "AWS KMS condition keys（kms:ViaService）"
+    url: "https://docs.aws.amazon.com/kms/latest/developerguide/conditions-kms.html#conditions-kms-via-service"
+  - title: "Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys"
+    url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html"
+  - title: "Rotation by Lambda function（AWS Secrets Manager）"
+    url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_lambda.html"
+  - title: "AWS KMS pricing"
+    url: "https://aws.amazon.com/kms/pricing/"
+  - title: "AWS Secrets Manager pricing"
+    url: "https://aws.amazon.com/secrets-manager/pricing/"
+---
+
+# 暗号の鍵と秘密の値：KMS・鍵のポリシー・Secrets Managerのローテーション
+
+## このページでできるようになること
+
+- 自分で管理する鍵（KMS）を作り、鍵のポリシーで「管理する人」と「使うもの」を分けられる
+- 写真（S3）・予約（DynamoDB）・秘密の値を、同じ鍵で守れる
+- だれが読めて、だれが読めないかを、本物の環境で確かめられる
+- 秘密の値を自動で変え、アプリを止めずに切り替えられる
+
+## このレッスンで使うファイル
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `aws/12-sec/02-kms/verify.py`・`rotate_check.py` | 最初からある（確かめるためのプログラム） |
+| `aws/12-sec/02-kms/infra/` | 自分で作る（`CA01-SEC-002-H1`） |
+| `aws/12-sec/02-kms/app/app.py`・`rotator.py` | 自分で作る（`CA01-SEC-002-H2`） |
+| `aws/12-sec/02-kms/results.yml` | 自分で作る（`CA01-SEC-002-H2`） |
+
+## 作る前に
+
+| 項目 | 内容 |
+|---|---|
+| 費用の目安 | 約5円。KMSの鍵は月$1（1時間ごとの日割り）、秘密の値は月$0.40（日割り）。削除を予約した鍵には料金がかからない |
+| かかる時間 | 書くのに約1.5時間、確かめるのに約30分 |
+| 必要なもの | AWS CLI・Terraform・Python（boto3） |
+| 作るもの | KMSの鍵と別名`alias/uitho-aoba-data`、S3バケット、DynamoDBのテーブル、秘密の値、Lambda 2つ、IAMロール4つ。タグ`project=uitho-cloud` |
+
+!!! warning "鍵はすぐには消えない"
+
+    KMSの鍵は、消すと決めてから**7〜30日**待って消えます。待つあいだに「まだ使っていた」と気づけば、取り消せます。この教材では最短の7日にしています。待つあいだの鍵には料金がかかりません。
+
+## 案件の場面
+
+!!! case "暗号化はしてあります、と言えるようにしたい"
+
+    **事務長 森さん：** 保健所の方に「データは暗号化していますか」と聞かれたら、どう答えればよいですか。
+    **委託先 桐生さん：** S3はもともと暗号化されているはずです。SMSの会社のAPIキーは、サーバーの設定ファイルに書いてあります。
+    **先輩 真壁さん：** 「暗号化している」だけでは足りない。**だれが鍵を使えるか**を決めて、確かめておこう。APIキーも、ファイルから出して、変えても止まらないようにする。
+
+## まずイメージをつかもう
+
+!!! analogy "例えると"
+
+    KMSの鍵は、**病院の薬品庫の鍵**に似ています。
+    - 鍵の管理係は、鍵を作り直したり、しまったりできる。でも、薬品庫を開けて薬を出す仕事はしない
+    - 薬を出すのは薬剤師だけ。しかも、決まった窓口（S3やDynamoDB）を通したときだけ
+    - だれがいつ鍵を使ったかは、すべて記録に残る
+
+    **例えが合わないところ：** 本物の鍵と違い、KMSの鍵そのものはAWSの外に出せません。データを暗号化するのは、鍵から作られた「データキー」で、鍵はそのデータキーを守ります。
+
+```mermaid
+flowchart LR
+  subgraph USERS["使うもの"]
+    APP["アプリのロール"]
+    ROT["ローテーションの関数"]
+  end
+  subgraph SVC["サービス（窓口）"]
+    S3["S3<br>保険証の写真"]
+    DDB["DynamoDB<br>予約・症状のメモ"]
+    SM["Secrets Manager<br>SMSのAPIキー"]
+  end
+  KEY["KMSの鍵<br>alias/uitho-aoba-data"]
+  ADMIN["鍵を管理する人<br>（復号はできない）"]
+  APP --> S3 & DDB & SM
+  ROT --> SM
+  S3 & DDB & SM -- "kms:ViaService" --> KEY
+  ADMIN -. "設定だけ" .-> KEY
+```
+
+## 仕組みを知ろう
+
+### 1. 鍵のポリシー
+
+KMSの鍵には、**鍵のポリシー**が必ず1つ付きます。IAMのポリシーだけでは、鍵は使えません。鍵のポリシーが「IAMに任せる」と書いているときだけ、IAMのポリシーが効きます。
+
+| 文（Sid） | だれに | 何を |
+|---|---|---|
+| `AccountRoot` | アカウント（`root`） | `kms:*`。「このアカウントのIAMに任せる」という意味。ないと、だれも鍵を管理できなくなることがある |
+| `KeyAdministrators` | 鍵を管理するロール | 設定・無効化・削除の予約。`Encrypt`・`Decrypt`は入れない |
+| `KeyUsersThroughServices` | アプリと、ローテーションの関数 | 暗号化・復号。`kms:ViaService`で、S3・DynamoDB・Secrets Managerを通したときだけ |
+
+`AccountRoot`があるので、IAMで管理者の権限を持つ人は、この鍵で復号できます。「管理者でも読めない」ようにしたいときは、`AccountRoot`を外し、鍵のポリシーだけで決めます。ただし、書き間違えると、だれも鍵を使えなくなります。この教材では外しません。
+
+### 2. S3とDynamoDBを、自分の鍵で暗号化する
+
+1. S3：既定の暗号化を`aws:kms`にし、鍵を指定する。**バケットキー**を有効にすると、KMSを呼ぶ回数が減り、費用が下がる
+2. バケットポリシーで、2つを断る
+    - `DenyNonTLS`：暗号化されていない通信（`http://`）
+    - `DenyOtherKeys`：ほかの鍵での書き込み
+3. DynamoDB：`server_side_encryption`で鍵を指定する。間違えて消したときのため、PITR（ある時点に戻す機能）も有効にする
+
+### 3. 秘密の値とローテーション
+
+秘密の値（APIキー・パスワード）は、コードや設定ファイルに書かず、Secrets Managerに置きます。アプリは、動くときにその値を読みます。
+
+Secrets Managerは、決めた日数ごとに、**ローテーションの関数**（Lambda）を4回呼びます。
+
+| 段階 | すること |
+|---|---|
+| `createSecret` | 新しい値を作り、`AWSPENDING`のラベルを付けて置く |
+| `setSecret` | 送り先のサービス（SMSの会社）に、新しい値を登録する |
+| `testSecret` | 新しい値で使えるかを確かめる |
+| `finishSecret` | `AWSCURRENT`のラベルを新しい値に移す。前の値は`AWSPREVIOUS`になる |
+
+アプリは、毎回読むと遅くなり、費用もかかるので、しばらく覚えておきます（キャッシュ）。そのため、切り替えてすぐは、古い値を使うアプリが残ります。**送り先のサービスで、古い値もしばらく使えるようにしておく**ことが要ります。
+
+### 覚えておく言葉
+
+| 用語 | 意味 |
+|---|---|
+| <span class="term-star">★</span>鍵のポリシー | KMSの鍵に付く、だれが何をできるかの決まり。IAMより先に見られる |
+| <span class="term-star">★</span>ローテーション | 鍵や秘密の値を、決まった間隔で新しくすること |
+| ☆データキー | データを実際に暗号化する鍵。KMSの鍵で守られる（エンベロープ暗号化） |
+| ☆kms:ViaService | 決まったサービスを通したときだけ、鍵を使えるようにする条件 |
+| ☆バケットキー | S3がKMSを呼ぶ回数を減らす仕組み |
+
+## 自分で書いてみよう　`CA01-SEC-002-H1`
+
+**作るファイル：** `aws/12-sec/02-kms/infra/`
+
+<!-- design:aws/12-sec/02-kms/infra/ -->
+**`infra/`の設計**
+
+1. 基本のファイル：
+    - `versions.tf`（aws・archive・random）、`providers.tf`（東京、既定のタグ）
+    - `backend.tf`（キー`12-sec/kms.tfstate`）
+    - `variables.tf`：名前の頭`uitho-aoba`、鍵の削除までの日数（7）、秘密の値を変える間隔（30日）
+2. `kms.tf`：
+    - ロール2つ：鍵を管理するロール、鍵を使えない読み手のロール（S3の`GetObject`と`ListBucket`だけ持つ）。どちらも自分が引き受けられるように
+    - 鍵：自動ローテーション（365日）、削除までの日数、鍵のポリシーは「仕組みを知ろう」の3つの文
+    - 別名`alias/uitho-aoba-data`
+3. `storage.tf`：
+    - S3バケット（名前にランダムな文字を足す）：パブリックアクセスのブロック4つ、オブジェクトの所有者は`BucketOwnerEnforced`
+    - 既定の暗号化：`aws:kms`、自分の鍵、バケットキー
+    - バケットポリシー：`DenyNonTLS`と`DenyOtherKeys`（`StringNotEqualsIfExists`で、鍵のARNと違うものを断る）
+    - DynamoDBのテーブル`uitho-aoba-reservations`：自分の鍵で暗号化、PITR
+4. `secrets.tf`：
+    - 秘密の値`uitho-aoba/sms-api-key`：自分の鍵、`recovery_window_in_days = 0`（教材だけ）
+    - 最初の版：仮の値。`lifecycle`の`ignore_changes`で、変わった値をTerraformが戻さないように
+    - ローテーション：関数と、間隔（日数）
+5. `lambda.tf`：
+    - アプリのロール：テーブル・`photos/*`・秘密の値だけ。ログの基本の権限
+    - ローテーションの関数のロール：その秘密の値の読み書きだけ
+    - ロググループ2つ（7日）、Lambda 2つ（Python 3.13）、Secrets Managerが関数を呼べる許可
+6. `outputs.tf`：バケット・テーブル・鍵のARN・秘密の値のARN・アプリの関数・2つのロールのARN。
+<!-- /design -->
+
+```bash
+cd ~/ultimate-it-hands-on-cloud/1-workspace
+python check.py CA01-SEC-002-H1
+```
+
+## 使って確かめよう　`CA01-SEC-002-H2`
+
+**作るファイル：** `aws/12-sec/02-kms/app/app.py`・`rotator.py`・`results.yml`
+
+<!-- design:aws/12-sec/02-kms/app/app.py -->
+**`app/app.py`の設計**
+
+1. S3のクライアントは、**リージョンの入口**（`https://s3.ap-northeast-1.amazonaws.com`）と署名の版`s3v4`で作る。
+2. `sms_key(now)`：秘密の値を`CACHE_SECS`（既定300秒）のあいだ覚えておく。`(値, 版, 覚えた値か)`を返す。
+3. `handler(event, context)`：`event["action"]`で分ける。
+    - `reserve`：名前と症状のメモをテーブルに書き、IDを返す
+    - `upload_photo`：`photos/ID.txt`に置き、キーを返す
+    - `photo_url`：期限付きの署名付きURL（既定300秒）を返す
+    - `sms_key`：**値は返さない**。版・覚えた値か・`sk-`で始まるかだけを返す
+<!-- /design -->
+
+<!-- design:aws/12-sec/02-kms/app/rotator.py -->
+**`app/rotator.py`の設計**
+
+1. `describe_secret`で版とラベルを見る。その版がもう`AWSCURRENT`なら、何もしない（何度呼ばれてもよいように）。
+2. `createSecret`：`AWSPENDING`の版がなければ、`sk-`で始まる新しい値を作って置く。
+3. `setSecret`：送り先に登録した、とする（本物のサービスなら、ここでAPIを呼ぶ）。
+4. `testSecret`：新しい値が`sk-`で始まるかを確かめる。
+5. `finishSecret`：`update_secret_version_stage`で、`AWSCURRENT`を新しい版に移す。
+<!-- /design -->
+
+```bash
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/12-sec/02-kms/infra
+terraform init -backend-config="bucket=状態を置くバケット"
+terraform apply                      # 約50秒・26個
+cd ..
+python verify.py
+```
+
+```text
+presigned_get: 200
+anonymous_get: 403
+expired_presigned_get: 403
+object_encryption: ['aws:kms', True, True]
+table_encryption: ['KMS', True]
+put_without_tls: InvalidArgument: Requests specifying Server Side Encryption with AWS KMS managed keys require HTTPS.
+list_without_tls: AccessDenied: User: arn:aws:iam::111122223333:user/you is not authorized to perform: s3:ListBucket on resource: …
+put_with_other_key: AccessDenied: …
+me_admin_get: OK
+no_key_reader_list: OK
+no_key_reader_get: AccessDenied: … not authorized to perform: kms:Decrypt …
+key_admin_describe: OK
+key_admin_encrypt: AccessDeniedException: …
+```
+
+結果の読み方です。
+
+- 鍵を使えない読み手は、S3の一覧は見られますが、写真の中身は読めません。S3の権限だけでは足りず、鍵の権限も要ります
+- 鍵を管理するロールは、鍵の設定は見られますが、暗号化はできません
+- `http://`での書き込みは、バケットポリシーより先に、S3自身が断りました（KMSで暗号化する書き込みはHTTPSが必須）。一覧の取得は、バケットポリシーの`DenyNonTLS`で断られました
+- 自分（管理者）は読めました。`AccountRoot`の文で、IAMに任せているからです
+
+### 秘密の値を変える
+
+```bash
+python rotate_check.py
+```
+
+```text
+app_before True True True
+rotated_secs 1.1
+app_after uses_old_cached True
+previous_is_old_version True
+```
+
+切り替えは約1秒で終わりました。アプリは、覚えた古い値を、最大5分使い続けました。覚えている時間のうちに2回変えると、アプリの使う版は、ラベルのない（一覧にない）版になりました。**変える間隔は、覚えておく時間より十分長くします。**
+
+!!! note "作った直後にも1回変わる"
+
+    Terraformでローテーションを設定すると、作った直後に1回ローテーションが動きました。最初の版の仮の値は、すぐに新しい値に置き換わります。
+
+結果を`results.yml`にまとめます。
+
+<!-- design:aws/12-sec/02-kms/results.yml -->
+**`results.yml`の設計**
+
+1. `encryption`：`object`（`sse`・`key_is_ours`・`bucket_key`）、`table`（`sse_type`・`key_is_ours`）。
+2. `access`：`verify.py`の結果（`presigned_get`・`anonymous_get`・`no_key_reader_get`・`key_admin_encrypt`など）。
+3. `rotation`：鍵（`enabled`・`period_days`）、秘密の値（切り替えの秒数、`previous_kept`、アプリが覚えておく秒数）。
+4. `gotchas`：つまずいたこと。
+<!-- /design -->
+
+```bash
+cd ~/ultimate-it-hands-on-cloud/1-workspace
+python check.py CA01-SEC-002-H2
+```
+
+!!! question "考えてみよう　`CA01-SEC-002-Q1`"
+
+    桐生さんは「鍵のポリシーから`AccountRoot`を外せば、AWSの管理者でも患者さんのデータを読めなくなりますね」と言いました。
+
+    - そうすると、何が良くなり、何が危なくなりますか。
+    - このクリニックでは、外すべきだと思いますか。理由も書いてください。
+
+!!! question "考えてみよう　`CA01-SEC-002-Q2`"
+
+    SMSの会社は「APIキーは同時に1つしか有効にできません」と言っています。
+
+    - このまま30日ごとに変えると、何が起きますか。
+    - アプリと、ローテーションの関数を、どう変えれば止まらずに済みますか。
+
+## Claudeと答え合わせしよう
+
+```text
+CA01-SEC-002-H2
+results.yml を見て、森さんが保健所に「だれが患者さんのデータを読めるか」を説明できるか、一緒に確かめてください。
+```
+
+!!! essential "ここが大事"
+
+    - 暗号化は「しているか」より「だれが鍵を使えるか」。鍵のポリシーで決める
+    - 鍵を管理する人と、使うものを分ける。使うものは、サービスを通したときだけ
+    - S3の権限があっても、鍵の権限がなければ読めない
+    - 秘密の値はコードに書かない。変える間隔は、アプリが覚えておく時間より長く
+
+## よくあるつまずき
+
+| 状況 | 確認すること |
+|---|---|
+| 署名付きURLが400（`region 'ap-northeast-1' is wrong; expecting 'us-east-1'`） | S3のクライアントに、リージョンの入口（`endpoint_url`）を指定したか |
+| アプリが`kms:Decrypt`で断られる | 鍵のポリシーの`KeyUsersThroughServices`に、アプリのロールが入っているか。`kms:ViaService`のリージョン |
+| ローテーションの確かめが終わらない | `AWSPENDING`は、終わっても新しい版に残る。`AWSCURRENT`が変わるのを待つ |
+| `terraform apply`で、秘密の値が元に戻る | 最初の版に`ignore_changes = [secret_string]`を付けたか |
+
+## 片付け
+
+03でも、このバケットと鍵を使います。続けて03に進むときは、03の最後に消します。ここで終えるときは、次のように消します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/12-sec/02-kms/infra
+terraform destroy
+aws kms list-aliases --query "Aliases[?starts_with(AliasName,'alias/uitho-aoba')]"   # 空なら消えた
+```
+
+鍵は「削除の予約中」（`PendingDeletion`）になり、7日後に消えます。
+
+!!! next "次のレッスン"
+
+    次は、記録と検知です。CloudTrailで「だれが、どの写真を見たか」を残し、鍵の削除やバケットの公開のような危ない操作を、数秒で知らせます。

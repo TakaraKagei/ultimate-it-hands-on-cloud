@@ -1,0 +1,77 @@
+# あおば内科クリニック 予約システムのセキュリティ設計（CA01-SEC-001）
+
+data:                                   # 守るデータの分類
+  - item: 症状のメモ
+    class: sensitive                    # 要配慮個人情報（病歴にあたる）
+  - item: 保険証の写真
+    class: sensitive
+  - item: 名前・生年月日・電話番号・メールアドレス
+    class: personal
+  - item: 診療時間・医師の名前
+    class: public
+
+threats:                                # 起きたら困ること（上の3つ）と、主な対策
+  - threat: 共有のアクセスキーが漏れ、すべてのデータを持ち出される
+    controls: [no_shared_users, short_lived_credentials, least_privilege, audit]
+  - threat: 保険証の写真が、URLを知っただれにでも見られる
+    controls: [block_public_access, signed_urls, encryption_cmk]
+  - threat: ランサムウェアや操作の誤りで、予約とバックアップが消される・暗号化される
+    controls: [backup_other_account_or_lock, least_privilege, detection]
+
+shared_responsibility:                  # 責任共有モデル
+  cloud: [データセンター, 物理的な機器, 仮想化の基盤, マネージドサービスの中身]
+  clinic: [だれに何を許すか, データの暗号化の設定, 公開の設定, 秘密の値の管理, 記録を残して見ること]
+
+encryption:
+  at_rest: customer_managed_key         # 鍵をクリニック専用にし、使える人を鍵のポリシーで絞る
+  in_transit: tls_only                  # aws:SecureTransport が false なら拒否
+  key:
+    service: KMS
+    rotation: yearly                    # 自動のローテーション
+    admins: [security-admin]            # 鍵を管理する人
+    users: [app-role, backup-role]      # 鍵で暗号化・復号できるもの（管理する人とは分ける）
+    deletion_window_days: 30
+
+secrets:
+  service: Secrets Manager
+  items: [db_password, sms_api_key]
+  rotation_days: 30
+  never_in: [code, config_files, environment_variables_in_plaintext]
+
+access:                                 # 最小権限。人もアプリも、仕事に要る分だけ
+  no_shared_users: true
+  mfa_for_humans: true
+  short_lived_credentials: true         # 長く使うアクセスキーをやめ、ロールの一時的な認証情報にする
+  roles:
+    - name: reception                   # 受付
+      can: [予約を見る]
+      cannot: [症状のメモを見る, 設定を変える]
+    - name: doctor
+      can: [予約を見る, 症状のメモを見る]
+    - name: vendor                      # 委託先（桐生さん）
+      can: [アプリを更新する]
+      cannot: [患者さんのデータを見る]
+      expires: contract_end
+    - name: security-admin
+      can: [鍵と記録の設定を管理する]
+  offboarding: 人が辞めたら、その日にグループから外す。共有の利用者がないので、ほかの人の作業は止まらない
+
+audit:
+  record: [管理の操作, 鍵の利用, 秘密の値の読み出し, 患者さんのデータへのアクセス]
+  service: CloudTrail
+  retention_days: 400                   # 1年と少し。説明の資料にも使う
+  tamper_protection: [log_file_validation, separate_bucket_with_least_access]
+
+detection:                              # すぐに知らせること
+  - 鍵の無効化・削除の予約
+  - バケットの公開・ポリシーの変更
+  - アクセスキーの作成
+  - root の利用
+
+not_doing:                              # 今回しないことと、理由
+  - item: GuardDuty（脅威の検知）
+    reason: 便利だが、アカウント全体に有効にし、通信やログの量で費用がかかる。まず記録と知らせる仕組みを作り、費用を見てから入れる
+  - item: 別のアカウントへのバックアップ
+    reason: 14章（バックアップと災害対策）で扱う
+
+budget_yen_per_month: 3000

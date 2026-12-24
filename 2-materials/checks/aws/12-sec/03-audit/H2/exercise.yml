@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-SEC-003-H2
+lesson: CA01-SEC-003
+target: aws/12-sec/03-audit
+solution: 2-materials/answers/aws/sec/CA01-SEC-003
+files:
+  - who_viewed.py
+  - results.yml

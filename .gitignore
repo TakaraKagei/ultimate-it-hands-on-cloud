@@ -47,3 +47,4 @@ terraform.tfvars
 
 # Lambda のレイヤーなど、手元で作るもの
 build/
+plan.out

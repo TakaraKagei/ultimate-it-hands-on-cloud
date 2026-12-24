@@ -1,0 +1,13 @@
+{
+  "bindings": [
+    {"role": "roles/owner", "members": ["user:kiryu@example.com", "user:mori@example.com"]},
+    {"role": "roles/editor", "members": ["serviceAccount:aoba-app@aoba-clinic-xxxxxx.iam.gserviceaccount.com"]},
+    {"role": "roles/storage.objectViewer", "members": ["allUsers"]},
+    {"role": "roles/datastore.viewer", "members": ["group:reception@example.com"]},
+    {"role": "roles/iam.serviceAccountUser", "members": ["user:kiryu@example.com"]},
+    {"role": "roles/storage.objectCreator", "members": ["serviceAccount:aoba-backup@aoba-clinic-xxxxxx.iam.gserviceaccount.com"],
+     "condition": {"title": "backups-only", "expression": "resource.name.startsWith(\"projects/_/buckets/aoba-backup-xxxxxx/objects/reservations/\")"}}
+  ],
+  "etag": "BwYxxxxxxxx=",
+  "version": 3
+}

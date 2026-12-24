@@ -1,0 +1,9 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Photos", "Effect": "Allow", "Action": "s3:*", "Resource": "*"},
+    {"Sid": "Reservations", "Effect": "Allow", "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Query"],
+     "Resource": "arn:aws:dynamodb:ap-northeast-1:111122223333:table/aoba-reservations"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "*"}
+  ]
+}

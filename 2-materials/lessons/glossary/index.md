@@ -224,6 +224,28 @@
 | <span class="term-star">★</span>ポストモーテム | 障害のあとに書く振り返り。時系列・影響・原因・次にすることを、責めずに書く | [障害対応の演習：夜中の新しい版・ランブック・戻す・ポストモーテム](../aws/11-ops/03-incident.md) |
 | ☆MTTR | 障害が起きてから、元に戻るまでの時間の平均（mean time to recovery） | [障害対応の演習：夜中の新しい版・ランブック・戻す・ポストモーテム](../aws/11-ops/03-incident.md) |
 
+### 12 セキュリティとコンプライアンス（SEC）
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>責任共有モデル | クラウドの事業者と使う側で、守る範囲を分ける考え方 | [セキュリティの設計：守るデータ・責任の分け方・最小権限](../aws/12-sec/01-requirements.md) |
+| ☆要配慮個人情報 | 病歴・信条など、不当な差別につながりうるため、特に慎重に扱うと法律で決められた個人情報 | [セキュリティの設計：守るデータ・責任の分け方・最小権限](../aws/12-sec/01-requirements.md) |
+| ☆カスタマー管理キー | 使う側が作り、だれが使えるかを決める暗号の鍵（KMS） | [セキュリティの設計：守るデータ・責任の分け方・最小権限](../aws/12-sec/01-requirements.md) |
+| ☆IAM Access Analyzer | ポリシーの検証や、外から見えるリソースの発見をするAWSの仕組み | [セキュリティの設計：守るデータ・責任の分け方・最小権限](../aws/12-sec/01-requirements.md) |
+| <span class="term-star">★</span>鍵のポリシー | KMSの鍵に付く、だれが何をできるかの決まり。IAMより先に見られる | [暗号の鍵と秘密の値：KMS・鍵のポリシー・Secrets Managerのローテーション](../aws/12-sec/02-kms.md) |
+| <span class="term-star">★</span>ローテーション | 鍵や秘密の値を、決まった間隔で新しくすること | [暗号の鍵と秘密の値：KMS・鍵のポリシー・Secrets Managerのローテーション](../aws/12-sec/02-kms.md) |
+| ☆データキー | データを実際に暗号化する鍵。KMSの鍵で守られる（エンベロープ暗号化） | [暗号の鍵と秘密の値：KMS・鍵のポリシー・Secrets Managerのローテーション](../aws/12-sec/02-kms.md) |
+| ☆kms:ViaService | 決まったサービスを通したときだけ、鍵を使えるようにする条件 | [暗号の鍵と秘密の値：KMS・鍵のポリシー・Secrets Managerのローテーション](../aws/12-sec/02-kms.md) |
+| ☆バケットキー | S3がKMSを呼ぶ回数を減らす仕組み | [暗号の鍵と秘密の値：KMS・鍵のポリシー・Secrets Managerのローテーション](../aws/12-sec/02-kms.md) |
+| <span class="term-star">★</span>監査ログ | だれが、いつ、何をしたかの記録。あとから説明するために残す | [記録と検知：CloudTrail・EventBridge・IAM Access Analyzer](../aws/12-sec/03-audit.md) |
+| <span class="term-star">★</span>証跡（トレイル） | CloudTrailの記録を、S3などに長く残す設定 | [記録と検知：CloudTrail・EventBridge・IAM Access Analyzer](../aws/12-sec/03-audit.md) |
+| ☆データイベント | データそのものへの操作（読む・書く）の記録 | [記録と検知：CloudTrail・EventBridge・IAM Access Analyzer](../aws/12-sec/03-audit.md) |
+| ☆ログファイルの検証 | 記録が書き換えられていないかを、ハッシュと署名で確かめる仕組み | [記録と検知：CloudTrail・EventBridge・IAM Access Analyzer](../aws/12-sec/03-audit.md) |
+| ☆EventBridge | 操作や出来事を受け取り、ルールに合えば知らせる仕組み | [記録と検知：CloudTrail・EventBridge・IAM Access Analyzer](../aws/12-sec/03-audit.md) |
+| <span class="term-star">★</span>シフトレフト | 確かめる作業を、作る前（左側）に寄せること | [作る前に止める：terraform planのレビューと直し方](../aws/12-sec/04-review.md) |
+| ☆planのJSON | `terraform show -json`で出す、作る予定の設定。プログラムで読める | [作る前に止める：terraform planのレビューと直し方](../aws/12-sec/04-review.md) |
+| ☆Session Manager | 入口を開けずに、サーバーに入れるAWSの仕組み | [作る前に止める：terraform planのレビューと直し方](../aws/12-sec/04-review.md) |
+
 ## Google Cloudコース
 
 ### 00 クラウド特化の始め方
@@ -441,3 +463,25 @@
 | <span class="term-star">★</span>ランブック | アラームやアラートが来たときの手順書。そのまま実行できる形で書く | [障害対応の演習：夜中の新しい版・ランブック・戻す・ポストモーテム](../gcp/11-ops/03-incident.md) |
 | <span class="term-star">★</span>ポストモーテム | 障害のあとに書く振り返り。時系列・影響・原因・次にすることを、責めずに書く | [障害対応の演習：夜中の新しい版・ランブック・戻す・ポストモーテム](../gcp/11-ops/03-incident.md) |
 | ☆MTTR | 障害が起きてから、元に戻るまでの時間の平均（mean time to recovery） | [障害対応の演習：夜中の新しい版・ランブック・戻す・ポストモーテム](../gcp/11-ops/03-incident.md) |
+
+### 12 セキュリティとコンプライアンス（SEC）
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>責任共有モデル | クラウドの事業者と使う側で、守る範囲を分ける考え方 | [セキュリティの設計：守るデータ・責任の分け方・最小権限](../gcp/12-sec/01-requirements.md) |
+| <span class="term-star">★</span>最小権限 | 仕事に要る操作だけを、要るリソースにだけ許すこと | [セキュリティの設計：守るデータ・責任の分け方・最小権限](../gcp/12-sec/01-requirements.md) |
+| ☆要配慮個人情報 | 病歴・信条など、不当な差別につながりうるため、特に慎重に扱うと法律で決められた個人情報 | [セキュリティの設計：守るデータ・責任の分け方・最小権限](../gcp/12-sec/01-requirements.md) |
+| ☆CMEK | 顧客管理の暗号鍵。使う側がCloud KMSで作り、だれが使えるかを決める鍵 | [セキュリティの設計：守るデータ・責任の分け方・最小権限](../gcp/12-sec/01-requirements.md) |
+| ☆基本ロール | オーナー・編集者・閲覧者。広すぎるので、仕事に合う定義済みのロールを使う | [セキュリティの設計：守るデータ・責任の分け方・最小権限](../gcp/12-sec/01-requirements.md) |
+| <span class="term-star">★</span>ローテーション | 鍵や秘密の値を、決まった間隔で新しくすること | [暗号の鍵と秘密の値：Cloud KMS・CMEK・Secret Managerのローテーション](../gcp/12-sec/02-kms.md) |
+| ☆鍵の版 | 鍵の中身。新しい版を作っても、古い版で暗号化したデータは読める | [暗号の鍵と秘密の値：Cloud KMS・CMEK・Secret Managerのローテーション](../gcp/12-sec/02-kms.md) |
+| ☆公開アクセスの防止 | バケットを`allUsers`などに公開できないようにする設定 | [暗号の鍵と秘密の値：Cloud KMS・CMEK・Secret Managerのローテーション](../gcp/12-sec/02-kms.md) |
+| <span class="term-star">★</span>監査ログ | だれが、いつ、何をしたかの記録。あとから説明するために残す | [記録と検知：データアクセスの監査ログ・ログバケット・ログに基づくアラート](../gcp/12-sec/03-audit.md) |
+| <span class="term-star">★</span>データアクセスの監査ログ | データを読んだり書いたりした記録。既定では記録されない | [記録と検知：データアクセスの監査ログ・ログバケット・ログに基づくアラート](../gcp/12-sec/03-audit.md) |
+| ☆シンク | ログを選んで、ほかの場所（ログバケットなど）に送る設定 | [記録と検知：データアクセスの監査ログ・ログバケット・ログに基づくアラート](../gcp/12-sec/03-audit.md) |
+| ☆ログバケット | Cloud Loggingの中で、ログを決めた日数だけ残す入れ物 | [記録と検知：データアクセスの監査ログ・ログバケット・ログに基づくアラート](../gcp/12-sec/03-audit.md) |
+| ☆ログに基づくアラート | 決めたログが来たら知らせる、Cloud Monitoringのアラート | [記録と検知：データアクセスの監査ログ・ログバケット・ログに基づくアラート](../gcp/12-sec/03-audit.md) |
+| <span class="term-star">★</span>シフトレフト | 確かめる作業を、作る前（左側）に寄せること | [作る前に止める：terraform planのレビューと直し方](../gcp/12-sec/04-review.md) |
+| ☆planのJSON | `terraform show -json`で出す、作る予定の設定。プログラムで読める | [作る前に止める：terraform planのレビューと直し方](../gcp/12-sec/04-review.md) |
+| ☆IAMのデータベース認証 | パスワードの代わりに、IAMの認証でデータベースにログインする仕組み | [作る前に止める：terraform planのレビューと直し方](../gcp/12-sec/04-review.md) |
+| ☆IAPのTCP転送 | 外のIPアドレスを持たないサーバーに、IAPを通してSSHでつなぐ仕組み | [作る前に止める：terraform planのレビューと直し方](../gcp/12-sec/04-review.md) |

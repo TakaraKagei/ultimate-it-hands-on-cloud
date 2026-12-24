@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-SEC-001-H1
+lesson: CA01-SEC-001
+target: aws/12-sec/01-requirements
+solution: 2-materials/answers/aws/sec/CA01-SEC-001
+files:
+  - security.yml

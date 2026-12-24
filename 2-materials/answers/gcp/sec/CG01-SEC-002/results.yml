@@ -1,0 +1,39 @@
+# CG01-SEC-002 の結果（この教材を作ったプロジェクトで、2026-12-24 に確かめた値）
+apply_resources: 22
+
+encryption:
+  object_kms_key_is_ours: true          # objects describe の kms_key が自分の鍵
+  key_users: [Cloud Storage のサービスエージェント, Secret Manager のサービスエージェント]
+
+access:                                 # verify.py の結果
+  app_upload: OK
+  signed_url_get: 200                   # アプリのサービスアカウントで署名（5分）
+  expired_signed_url_get: 400           # 2秒の URL を5秒後に使った（AWS は 403 だった）
+  anonymous_get: 403
+  make_public: "412"                    # 公開アクセスの防止（enforced）で、allUsers を付けられなかった
+  viewer_get: OK                        # 鍵の権限がなくても読めた（復号するのは Cloud Storage のサービスエージェント）
+  viewer_secret: PERMISSION_DENIED
+  app_secret: OK
+  key_admin_describe: OK
+  key_admin_encrypt: PERMISSION_DENIED  # cloudkms.admin には、暗号化・復号が入っていない
+  me_encrypt: OK                        # オーナーは使えた
+
+key_disable:                            # 鍵の主な版を無効にしたとき
+  app_get_failed_after_seconds: 60      # 60秒以内に、アプリも読めなくなった（Cloud KMS key is disabled…）
+  app_get_ok_after_enable_seconds: 1
+
+rotation:
+  key: {rotation_period: 90日, destroy_scheduled_duration: 1日}
+  secret:
+    notice: SECRET_ROTATE               # Secret Manager は値を変えない。Pub/Sub に知らせるだけ
+    notice_delay_seconds: 1             # next_rotation_time の1秒後に届いた
+    other_events: [TOPIC_CONFIGURED, SECRET_CREATE, SECRET_VERSION_ADD]
+    after_first_rotation: {enabled: [1, 2]}
+    after_second_rotation: {enabled: [2, 3], disabled: [1]}
+    disabled_version_access: FAILED_PRECONDITION
+
+gotchas:
+  - サービスアカウントになりすます権限（Token Creator）を付けた直後は、20秒ほど IAM_PERMISSION_DENIED だった
+  - gcloud storage sign-url は、なりすましたサービスアカウントにバケットのリージョンを調べる権限がないと失敗した。--region を付けた
+  - gcloud secrets versions list の state は小文字（enabled）で出た
+  - キーリングと鍵は消せない。terraform destroy は鍵の版の破棄を予約し、Terraform の管理から外すだけ

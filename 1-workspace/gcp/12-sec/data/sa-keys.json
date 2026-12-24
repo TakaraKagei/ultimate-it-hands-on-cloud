@@ -1,0 +1,5 @@
+[
+  {"serviceAccount": "aoba-app@aoba-clinic-xxxxxx.iam.gserviceaccount.com", "keyType": "USER_MANAGED", "validAfterTime": "2024-09-02T01:00:00Z"},
+  {"serviceAccount": "aoba-app@aoba-clinic-xxxxxx.iam.gserviceaccount.com", "keyType": "SYSTEM_MANAGED", "validAfterTime": "2027-08-30T00:00:00Z"},
+  {"serviceAccount": "aoba-backup@aoba-clinic-xxxxxx.iam.gserviceaccount.com", "keyType": "SYSTEM_MANAGED", "validAfterTime": "2027-09-01T00:00:00Z"}
+]

@@ -91,6 +91,13 @@ nav = [
       "aws/11-ops/02-cloudwatch.md",
       "aws/11-ops/03-incident.md",
     ] },
+    { "12 セキュリティとコンプライアンス（SEC）" = [
+      "aws/12-sec/index.md",
+      "aws/12-sec/01-requirements.md",
+      "aws/12-sec/02-kms.md",
+      "aws/12-sec/03-audit.md",
+      "aws/12-sec/04-review.md",
+    ] },
   ] },
   { "Google Cloudコース" = [
     "gcp/index.md",
@@ -169,6 +176,13 @@ nav = [
       "gcp/11-ops/01-requirements.md",
       "gcp/11-ops/02-monitoring.md",
       "gcp/11-ops/03-incident.md",
+    ] },
+    { "12 セキュリティとコンプライアンス（SEC）" = [
+      "gcp/12-sec/index.md",
+      "gcp/12-sec/01-requirements.md",
+      "gcp/12-sec/02-kms.md",
+      "gcp/12-sec/03-audit.md",
+      "gcp/12-sec/04-review.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

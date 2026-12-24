@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-SEC-001-H1
+lesson: CG01-SEC-001
+target: gcp/12-sec/01-requirements
+solution: 2-materials/answers/gcp/sec/CG01-SEC-001
+files:
+  - security.yml

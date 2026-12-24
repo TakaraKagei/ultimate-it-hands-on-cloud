@@ -1,0 +1,27 @@
+# CG01-SEC-003 の結果（この教材を作ったプロジェクトで、2026-12-24 に確かめた値）
+apply_resources: 12
+
+data_access:
+  enabled_for: [storage.googleapis.com, cloudkms.googleapis.com, secretmanager.googleapis.com]
+  kms_decrypt_by: Cloud Storage のサービスエージェント     # 写真を読むたびに、鍵の Decrypt がサービスエージェントの名前で残った
+  impersonation_logged: true          # なりすまし（GenerateAccessToken・SignBlob）が、なりすました人の名前で残った
+  secret_denied_logged: true          # 受付の AccessSecretVersion が status 7（PERMISSION_DENIED）で残った
+  sink_note: シンクを作って数分のうちの記録は、一部しかログバケットに入っていなかった（_Default には残っていた）
+
+who_viewed:                           # who_viewed.py の結果（12:14〜12:15 の分）
+  - {who: "sa:uitho-aoba-viewer", ok: 2, denied: 0}
+  - {who: "user:（自分）", ok: 2, denied: 0}
+  - {who: "sa:uitho-aoba-app", ok: 3, denied: 0}   # 署名付き URL での閲覧は、署名したサービスアカウントの名前で残った
+  - {who: anonymous, ok: 0, denied: 1}
+signed_url_note: gcloud storage sign-url は、URL を作るときにオブジェクトがあるかを確かめるので、その読み取りも記録に残った
+expired_signed_url_in_log: 記録に出なかった
+
+alerts:
+  rules: [鍵の版の無効化・破棄・権限の変更, 写真のバケットの権限の変更]
+  first_tries: 作ってから15分以内の2回は、通知が届かなかった（フィルタはログに合っていた）
+  later_try_latency_seconds: 61       # 作ってから約33分後の操作は、約1分で Pub/Sub に届いた
+  state: open
+
+not_enabled_in_this_course:
+  - Security Command Center：Standard は無料だが、組織やプロジェクト全体の設定を変えるので、この教材では有効にしていない
+  - 監査ログのバケットのロック：ロックすると、決めた日数が過ぎるまで消せない。本番では考える

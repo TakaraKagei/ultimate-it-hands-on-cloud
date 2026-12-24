@@ -1,0 +1,32 @@
+# CA01-SEC-002 の結果（この教材を作ったアカウントで、2026-12-24 に確かめた値）
+apply_seconds: 50                       # terraform apply（26 個）
+
+encryption:
+  object: {sse: "aws:kms", key_is_ours: true, bucket_key: true}   # head-object で確かめた
+  table: {sse_type: KMS, key_is_ours: true}                      # describe-table で確かめた
+
+access:                                 # だれが、何をできたか
+  presigned_get: 200                    # アプリが作った署名付き URL（300秒）
+  expired_presigned_get: 403            # 3秒の URL を、6秒後に使った
+  anonymous_get: 403                    # 署名のない URL（パブリックアクセスのブロック）
+  list_without_tls: AccessDenied        # http:// で一覧を取ろうとした（バケットポリシーの DenyNonTLS）
+  put_without_tls: InvalidArgument      # KMS で暗号化する書き込みは、S3 自身が http:// を断った（ポリシーより先）
+  put_with_other_key: AccessDenied      # ほかの鍵（aws/s3）で書こうとした（DenyOtherKeys）
+  no_key_reader_list: OK                # S3 の権限はあるので、一覧は見られる
+  no_key_reader_get: AccessDenied       # 鍵のポリシーに入っていないので、中身は読めない
+  key_admin_describe: OK
+  key_admin_encrypt: AccessDeniedException   # 鍵を管理する人は、暗号化・復号はできない
+  admin_user_get: OK                    # 鍵のポリシーの AccountRoot により、IAM で管理者の権限を持つ人は読める
+
+rotation:
+  key: {enabled: true, period_days: 365}
+  secret:
+    rotate_seconds: 1.1                 # rotate-secret から AWSCURRENT が変わるまで
+    previous_kept: true                 # 前の版は AWSPREVIOUS として読める
+    app_cache_seconds: 300
+    app_after_two_rotations: ラベルのない版（2つ前）を、キャッシュから使い続けていた
+
+gotchas:
+  - 署名付き URL を、リージョンを決めない S3 クライアントで作ると s3.amazonaws.com で作られ、400（region 'ap-northeast-1' is wrong; expecting 'us-east-1'）になった
+  - ローテーションの関数が終わっても、AWSPENDING のラベルは新しい版（AWSCURRENT と同じ版）に残る。「AWSPENDING がなくなるまで待つ」と、永久に待つ
+  - Terraform の aws_secretsmanager_secret_rotation は、作った直後に1回ローテーションした

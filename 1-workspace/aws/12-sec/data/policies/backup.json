@@ -1,0 +1,9 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "WriteBackups", "Effect": "Allow", "Action": ["s3:PutObject"],
+     "Resource": "arn:aws:s3:::aoba-backup-111122223333/reservations/*"},
+    {"Sid": "UseKey", "Effect": "Allow", "Action": ["kms:GenerateDataKey"],
+     "Resource": "arn:aws:kms:ap-northeast-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab"}
+  ]
+}

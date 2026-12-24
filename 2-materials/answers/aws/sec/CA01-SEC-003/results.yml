@@ -1,0 +1,34 @@
+# CA01-SEC-003 の結果（この教材を作ったアカウントで、2026-12-24 に確かめた値）
+trail:
+  data_events: 写真のバケットの S3 オブジェクトだけ
+  management_events: 書き込みだけ（readOnly = false）
+  log_file_validation: true
+  validate_logs: 1/1 digest files valid   # 1時間ごとにダイジェストファイルができ、aws cloudtrail validate-logs で確かめられた
+  delivery_minutes: 11                  # アクセスしてから、S3 の記録で読めるまで（11:08 のアクセスを 11:19 に読めた）
+
+who_viewed:                             # who_viewed.py の結果
+  - {who: "role:uitho-aoba-app/uitho-aoba-app", ok: 1, denied: 0}
+  - {who: "user:（自分）", ok: 1, denied: 0}
+  - {who: "role:uitho-aoba-no-key-reader/uitho-check", ok: 0, denied: 1}
+  - {who: anonymous, ok: 0, denied: 1}  # userIdentity.accountId が "anonymous"
+
+expired_presigned_url_in_trail: 記録に出なかった   # 期限切れの署名付き URL（403）は、データイベントに残らなかった
+
+detection:
+  first_try: 証跡がデータイベントだけのときは、EventBridge に何も届かなかった
+  fix: 証跡で管理の操作（書き込み）も記録すると、届いた
+  latency_seconds: 6                    # PutBucketPolicy から SQS に届くまで
+  matched: [PutBucketPolicy, PutKeyPolicy]
+
+access_analyzer:
+  finding_seconds: 158                  # SQS のキューを Principal "*" にしてから、外部アクセスの検出まで
+  resolved_seconds: 124                 # ポリシーを外してから RESOLVED まで
+  other_findings_in_account: 0
+
+kms_usage_history:                      # lookup-events の Decrypt（直近40分、このシステムの分）
+  shows: [だれが（ロール）, 成功か失敗か, 暗号化コンテキスト（どのテーブル・バケット・秘密の値か）]
+  denied_seen: uitho-aoba-no-key-reader の AccessDenied が3回
+
+not_enabled_in_this_course:
+  - GuardDuty：アカウント全体に有効にし、30日の無料期間のあと費用がかかる。この教材では有効にしていない
+  - AWS Config：記録する設定の項目の数で費用がかかる。この教材では有効にしていない
