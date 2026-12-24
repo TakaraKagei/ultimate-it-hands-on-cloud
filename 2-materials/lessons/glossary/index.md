@@ -369,3 +369,22 @@
 | <span class="term-star">★</span>構造化出力 | モデルの答えを、決めた形（JSONの欄）で返させる仕組み | [評価と構造化出力：22問で採点し、答えの形をプログラムで確かめる](../gcp/09-genai/03-eval.md) |
 | ☆`enum` | 欄に入れてよい値を、決めたものだけに限る指定 | [評価と構造化出力：22問で採点し、答えの形をプログラムで確かめる](../gcp/09-genai/03-eval.md) |
 | ☆調整に使わない質問（ホールドアウト） | 直すときには見ずに、最後に確かめるためだけに使う質問 | [評価と構造化出力：22問で採点し、答えの形をプログラムで確かめる](../gcp/09-genai/03-eval.md) |
+
+### 10 Kubernetes（K8S）
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>テナント | SaaSを使うお客さま（会社）の単位。データや設定をテナントごとに分ける | [要件と設計：Kubernetesを選ぶ理由・テナントの分け方・テナントごとのマニフェスト](../gcp/10-k8s/01-requirements.md) |
+| <span class="term-star">★</span>名前空間（Namespace） | クラスタの中を区切る単位。権限・上限・通信の決まりを付ける | [要件と設計：Kubernetesを選ぶ理由・テナントの分け方・テナントごとのマニフェスト](../gcp/10-k8s/01-requirements.md) |
+| ☆ResourceQuota | 名前空間の中で使える資源の合計の上限 | [要件と設計：Kubernetesを選ぶ理由・テナントの分け方・テナントごとのマニフェスト](../gcp/10-k8s/01-requirements.md) |
+| ☆NetworkPolicy | Podに入ってくる・出ていく通信を、Podのラベルや送信元の範囲で許す決まり | [要件と設計：Kubernetesを選ぶ理由・テナントの分け方・テナントごとのマニフェスト](../gcp/10-k8s/01-requirements.md) |
+| ☆HPA（Horizontal Pod Autoscaler） | CPUの使い方などを見て、Podの台数を増やしたり減らしたりする仕組み | [要件と設計：Kubernetesを選ぶ理由・テナントの分け方・テナントごとのマニフェスト](../gcp/10-k8s/01-requirements.md) |
+| ☆マルチテナント | 1つの仕組みを、いくつものテナントで分け合うこと | [要件と設計：Kubernetesを選ぶ理由・テナントの分け方・テナントごとのマニフェスト](../gcp/10-k8s/01-requirements.md) |
+| <span class="term-star">★</span>Workload Identity Federation for GKE | Podに、KSAの身分でGoogle CloudのAPIを使わせる仕組み。キーを配らない | [GKE Autopilotで動かす：Workload Identity・NetworkPolicy・Gatewayでテナントを分ける](../gcp/10-k8s/02-gke.md) |
+| ☆KSA（Kubernetesのサービスアカウント） | Kubernetesの中での、Podの身分 | [GKE Autopilotで動かす：Workload Identity・NetworkPolicy・Gatewayでテナントを分ける](../gcp/10-k8s/02-gke.md) |
+| ☆Gateway API | Kubernetesで入口（ロードバランサ）を表す仕組み。Gatewayと、道（HTTPRoute）を分けて持てる | [GKE Autopilotで動かす：Workload Identity・NetworkPolicy・Gatewayでテナントを分ける](../gcp/10-k8s/02-gke.md) |
+| ☆コンテナネイティブの負荷分散 | ロードバランサが、ノードを経由せずにPodへ直接送ること | [GKE Autopilotで動かす：Workload Identity・NetworkPolicy・Gatewayでテナントを分ける](../gcp/10-k8s/02-gke.md) |
+| <span class="term-star">★</span>ローリング更新 | Podを少しずつ新しい版に入れ替えること。止めずに更新できる | [運用する：負荷で台数を増やし、止めずに入れ替え、壊れた版から戻す](../gcp/10-k8s/03-ops.md) |
+| ☆スケールダウンの安定化 | 台数を減らす前に、しばらく様子を見ること。HPAの既定は5分 | [運用する：負荷で台数を増やし、止めずに入れ替え、壊れた版から戻す](../gcp/10-k8s/03-ops.md) |
+| ☆ロールバック | 前の版に戻すこと | [運用する：負荷で台数を増やし、止めずに入れ替え、壊れた版から戻す](../gcp/10-k8s/03-ops.md) |
+| ☆p95 | 待ち時間を短い順に並べたとき、95%のところの値。遅いほうの利用者の体感に近い | [運用する：負荷で台数を増やし、止めずに入れ替え、壊れた版から戻す](../gcp/10-k8s/03-ops.md) |

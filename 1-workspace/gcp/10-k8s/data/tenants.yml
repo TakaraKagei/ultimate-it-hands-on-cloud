@@ -1,0 +1,19 @@
+# シフトくん の契約中のテナント（お客さまの会社）
+tenants:
+  - id: himawari
+    name: ひまわり保育園
+    plan: standard        # standard：最大2つ、premium：最大4つまで API を増やせる
+    staff: 18
+  - id: kamome
+    name: かもめ物流
+    plan: premium
+    staff: 120
+plans:
+  standard:
+    max_replicas: 2
+    cpu_quota: "1"        # 名前空間の中の requests の合計の上限
+    memory_quota: 1Gi
+  premium:
+    max_replicas: 4
+    cpu_quota: "2"
+    memory_quota: 2Gi

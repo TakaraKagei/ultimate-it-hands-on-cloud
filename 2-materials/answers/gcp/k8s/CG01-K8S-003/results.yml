@@ -1,0 +1,37 @@
+# CG01-K8S-003 の結果（この教材を作ったプロジェクトで、2026-12-24 に測った値）
+autoscaling:                      # 2テナントに同時に、8本ずつ・work=200 で8分間
+  kamome:                         # premium（最大4台）
+    replicas: [1, 3, 4]           # 約15秒で3台、約30秒で4台
+    p50_ms: {before: 530, after: 360}
+    errors: 0
+    requests: 9334
+  himawari:                       # standard（最大2台）
+    replicas: [1, 2]
+    p50_ms: {after: 475}
+    errors: 0
+    requests: 7849
+  scale_down_seconds: 330         # 負荷が止まってから1台に戻るまで（既定で、5分間は下げない）
+
+rolling_update:                   # かもめ物流（4台）。負荷をかけたまま、環境変数を変えて入れ替え
+  seconds: 82
+  requests: 3246
+  errors: 0                       # maxUnavailable: 0 と readinessProbe で、準備できた Pod にだけ送る
+
+bad_rollout:                      # 存在しないイメージの版に入れ替え
+  new_pod: ImagePullBackOff
+  old_pods_serving: 4             # 古い4台はそのまま。外からは 200 が返り続けた
+  rollback: kubectl rollout undo  # 数秒で元に戻った
+
+quota:
+  extra_deployment: rejected      # requests を書かない Deployment を足すと、上限を超えて Pod が作られなかった
+  message: "exceeded quota: tenant-quota, requested: limits.memory=2Gi,requests.memory=2Gi"
+  note: Autopilot が requests を書いていないコンテナに既定の値を付けた。LimitRange の既定（256Mi）にはならなかった
+
+logging:
+  noise: ログの多くが、ロードバランサと kubelet の /readyz・/healthz だった
+  fix: 確かめるための道（/readyz・/healthz）は、ログに出さない
+
+observations:
+  - premium は4台まで増え、待ち時間が下がった。standard は2台で止まり、待ち時間は高いままだった。プランの約束どおり
+  - 入れ替えに失敗しても、古い Pod が動き続けるので、利用者には見えない。気づくために、rollout status の時間切れを見張る
+  - requests は必ず書く。書かないと、クラウドの既定の値が付き、思ったより費用がかかったり、上限に当たったりする

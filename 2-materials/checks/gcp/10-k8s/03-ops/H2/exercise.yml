@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-K8S-003-H2
+lesson: CG01-K8S-003
+target: gcp/10-k8s/03-ops
+solution: 2-materials/answers/gcp/k8s/CG01-K8S-003
+files:
+  - results.yml

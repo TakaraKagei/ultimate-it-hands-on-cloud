@@ -1,0 +1,28 @@
+# CG01-K8S-002 の結果（この教材を作ったプロジェクトで、2026-12-24 に測った値）
+timings_seconds:
+  cluster_create: 250             # create-auto（Autopilot、東京のリージョン）。setup.sh 全体で約4分20秒
+  first_pod_ready: 93             # apply してから最初の Pod が Ready まで。ノードを足すのを待った
+  gateway_address: 170            # Gateway に IP が付くまで
+  gateway_first_200: 283          # Gateway を作ってから、外から 200 が返るまで
+  teardown: 510                   # Gateway・クラスタ・バケット・リポジトリを消すまで
+
+isolation:                        # tenant-himawari の Pod の中から（isolation.py）
+  own_bucket: 200
+  other_bucket: 403               # かもめ物流のバケットは読めない（権限がない）
+  other_api: 0                    # かもめ物流の API には届かない（3秒で時間切れ）
+  same_namespace_from_other_pod: 200   # 同じ名前空間の別の Pod からは届く
+
+gateway:
+  host_routing:                   # Host ヘッダーで、テナントの API に振り分ける
+    himawari.shift.example: 200
+    kamome.shift.example: 200
+    unknown.shift.example: 404
+  without_lb_rule:                # NetworkPolicy から、ロードバランサの送信元の許可を外したとき
+    first: "503 upstream connect error（connection timeout）"
+    after_60s: "503 no healthy upstream"
+    recovered_seconds: 5          # 許可を戻してから 200 が返るまで
+
+observations:
+  - Autopilot は、Pod を置く場所がないと、ノードを足してから置く。最初の Pod まで1分半かかった
+  - API の Pod から、自分の名前空間の Service（http://api）を呼ぶと届かなかった。別の Pod からは届いた。確かめるときは、確かめるための Pod を別に置く
+  - ロードバランサのヘルスチェックも、NetworkPolicy の対象になる。送信元の範囲を許さないと、全テナントが止まる

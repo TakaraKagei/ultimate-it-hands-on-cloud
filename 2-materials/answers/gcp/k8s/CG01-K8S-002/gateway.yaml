@@ -1,0 +1,24 @@
+# 入口（Gateway）は、運営チームの名前空間に1つだけ置き、テナントの名前空間から HTTPRoute で使わせる
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shift-gateway
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: shift
+  namespace: shift-gateway
+spec:
+  gatewayClassName: gke-l7-global-external-managed
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchExpressions:
+              - key: shift.example/tenant
+                operator: Exists
