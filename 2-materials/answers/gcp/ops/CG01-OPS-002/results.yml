@@ -1,0 +1,32 @@
+# CG01-OPS-002 の結果（この教材を作ったプロジェクトで、2026-12-24 に測った値）
+traffic:                          # traffic.py：1秒に約5件（一覧 70%・注文 30%）
+  checkout_per_minute: 90
+  baseline_p95_ms: {products: 75, checkout: 175}
+
+fast_burn:                        # 決済の 30% を失敗させた（FAULT_RATE=0.3）
+  short_alarm_seconds: 74         # 5分の窓の燃え方が 14.4 を超えるまで（1分ごとの値で見た）
+  long_alarm_seconds: 194         # 1時間の窓。サービスを作ったばかりで、窓の中の件数が少なかったため早かった
+  page_seconds: 194               # 両方そろうまで（条件を満たした時刻。通知が届くまでは、もう少しかかる）
+  ok_seconds: 245                 # 直してから、5分の窓が 14.4 を下回るまで
+  burn_rate_peak: {short: 65.6, long: 43.5}
+
+latency:                          # すべての応答を 1.2秒遅くした（SLOW_MS=1200）
+  alarm_seconds: 58               # 商品の一覧の p95（ログのメトリクス）が 0.8秒を超えるまで
+  p95_ms: {products: 1290, checkout: 1380}
+  metric_p95_seconds: 1.53        # ログのメトリクスは、区切り（バケット）ごとに数えるので、実際より大きめに出た
+  errors: 0                       # 失敗は出なかった。Cloud Run は1台で同時に多くの要求を受ける（このときも1台のまま）
+  instances: 1
+
+uptime:
+  first_try: /healthz にしたら、Cloud Run がアプリに届けずに 404 を返し、稼働時間のアラートが鳴った
+  fix: /health に変えた。Cloud Run では z で終わるパスの一部が予約されている
+
+logs:
+  filter: resource.type="cloud_run_revision" AND resource.labels.service_name="uitho-kodama-api" AND severity>=ERROR AND jsonPayload.error:*
+  result: PaymentError がクーポンに関係なく出ていた（クーポンなし 399・SUMMER 218・WELCOME 63）。決済サービスの問題で、新しい版の問題ではない
+
+observations:
+  - 直したあと、1時間の窓の燃え方は 43 から少しずつしか下がらなかった。5分の窓が戻ったので、AND の条件は外れた
+  - 遅くしても、Lambda と違って失敗は出なかった。同時に受けられる数の仕組みが違うと、遅さの影響も違う
+  - ログから作るメトリクスは、作ってから使えるまで時間がかかり、SLO とアラートの作成が一度失敗した
+  - gcloud で Pub/Sub の通知を --format=json で読むと、本文は base64 で符号化されていた。形を確かめずに読み、最初の通知の記録をなくした

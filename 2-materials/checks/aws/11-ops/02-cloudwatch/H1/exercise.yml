@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-OPS-002-H1
+lesson: CA01-OPS-002
+target: aws/11-ops/02-cloudwatch
+solution: 2-materials/answers/aws/ops/CA01-OPS-002
+files:
+  - infra/api.tf
+  - infra/monitoring.tf

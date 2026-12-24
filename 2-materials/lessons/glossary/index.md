@@ -207,6 +207,23 @@
 | ☆ロールバック | 前の版に戻すこと | [運用する：負荷で台数を増やし、止めずに入れ替え、壊れた版から戻す](../aws/10-k8s/03-ops.md) |
 | ☆p95 | 待ち時間を短い順に並べたとき、95%のところの値。遅いほうの利用者の体感に近い | [運用する：負荷で台数を増やし、止めずに入れ替え、壊れた版から戻す](../aws/10-k8s/03-ops.md) |
 
+### 11 監視と障害対応（OPS）
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>SLI・SLO | お客さまから見たよさを測る数字（SLI）と、その目標（SLO） | [SLOと監視の設計：お客さまが困ったときだけ起こす](../aws/11-ops/01-requirements.md) |
+| <span class="term-star">★</span>エラーバジェット | SLOで許される失敗の量。新しい機能を出す冒険に使える | [SLOと監視の設計：お客さまが困ったときだけ起こす](../aws/11-ops/01-requirements.md) |
+| ☆バーンレート（燃え方） | 失敗の割合が、SLOで許す割合の何倍か | [SLOと監視の設計：お客さまが困ったときだけ起こす](../aws/11-ops/01-requirements.md) |
+| ☆page と ticket | すぐに人を起こすアラート（page）と、次の朝に見る知らせ（ticket） | [SLOと監視の設計：お客さまが困ったときだけ起こす](../aws/11-ops/01-requirements.md) |
+| <span class="term-star">★</span>複合アラーム | ほかのアラームの状態を、AND・ORで組み合わせたアラーム | [CloudWatchで見張る：燃え方のアラーム・ダッシュボード・Logs Insights・X-Ray](../aws/11-ops/02-cloudwatch.md) |
+| ☆メトリクスの計算（metric math） | いくつかのメトリクスから、割合などを計算すること。アラームでも使える | [CloudWatchで見張る：燃え方のアラーム・ダッシュボード・Logs Insights・X-Ray](../aws/11-ops/02-cloudwatch.md) |
+| ☆Logs Insights | CloudWatch Logs を、項目ごとに絞り込み・集計できる検索の仕組み | [CloudWatchで見張る：燃え方のアラーム・ダッシュボード・Logs Insights・X-Ray](../aws/11-ops/02-cloudwatch.md) |
+| ☆X-Ray | 1件ごとの処理の流れと時間（トレース）を記録するサービス | [CloudWatchで見張る：燃え方のアラーム・ダッシュボード・Logs Insights・X-Ray](../aws/11-ops/02-cloudwatch.md) |
+| ☆スロットリング | 上限を超えた呼び出しを断ること。Lambdaでは同時実行数の上限で起きる | [CloudWatchで見張る：燃え方のアラーム・ダッシュボード・Logs Insights・X-Ray](../aws/11-ops/02-cloudwatch.md) |
+| <span class="term-star">★</span>ランブック | アラームやアラートが来たときの手順書。そのまま実行できる形で書く | [障害対応の演習：夜中の新しい版・ランブック・戻す・ポストモーテム](../aws/11-ops/03-incident.md) |
+| <span class="term-star">★</span>ポストモーテム | 障害のあとに書く振り返り。時系列・影響・原因・次にすることを、責めずに書く | [障害対応の演習：夜中の新しい版・ランブック・戻す・ポストモーテム](../aws/11-ops/03-incident.md) |
+| ☆MTTR | 障害が起きてから、元に戻るまでの時間の平均（mean time to recovery） | [障害対応の演習：夜中の新しい版・ランブック・戻す・ポストモーテム](../aws/11-ops/03-incident.md) |
+
 ## Google Cloudコース
 
 ### 00 クラウド特化の始め方
@@ -407,3 +424,20 @@
 | ☆スケールダウンの安定化 | 台数を減らす前に、しばらく様子を見ること。HPAの既定は5分 | [運用する：負荷で台数を増やし、止めずに入れ替え、壊れた版から戻す](../gcp/10-k8s/03-ops.md) |
 | ☆ロールバック | 前の版に戻すこと | [運用する：負荷で台数を増やし、止めずに入れ替え、壊れた版から戻す](../gcp/10-k8s/03-ops.md) |
 | ☆p95 | 待ち時間を短い順に並べたとき、95%のところの値。遅いほうの利用者の体感に近い | [運用する：負荷で台数を増やし、止めずに入れ替え、壊れた版から戻す](../gcp/10-k8s/03-ops.md) |
+
+### 11 監視と障害対応（OPS）
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>SLI・SLO | お客さまから見たよさを測る数字（SLI）と、その目標（SLO） | [SLOと監視の設計：お客さまが困ったときだけ起こす](../gcp/11-ops/01-requirements.md) |
+| <span class="term-star">★</span>エラーバジェット | SLOで許される失敗の量。新しい機能を出す冒険に使える | [SLOと監視の設計：お客さまが困ったときだけ起こす](../gcp/11-ops/01-requirements.md) |
+| ☆バーンレート（燃え方） | 失敗の割合が、SLOで許す割合の何倍か | [SLOと監視の設計：お客さまが困ったときだけ起こす](../gcp/11-ops/01-requirements.md) |
+| ☆page と ticket | すぐに人を起こすアラート（page）と、次の朝に見る知らせ（ticket） | [SLOと監視の設計：お客さまが困ったときだけ起こす](../gcp/11-ops/01-requirements.md) |
+| <span class="term-star">★</span>ログのメトリクス | ログを数えて作るメトリクス。件数や、値の分布を作れる | [Cloud Monitoringで見張る：SLO・燃え方のアラート・稼働時間チェック・ログ](../gcp/11-ops/02-monitoring.md) |
+| ☆サービス（Cloud Monitoring） | SLOをまとめる入れ物。ここでは「こだまEC」 | [Cloud Monitoringで見張る：SLO・燃え方のアラート・稼働時間チェック・ログ](../gcp/11-ops/02-monitoring.md) |
+| ☆`select_slo_burn_rate` | SLOの燃え方を、指定した窓で取り出す、アラートの条件の書き方 | [Cloud Monitoringで見張る：SLO・燃え方のアラート・稼働時間チェック・ログ](../gcp/11-ops/02-monitoring.md) |
+| ☆稼働時間チェック | 外の何か所かから、URLを定期的に呼んで、届くかを確かめる仕組み | [Cloud Monitoringで見張る：SLO・燃え方のアラート・稼働時間チェック・ログ](../gcp/11-ops/02-monitoring.md) |
+| ☆通知チャネル | アラートの送り先（Pub/Sub・メールなど） | [Cloud Monitoringで見張る：SLO・燃え方のアラート・稼働時間チェック・ログ](../gcp/11-ops/02-monitoring.md) |
+| <span class="term-star">★</span>ランブック | アラームやアラートが来たときの手順書。そのまま実行できる形で書く | [障害対応の演習：夜中の新しい版・ランブック・戻す・ポストモーテム](../gcp/11-ops/03-incident.md) |
+| <span class="term-star">★</span>ポストモーテム | 障害のあとに書く振り返り。時系列・影響・原因・次にすることを、責めずに書く | [障害対応の演習：夜中の新しい版・ランブック・戻す・ポストモーテム](../gcp/11-ops/03-incident.md) |
+| ☆MTTR | 障害が起きてから、元に戻るまでの時間の平均（mean time to recovery） | [障害対応の演習：夜中の新しい版・ランブック・戻す・ポストモーテム](../gcp/11-ops/03-incident.md) |

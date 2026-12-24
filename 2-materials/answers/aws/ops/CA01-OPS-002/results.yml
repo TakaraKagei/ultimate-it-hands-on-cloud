@@ -1,0 +1,31 @@
+# CA01-OPS-002 の結果（この教材を作ったアカウントで、2026-12-24 に測った値）
+traffic:                          # traffic.py：1秒に約5件（一覧 70%・注文 30%）
+  checkout_per_minute: 90
+  baseline_p95_ms: {products: 85, checkout: 185}
+
+fast_burn:                        # 決済の 30% を失敗させた（FAULT_RATE=0.3）
+  short_alarm_seconds: 115        # 5分の窓のアラームが鳴るまで
+  long_alarm_seconds: 173         # 1時間の窓。API を作ったばかりで、窓の中の件数が少なかったため早かった
+  page_seconds: 180               # 両方そろって、起こすアラーム（複合アラーム）が鳴るまで
+  ok_seconds: 300                 # 直してから、起こすアラームが止まるまで（5分の窓が戻ったとき）
+  long_ok_seconds: 2872           # 直してから、1時間の窓のアラームが止まるまで（約48分）
+
+latency:                          # すべての応答を 1.2秒遅くした（SLOW_MS=1200）
+  alarm_seconds: 83               # 商品の一覧の p95 のアラームが鳴るまで
+  ok_seconds: 322
+  p95_ms: {products: 1349, checkout: 1388}
+  side_effect: 遅くしただけで、503 が出た（一覧 45件・注文 18件／10分）。Lambda の同時実行数が、このアカウントの上限 10 に張り付き、あふれた呼び出しを API Gateway が 503 で返した
+  where_seen: 503 は Lambda のログには残らず、API Gateway のアクセスログにだけ残った
+
+xray:
+  slow_traces_5min: 1211          # filter：service("uitho-kodama-api") AND duration > 1
+
+logs_insights:
+  query: filter level = "ERROR" | stats count(*) as n by release, coupon, error | sort n desc
+  result: PaymentError がクーポンに関係なく出ていた（クーポンなし 166・SUMMER 90・WELCOME 25）。決済サービスの問題で、新しい版の問題ではない
+
+observations:
+  - 短い窓だけのアラームは、前の実験の失敗が5分の窓に残っていて、一度鳴ってすぐ戻った。起こすのは、両方そろったときだけにしてよかった
+  - 直したあと、1時間の窓のアラームは鳴り続けた。短い窓が戻ったので、起こすアラームはすぐ止まった
+  - 遅さは、同時実行数の上限を通して、失敗（503）に変わる。待ち時間と失敗は、別々ではない
+  - HTTP API のルートごとのメトリクスの次元は Route ではなく Method と Resource だった。思い込みで書かず、list-metrics で確かめる

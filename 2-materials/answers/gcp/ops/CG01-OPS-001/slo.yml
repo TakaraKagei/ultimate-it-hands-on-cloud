@@ -1,0 +1,58 @@
+# こだまEC の SLO と見張り方の設計（CG01-OPS-001）
+service: kodama-ec
+
+user_journeys:                    # お客さまがすること。大事な順
+  - checkout                      # 注文する（売上に直結する）
+  - browse                        # 商品の一覧を見る
+
+slis:                             # よい件数 ÷ 全部の件数 で測る
+  checkout_availability:
+    good: POST /checkout の応答のうち、5xx でないもの（4xx はお客さまの入力の誤りなので、よい件数に入れる）
+    total: POST /checkout の応答すべて
+    measured_at: Cloud Run のリクエストのログ（API の入口で記録される）。お客さまに近い所で測る
+  products_latency:
+    good: GET /products の応答のうち、800ms 以内に返ったもの
+    total: GET /products の応答すべて
+    measured_at: Cloud Run のリクエストのログ
+
+slos:
+  checkout_availability: {target: 0.995, window_days: 28}
+  products_latency: {target: 0.95, window_days: 28}
+
+error_budget:
+  checkout_full_outage_minutes: 201.6   # (1 - 0.995) × 28日 × 24時間 × 60分
+  checkout_requests_28d: 2016000        # ふだん 1分に約50件 × 28日
+  checkout_bad_allowed_28d: 10080       # その 0.5%
+
+alerts:
+  - name: checkout_fast_burn
+    burn_rate: 14.4               # 1時間で、28日分の予算の 2% を使う速さ
+    long_window: 1h
+    short_window: 5m
+    action: page                  # すぐに人を起こす
+  - name: checkout_slow_burn
+    burn_rate: 6                  # 6時間で、予算の 5% を使う速さ
+    long_window: 6h
+    short_window: 30m
+    action: page
+  - name: products_latency
+    condition: GET /products の p95 が 5分続けて 800ms を超えた
+    action: ticket                # 起こさず、次の朝に見る
+
+not_alerting:                     # 見張るが、人を起こさないもの
+  - metric: cpu_utilization
+    why: CPU が高くても、お客さまが困っているとは限らない。困っていれば、失敗の割合と待ち時間に表れる
+  - metric: single_5xx
+    why: 1件の失敗で起こすと、毎晩起こされる。予算の中の失敗は、許すと決めた失敗
+
+budget_policy:                    # 予算を使ったときに、どうするかの約束（店長と決める）
+  - when: 28日の予算の 50% を使った
+    do: 新しい機能を出すのを止め、直すことを先にする
+  - when: セールの1週間前から終わりまで
+    do: 新しい版を出すのは、昼の、遠野さんが見ていられる時間だけ。出したら30分は様子を見る
+
+dashboard:                        # 何か起きたとき、最初に見る画面
+  - 注文の件数と失敗の割合
+  - 注文・商品の一覧の p95
+  - アラームの状態
+  - 失敗の内訳（版・クーポン・エラーの種類）

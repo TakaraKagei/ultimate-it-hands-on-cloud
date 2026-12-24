@@ -1,0 +1,9 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-OPS-003-H2
+lesson: CA01-OPS-003
+target: aws/11-ops/03-incident
+solution: 2-materials/answers/aws/ops/CA01-OPS-003
+files:
+  - runbook.md
+  - postmortem.md
+  - results.yml

@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-OPS-002-H2
+lesson: CG01-OPS-002
+target: gcp/11-ops/02-monitoring
+solution: 2-materials/answers/gcp/ops/CG01-OPS-002
+files:
+  - traffic.py
+  - results.yml

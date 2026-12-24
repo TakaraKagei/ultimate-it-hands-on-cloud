@@ -2,7 +2,7 @@
 
 Google Cloudコースでは、架空のクラウドインテグレーター「そらまど技研」の新人エンジニアとして、章ごとに違うお客さまの案件を担当します。どの案件も、**要件を聞いて設計し、Google Cloudで一から組み立て、動かし続けて片付ける**ところまで行います。
 
-- 必須コース：約106時間
+- 必須コース：約114時間
 - 任意レッスン：約0時間
 
 !!! warning "本物のクラウドを使います"
@@ -35,6 +35,7 @@ flowchart LR
 | [08 機械学習](08-ml/index.md) | こもれび珈琲チェーン 需要予測 | ベースラインと評価、BigQuery ML、Vertex AIの学習・Model Registry・バッチ予測、見張りとVertex AI Pipelines |
 | [09 生成AI](09-genai/index.md) | ほしぞら会計事務所 社内規程Q&A | 要件と評価の質問、分け方、BigQueryのVECTOR_SEARCH・Geminiで検索と回答、評価と構造化出力 |
 | [10 Kubernetes](10-k8s/index.md) | シフトくん マルチテナントAPI | テナントの分け方、名前空間・NetworkPolicy・ResourceQuota、GKE Autopilot・Workload Identity・Gateway、HPAとローリング更新 |
+| [11 監視と障害対応](11-ops/index.md) | こだまEC 夏のセール | SLOとエラーバジェット、Cloud MonitoringのSLO・燃え方のアラート・稼働時間チェック、ランブックとポストモーテム |
 
 ほかの章は、順に公開していきます（予定は [カリキュラム](https://github.com/TakaraKagei/ultimate-it-hands-on-cloud/blob/main/3-documents/CLOUD_CURRICULUM.md)）。
 

@@ -1,0 +1,9 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-OPS-003-H2
+lesson: CG01-OPS-003
+target: gcp/11-ops/03-incident
+solution: 2-materials/answers/gcp/ops/CG01-OPS-003
+files:
+  - runbook.md
+  - postmortem.md
+  - results.yml

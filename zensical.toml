@@ -85,6 +85,12 @@ nav = [
       "aws/10-k8s/02-eks.md",
       "aws/10-k8s/03-ops.md",
     ] },
+    { "11 監視と障害対応（OPS）" = [
+      "aws/11-ops/index.md",
+      "aws/11-ops/01-requirements.md",
+      "aws/11-ops/02-cloudwatch.md",
+      "aws/11-ops/03-incident.md",
+    ] },
   ] },
   { "Google Cloudコース" = [
     "gcp/index.md",
@@ -157,6 +163,12 @@ nav = [
       "gcp/10-k8s/01-requirements.md",
       "gcp/10-k8s/02-gke.md",
       "gcp/10-k8s/03-ops.md",
+    ] },
+    { "11 監視と障害対応（OPS）" = [
+      "gcp/11-ops/index.md",
+      "gcp/11-ops/01-requirements.md",
+      "gcp/11-ops/02-monitoring.md",
+      "gcp/11-ops/03-incident.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

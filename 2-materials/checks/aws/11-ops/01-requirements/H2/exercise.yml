@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-OPS-001-H2
+lesson: CA01-OPS-001
+target: aws/11-ops/01-requirements
+solution: 2-materials/answers/aws/ops/CA01-OPS-001
+files:
+  - budget.py
