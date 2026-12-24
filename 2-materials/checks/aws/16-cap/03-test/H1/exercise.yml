@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-CAP-003-H1
+lesson: CA01-CAP-003
+target: aws/16-cap/03-test
+solution: 2-materials/answers/aws/cap/CA01-CAP-003
+files:
+  - loadtest.py

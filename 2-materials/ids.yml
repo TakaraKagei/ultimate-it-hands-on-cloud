@@ -87,6 +87,10 @@ lessons:
   CA01-DR-003: 2-materials/lessons/aws/14-dr/03-drill.md
   CA01-COST-001: 2-materials/lessons/aws/15-cost/01-billing.md
   CA01-COST-002: 2-materials/lessons/aws/15-cost/02-waste.md
+  CA01-CAP-001: 2-materials/lessons/aws/16-cap/01-proposal.md
+  CA01-CAP-002: 2-materials/lessons/aws/16-cap/02-build.md
+  CA01-CAP-003: 2-materials/lessons/aws/16-cap/03-test.md
+  CA01-CAP-004: 2-materials/lessons/aws/16-cap/04-delivery.md
   CG01-GENAI-001: 2-materials/lessons/gcp/09-genai/01-requirements.md
   CG01-GENAI-002: 2-materials/lessons/gcp/09-genai/02-vertex.md
   CG01-GENAI-003: 2-materials/lessons/gcp/09-genai/03-eval.md
@@ -109,6 +113,10 @@ lessons:
   CG01-DR-003: 2-materials/lessons/gcp/14-dr/03-drill.md
   CG01-COST-001: 2-materials/lessons/gcp/15-cost/01-billing.md
   CG01-COST-002: 2-materials/lessons/gcp/15-cost/02-waste.md
+  CG01-CAP-001: 2-materials/lessons/gcp/16-cap/01-proposal.md
+  CG01-CAP-002: 2-materials/lessons/gcp/16-cap/02-build.md
+  CG01-CAP-003: 2-materials/lessons/gcp/16-cap/03-test.md
+  CG01-CAP-004: 2-materials/lessons/gcp/16-cap/04-delivery.md
 
 renamed:  # 2026-12-23 AWS コースと Google Cloud コースに分けた
   C01-START-001: [CA01-START-001, CG01-START-001]

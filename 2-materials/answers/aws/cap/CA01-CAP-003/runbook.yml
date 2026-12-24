@@ -1,0 +1,56 @@
+# あおば市 粗大ごみ予約：運用の手順書（模範解答）
+system: aoba-sodai
+contacts:
+  first: "ごみ減量課の当番（平日 8:30〜17:15）"
+  second: "保守の業者（契約の窓口）"
+
+alarms:                            # monitor.tf のアラームごとに、見ること・すること
+  - name: uitho-aoba-api-5xx
+    means: "サーバーの誤り（5xx）が5分で5回以上"
+    first_check: ["API のアクセスログ（/aws/apigateway/uitho-aoba）の error を見る", "直前に変更（terraform apply・手での変更）がなかったか"]
+    actions: ["terraform plan で、コードと違うところがないか見る。あれば terraform apply で戻す", "直らなければ、1つ前のコミットに戻して apply する"]
+    escalate_after_min: 30
+  - name: uitho-aoba-api-p95
+    means: "95% の応答が1秒を超えた状態が15分続いた"
+    first_check: ["Lambda の Duration と、DynamoDB の SuccessfulRequestLatency", "月曜9時の山かどうか"]
+    actions: ["山なら様子を見る。山でなければ、直前の変更を戻す"]
+    escalate_after_min: 30
+  - name: uitho-aoba-fn-errors
+    means: "関数が誤りで終わった"
+    first_check: ["関数のログ（/aws/lambda/uitho-aoba）の [ERROR] を見る"]
+    actions: ["TransactionConflict が続いたなら、同じ枠が混んでいる。503 を返しているので、利用者は送り直せる", "それ以外は 5xx と同じ"]
+    escalate_after_min: 30
+  - name: uitho-aoba-fn-throttles
+    means: "同時実行の上限で、関数が断られた（API は 503 を返す）"
+    first_check: ["Lambda の ConcurrentExecutions の最大", "アカウントの同時実行の上限（Service Quotas）"]
+    actions: ["上限が足りなければ、引き上げを申請する（数日かかることがある）"]
+    escalate_after_min: 15
+
+load_test:                          # 2026-12-25 に loadtest.py で測った
+  first_try: {workers: 20, result: "503 が245件（Lambda が上限10で断られた）。TransactionConflict の 500 が1件"}
+  fixes: ["TransactionConflict はやり直す（最大8回）。続いたら 503 で送り直してもらう", "先に枠を読み、いっぱいなら書かない", "試験は上限の中（同時に8本）で行い、上限は稼働の前に引き上げる"]
+  rush: {n: 100, workers: 8, accepted: 40, rejected_full: 60, errors: 0}
+  peak: {rps: 20, seconds: 30, ok: 600, p95_ms: 141}
+
+failure_tests:
+  - what: "関数の設定を手で変えた（表の名前を、ない名前に）"
+    detected_after_s: 95             # api-5xx が ALARM になるまで
+    found_by: "terraform plan（exit 2、TABLE の違いが出た）"
+    recovered_after_s: 11            # terraform apply で戻すまで
+    back_to_ok_after_s: 274          # アラームが OK に戻るまで
+  - what: "データを、PITR で別の表に戻した"
+    restore_minutes: 4.1
+    result: "元の表と同じ167件"
+
+procedures:
+  weekly_slots: "毎週金曜に ops/seed_slots.py --start <翌週の月曜>。すでにある枠は上書きしない"
+  restore: ["aws dynamodb restore-table-to-point-in-time で、戻したい時刻の新しい表を作る（約4分）", "件数と中身を確かめる",
+            "関数の TABLE を新しい表に変える（terraform の変数）か、必要な項目だけ元の表に書き戻す"]
+  change: ["コードを変えたら、terraform plan を2人で見る", "月曜の8時〜10時は変えない"]
+  cost_check: "毎月はじめに、Cost Explorer でタグ system=aoba-sodai の費用を見る（予算は月5,000円）"
+
+pre_launch:                         # 稼働の前に、市と保守の業者がすること
+  - "Lambda の同時実行の上限（いまは10）を引き上げる申請"
+  - "SNS のトピック uitho-aoba-alarm に、当番のメールを登録する"
+  - "AWS Budgets で、月5,000円の予算と知らせを作る"
+  - "コスト配分タグ system を有効にする"

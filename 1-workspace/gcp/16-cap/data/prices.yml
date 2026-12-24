@@ -1,0 +1,13 @@
+# 東京（asia-northeast1）の単価（ドル）。2026-12-25 に Cloud Billing のカタログの API で確かめた
+# 無料枠（Cloud Run・Firestore・Logging）は、ここでは入れない（見積もりは高めに出る）
+run_request: 0.0000004               # 1回（Cloud Run のリクエスト）
+run_vcpu_second: 0.000024            # 1 vCPU 秒（リクエストのときだけ課金）
+run_gib_second: 0.0000025            # 1 GiB 秒（同上）
+firestore_read: 0.00000038           # 1回の読み取り（Standard）
+firestore_write: 0.00000115          # 1回の書き込み
+firestore_delete: 0.00000013         # 1回の削除
+firestore_storage_gib_month: 0.115
+firestore_pitr_gib_month: 0.115
+logs_ingest_gib: 0.50                # 50GiB を超えた分
+alert_policy_month: 0.0              # アラートのポリシーそのもの（2026-12 時点のカタログに、項目なし）
+yen_per_usd: 150

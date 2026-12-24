@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-CAP-002-H1
+lesson: CA01-CAP-002
+target: aws/16-cap/02-build
+solution: 2-materials/answers/aws/cap/CA01-CAP-002
+files:
+  - src/app.py

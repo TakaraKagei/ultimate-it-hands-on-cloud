@@ -1,0 +1,26 @@
+# 2026-12-25 に確かめた結果（CG01-CAP-002・CG01-CAP-003）
+apply:
+  first: "149秒で失敗。外からの確認（uptime）が「A host name should not contain '/'」。cloudfunctions.net の URL は後ろに関数の名前が付く → run.app の URL（service_config.uri）に直した"
+  second: {resources_added: 2, seconds: 11}
+seed: "枠を25個入れた。2回目は0個（上書きしない）。手元から動かすときは GOOGLE_OAUTH_ACCESS_TOKEN を使った"
+api_checks: "201 で予約、200（見る）、403（番号違い）、200（取り消し）、409（もう取り消した）、404（ない受付番号）、409（枠のない日）"
+load_test:
+  run1: {workers: 8, result: "rush 201:40 409:47 503:13 / peak 200:600 p95 370ms"}
+  run2: {workers: 20, result: "rush 201:40 409:31 503:29 / peak 200:200 p95 129ms"}
+  run1_503: "ログ（stderr）に event=busy error=ValueError。トランザクションが5回やり直しても通らなかった"
+  run3: {workers: 8, result: "rush 201:40 409:60 / peak 200:600 p95 179ms / problems なし"}
+  run4: {workers: 20, result: "rush 201:40 409:60 p95 1002ms / peak 200:200 p95 132ms / problems なし"}
+failure_test:
+  broke: "gcloud run services update --update-env-vars DATABASE=uitho-aoba-missing（9秒で新しいリビジョン）"
+  responses: "500 が続いた"
+  alert_notified_after_s: 418        # 試験のために一時的に付けた Pub/Sub の通知チャネルで受けた
+  plan_exit: 2                        # DATABASE の違いと、手で付けた通知チャネルの違いが出た
+  apply_restore_s: 41
+pitr_clone: {minutes: 11.7, snapshot: "10分前", source_reservations: 161, restored_reservations: 81, slots: 25}
+destroy: {resources: 21, seconds: 35}
+after_destroy:
+  - "clone で作ったデータベースは Terraform の外なので、先に gcloud で消した"
+  - "関数のビルドが作った Artifact Registry のリポジトリ gcf-artifacts が残った → 消した"
+  - "ログのバケットは DELETE_REQUESTED（7日たつと消える）"
+  - "Cloud Asset Inventory に、前の章で消したシークレットのバージョンが出た（一覧には反映が遅れることがある）。gcloud secrets list では0件"
+leftovers_after_destroy: "サービスアカウント・アラートのポリシー・通知チャネル・Pub/Sub・データベース（uitho-aoba）とも0件"

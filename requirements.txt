@@ -11,3 +11,5 @@ moto[s3,sqs,dynamodb]==5.2.7
 pillow==13.0.0
 # PostgreSQL に手元からつなぐ（14章）
 pg8000==1.31.8
+# Firestore に手元から枠を入れる（16章）
+google-cloud-firestore==2.34.3

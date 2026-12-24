@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-CAP-004-H1
+lesson: CA01-CAP-004
+target: aws/16-cap/04-delivery
+solution: 2-materials/answers/aws/cap/CA01-CAP-004
+files:
+  - delivery.yml

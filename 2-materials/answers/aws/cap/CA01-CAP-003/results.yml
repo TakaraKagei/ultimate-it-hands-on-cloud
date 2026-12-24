@@ -1,0 +1,21 @@
+# 2026-12-25 に確かめた結果（CA01-CAP-002・CA01-CAP-003）
+apply: {resources: 19, seconds: 26}
+api_checks:
+  first_reserve: "500。ValidationException：Attribute name is a reserved keyword; reserved keyword: capacity → #cap に直した"
+  after_fix: "201 で予約、409（日付がない）、403（番号違い）、200（取り消し）、409（もう取り消した）、404（ない受付番号）"
+load_test:
+  run1: {workers: 20, views: 300, result: "rush 201:21 500:1 503:78 / views 200:124 429:9 503:167。Lambda Throttles 245、ConcurrentExecutions の最大10、アカウントの上限10"}
+  run1_500: "TransactionCanceledException [TransactionConflict, None]"
+  run2: {workers: 8, result: "rush 201:40 409:59 500:1（やり直しが6回で尽きた）/ peak 200:600 p95 142ms"}
+  run3: {workers: 8, result: "rush 201:40 409:60 / peak 200:600 p95 141ms / problems なし"}
+  run4: {workers: 8, result: "rush 201:40 409:60 / peak 200:199 503:1（Lambda が上限で断られた）"}
+failure_test:
+  broke: "update-function-configuration で TABLE を uitho-aoba-missing に"
+  api_5xx_alarm_after_s: 95
+  plan_exit: 2
+  apply_restore_s: 11
+  alarm_ok_after_s: 274
+pitr_restore: {seconds: 243, source_count: 167, restored_count: 167}
+tagging_api: "lesson=16-cap で12件（IAM のロールは出てこない）"
+destroy: {resources: 19, seconds: 19}
+leftovers_after_destroy: "{}（終了コード 0）。DynamoDB の表・ロググループも0件"

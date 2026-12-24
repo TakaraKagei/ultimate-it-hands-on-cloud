@@ -1,0 +1,31 @@
+# あおば市 粗大ごみ予約：納品の点検と引き継ぎ（模範解答・Google Cloud）
+deliverables:                       # RFP の「5. 納めてほしいもの」と、その証拠
+  - {rfp: 1, what: "要件定義書と構成の提案", files: ["01-proposal/proposal.yml", "01-proposal/estimate.py"]}
+  - {rfp: 2, what: "動くシステムと、構成のコード", files: ["02-build/infra/", "02-build/src/main.py", "02-build/ops/seed_slots.py"]}
+  - {rfp: 3, what: "試験の結果（負荷・障害）", files: ["03-test/loadtest.py", "03-test/runbook.yml"]}
+  - {rfp: 4, what: "運用の手順書", files: ["03-test/runbook.yml"]}
+  - {rfp: 5, what: "引き継ぎの資料", files: ["04-delivery/delivery.yml"]}
+
+acceptance:                         # 要件ごとに、何で確かめたか
+  - {req: "枠の40件を超えない", evidence: "loadtest.py rush：100件を同時に送り、201 が40件・409 が60件（20本でも同じ）", ok: true}
+  - {req: "95% が1秒以内", evidence: "loadtest.py peak：毎秒20件を30秒、p95 179ms", ok: true}
+  - {req: "前の日の状態まで戻せる", evidence: "PITR（7日）から clone で別のデータベースに戻し、件数を比べた", ok: true}
+  - {req: "アクセスの記録を1年", evidence: "ログのバケット uitho-aoba の保存期間 365日と、シンク（Terraform）", ok: true}
+  - {req: "月5,000円まで", evidence: "見積もり 約35円。稼働後は請求のレポートで毎月確かめる", ok: true}
+  - {req: "名前・住所・電話番号を持たない", evidence: "文書の項目は date・area・items・status・code_hash・created_at だけ", ok: true}
+  - {req: "構成はすべてコード", evidence: "terraform plan の差分なしで、手での変更がないことを確かめる", ok: true}
+  - {req: "止まってよいのは月3.6時間まで", evidence: "まだ測れない。稼働後に外からの確認（uptime）の結果で毎月確かめる", ok: false}
+
+open_items:                         # 納品の時点で、まだ終わっていないこと（隠さずに書く）
+  - "アラートの知らせる先（メール）が未登録。市の当番のアドレスが決まったら付ける"
+  - "可用性（99.5%）は、稼働後に測る"
+  - "プログラムでの買い占めへの対策（住民の確かめ）は、画面の業者と決める"
+
+handover:
+  give: ["Git のリポジトリ（コードと手順書）", "Terraform の状態を置く Cloud Storage バケットの場所", "アラートのポリシーの名前"]
+  never_give: ["サービスアカウントのキー", "個人のパスワード"]   # 権限は、市の Google グループに IAM のロールで渡す
+  walkthrough: "市の担当者と、障害の試験（設定を壊して、アラートから戻すまで）を一緒に行う"
+
+cleanup:                            # この教材では、確かめたら全部消す
+  order: ["terraform destroy", "clone で作ったデータベースを消す", "leftovers.py --label lesson=16-cap で0件を確かめる", "請求のレポートで、翌日に費用が出ていないか見る"]
+  keep: []                           # 本当の案件では、契約で決めたもの（ログ・バックアップ）を残す

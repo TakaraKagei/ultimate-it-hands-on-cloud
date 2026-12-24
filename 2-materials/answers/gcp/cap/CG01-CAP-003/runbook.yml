@@ -1,0 +1,56 @@
+# あおば市 粗大ごみ予約：運用の手順書（模範解答・Google Cloud）
+system: aoba-sodai
+contacts:
+  first: "ごみ減量課の当番（平日 8:30〜17:15）"
+  second: "保守の業者（契約の窓口）"
+
+alarms:                            # monitor.tf のアラートのポリシーごとに、見ること・すること
+  - name: "uitho-aoba 5xx"
+    means: "サーバーの誤り（5xx）が5分で5回以上"
+    first_check: ["ログ エクスプローラで、サービス uitho-aoba の stderr を見る", "直前に変更（terraform apply・手での変更）がなかったか"]
+    actions: ["terraform plan で、コードと違うところがないか見る。あれば terraform apply で戻す", "直らなければ、1つ前のコミットに戻して apply する"]
+    escalate_after_min: 30
+  - name: "uitho-aoba p95"
+    means: "95% の応答が1秒を超えた状態が15分続いた"
+    first_check: ["Cloud Run の request_latencies と、インスタンスの数", "月曜9時の山かどうか"]
+    actions: ["山なら様子を見る。台数が最大（10）に張り付いていれば、最大を上げる", "山でなければ、直前の変更を戻す"]
+    escalate_after_min: 30
+  - name: "uitho-aoba uptime"
+    means: "外からの確認（5分ごと）が10分続けて失敗"
+    first_check: ["Google Cloud の Service Health", "関数の URL を手で開いてみる"]
+    actions: ["関数が消えていたり、allUsers の run.invoker が外れていたりしたら terraform apply で戻す"]
+    escalate_after_min: 15
+  - name: "busy（ログの event=busy）"
+    means: "同じ枠の取り合いで、やり直しても通らず 503 を返した"
+    first_check: ["ログで event=retry と event=busy の数を見る"]
+    actions: ["少しなら様子を見る（利用者は送り直せる）", "多いなら、やり直しの回数（MAX_TRIES）か待ち時間を見直す"]
+    escalate_after_min: 60
+
+load_test:                          # 2026-12-25 に loadtest.py で測った
+  first_try: {workers: 8, result: "503 が13件（20本で29件）。トランザクションが5回やり直しても通らず（ValueError）、busy を返した"}
+  fixes: ["先に枠を読み、いっぱいなら書かない", "トランザクションの5回に加えて、外側で少し待ってから最大6回やり直す"]
+  rush: {n: 100, workers: 8, accepted: 40, rejected_full: 60, errors: 0}
+  rush_20_workers: {accepted: 40, rejected_full: 60, errors: 0, p95_ms: 1002}
+  peak: {rps: 20, seconds: 30, ok: 600, p95_ms: 179}
+
+failure_tests:
+  - what: "Cloud Run の環境変数を手で変えた（データベースの名前を、ない名前に）"
+    detected_after_s: 418            # 5xx のアラートの知らせ（Pub/Sub）が届くまで
+    found_by: "terraform plan（exit 2、DATABASE の違いが出た）"
+    recovered_after_s: 41            # terraform apply で戻すまで（新しいリビジョンを作る）
+  - what: "データを、PITR で別のデータベースに戻した（clone）"
+    restore_minutes: 11.7
+    result: "戻した時刻（10分前）までの予約81件。その後に入った80件は入らない（元は161件）。時刻の状態に戻ることを確かめた"
+
+procedures:
+  weekly_slots: "毎週金曜に ops/seed_slots.py --start <翌週の月曜>。すでにある枠は上書きしない"
+  restore: ["gcloud firestore databases clone で、戻したい時刻（7日以内・分単位）の新しいデータベースを作る", "件数と中身を確かめる",
+            "関数の DATABASE を新しいデータベースに変える（terraform の変数）か、必要な文書だけ元に書き戻す"]
+  change: ["コードを変えたら、terraform plan を2人で見る", "月曜の8時〜10時は変えない"]
+  cost_check: "毎月はじめに、請求のレポートでラベル system=aoba-sodai の費用を見る（予算は月5,000円）"
+
+pre_launch:                         # 稼働の前に、市と保守の業者がすること
+  - "アラートのポリシーに、当番のメールの通知チャネルを付ける（いまは知らせる先がない）"
+  - "Cloud Run の同時実行（1台80件・最大10台）で足りるか、本番の前にもう一度 peak を測る"
+  - "Cloud Billing の予算で、月5,000円の予算と知らせを作る"
+  - "Firestore の削除の保護（delete_protection_state）を有効にする"

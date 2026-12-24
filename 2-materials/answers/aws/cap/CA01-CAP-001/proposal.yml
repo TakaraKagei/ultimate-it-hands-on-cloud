@@ -1,0 +1,75 @@
+# あおば市 粗大ごみ収集のオンライン予約：要件定義と提案（模範解答）
+requirements:
+  functional:
+    - {id: F1, what: "空きを見る（日付ごとに、5地区の残りの枠）", accept: "GET /slots?date= が5地区の残りを返す"}
+    - {id: F2, what: "予約する（日付・地区・品目の数1〜5）", accept: "201 で受付番号と取り消しの番号。満杯なら 409"}
+    - {id: F3, what: "予約を見る（受付番号）", accept: "GET /reservations/{id} が日付・地区・状態を返す"}
+    - {id: F4, what: "取り消す（受付番号と取り消しの番号）", accept: "番号が合えば取り消し、枠を1つ戻す。違えば 403"}
+  non_functional:
+    capacity_per_slot: 40          # 1つの日付・地区の枠。どんなに混んでも超えない
+    latency_p95_ms: 1000
+    availability_percent: 99.5
+    peak_rps: 20
+    rpo_hours: 24
+    log_retention_days: 365
+    budget_yen_per_month: 5000
+    store_personal_data: false     # 名前・住所・電話番号は持たない
+    iac: true
+
+estimate_inputs:                   # 見積もりの前提（estimate.py が使う）
+  traffic:
+    reservations: 5633             # (月曜の600件 + 1日100件×7日) × 52週 ÷ 12か月
+    views_per_reservation: 5
+    lookups: 2000
+    cancels: 300
+  lambda: {memory_mb: 256, avg_ms: 120}
+  dynamodb:
+    wru_per_reserve: 4             # トランザクションで2つの項目を書く（1項目2ユニット）
+    wru_per_cancel: 4
+    rru_per_view: 1                # 5地区を1回のクエリで（強い整合性、4KB以下）
+    rru_per_lookup: 0.5            # 結果整合性の読み込み
+  logs: {kb_per_request: 2, retention_months: 12}
+  alarms: 4
+
+options:
+  - name: serverless
+    what: "API Gateway（HTTP API）＋ Lambda ＋ DynamoDB（オンデマンド）"
+    monthly_yen: 90                # estimate.py の結果（約86円）を丸めた
+    good: ["使った分だけ払う。ふだんはほぼ0円", "サーバーの面倒を見なくてよい", "月曜の山に合わせて広がる"]
+    bad: ["Lambda の同時実行の上限に気をつける", "DynamoDB の作りを、使い方に合わせて決める必要がある"]
+  - name: containers
+    what: "ALB ＋ ECS Fargate ＋ RDS for PostgreSQL（db.t4g.micro）"
+    monthly_yen: 9300              # ALB 約2,700円・Fargate 2タスク 約3,400円・RDS（ストレージ20GB込み）約3,200円。1日中動かす
+    good: ["SQL で集計しやすい", "ほかの業者になじみがある"]
+    bad: ["1日中動かすので、予算を超える", "パッチや台数の面倒を見る"]
+choice: serverless
+why: "予算（月5,000円）に収まり、月曜9時の山にも広がって応える。データの形が単純（日付・地区ごとの枠と予約）なので、DynamoDB の条件付きの書き込みで、枠を超えない仕組みが作れる"
+
+architecture:
+  - "API Gateway HTTP API：ルート4つ。全体で毎秒50件・瞬間100件までに絞る（いたずらで費用が増えないように）"
+  - "Lambda（Python、arm64、256MB）：1つの関数で4つのルート"
+  - "DynamoDB（オンデマンド）：枠の項目と予約の項目を1つの表に。予約は、枠の数を増やすことと一緒にトランザクションで書く（枠の数が40未満のときだけ）"
+  - "DynamoDB の PITR：35日まで、どの時点にも戻せる（RPO 1日を満たす）"
+  - "CloudWatch：ログを365日。5xx・遅さ・Lambda のエラー・絞られた数のアラーム"
+  - "Terraform：すべての構成。default_tags で project・system を付ける"
+
+risks:
+  - {risk: "新しいアカウントでは、Lambda の同時実行の上限が小さいことがある（このコースのアカウントは10）", likelihood: medium, impact: high,
+     mitigation: "山は毎秒20件×0.12秒＝同時に約3。上限を確かめ、足りなければ引き上げを申請する。負荷試験で確かめる"}
+  - {risk: "月曜9時に、枠を超えて受け付けてしまう", likelihood: low, impact: high,
+     mitigation: "条件付きのトランザクションで書く。同じ枠に100件を同時に送る試験で、ちょうど40件だけ通ることを確かめる"}
+  - {risk: "プログラムで枠を買い占められる", likelihood: medium, impact: medium,
+     mitigation: "今回は全体の絞りだけ。住民の確かめ（市の台帳との結びつけ）は、画面の業者と決める。WAF は費用と合わせて次の段階で"}
+  - {risk: "東京のリージョン全体が止まる", likelihood: low, impact: medium,
+     mitigation: "止まってよい時間（月3.6時間）を超えることはまれ。PITR で戻せるので、リージョンをまたぐ作りにはしない（費用と見合わない）"}
+  - {risk: "引き継いだ市の担当者が、障害のときに動けない", likelihood: medium, impact: medium,
+     mitigation: "手順書と、障害の試験をいっしょに行う（レッスン03）"}
+
+out_of_scope: ["市民の画面", "住民の台帳との結びつけ", "予約の通知（メール・SMS）", "職員の管理画面"]
+assumptions: ["画面の業者は、APIの仕様（4つのルート）に合わせて作る", "枠は、市の職員が毎週金曜に翌週分を入れる（今回は入れるスクリプトを渡す）"]
+
+schedule:
+  - {when: "2028-01", what: "提案・要件の合意"}
+  - {when: "2028-02", what: "構築（レッスン02）"}
+  - {when: "2028-03", what: "負荷・障害の試験、手順書（レッスン03）"}
+  - {when: "2028-03末", what: "納品・引き継ぎ（レッスン04）"}

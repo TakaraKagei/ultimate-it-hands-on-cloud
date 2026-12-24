@@ -1,0 +1,13 @@
+# 東京（ap-northeast-1）の単価（ドル）。2026-12-25 に AWS Price List API で確かめた
+# 無料枠は、アカウントの状態で変わるので、ここでは入れない（見積もりは高めに出る）
+lambda_request: 0.0000002            # 1回（arm64）
+lambda_gb_second: 0.0000133334       # 1GB秒（arm64、最初の段階）
+http_api_request: 0.00000129         # 1回（HTTP API、最初の3億回）
+dynamodb_read_unit: 0.0000001425     # 1読み込みユニット（オンデマンド）
+dynamodb_write_unit: 0.000000715     # 1書き込みユニット（オンデマンド）
+dynamodb_storage_gb_month: 0.285     # 25GBまでは無料
+dynamodb_pitr_gb_month: 0.228
+logs_ingest_gb: 0.76
+logs_storage_gb_month: 0.033
+alarm_month: 0.10                    # 標準の分解能のアラーム1つ
+yen_per_usd: 150

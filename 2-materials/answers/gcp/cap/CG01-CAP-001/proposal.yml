@@ -1,0 +1,77 @@
+# あおば市 粗大ごみ収集のオンライン予約：要件定義と提案（模範解答）
+requirements:
+  functional:
+    - {id: F1, what: "空きを見る（日付ごとに、5地区の残りの枠）", accept: "GET /slots?date= が5地区の残りを返す"}
+    - {id: F2, what: "予約する（日付・地区・品目の数1〜5）", accept: "201 で受付番号と取り消しの番号。満杯なら 409"}
+    - {id: F3, what: "予約を見る（受付番号）", accept: "GET /reservations/{id} が日付・地区・状態を返す"}
+    - {id: F4, what: "取り消す（受付番号と取り消しの番号）", accept: "番号が合えば取り消し、枠を1つ戻す。違えば 403"}
+  non_functional:
+    capacity_per_slot: 40          # 1つの日付・地区の枠。どんなに混んでも超えない
+    latency_p95_ms: 1000
+    availability_percent: 99.5
+    peak_rps: 20
+    rpo_hours: 24
+    log_retention_days: 365
+    budget_yen_per_month: 5000
+    store_personal_data: false     # 名前・住所・電話番号は持たない
+    iac: true
+
+estimate_inputs:                   # 見積もりの前提（estimate.py が使う）
+  traffic:
+    reservations: 5633             # (月曜の600件 + 1日100件×7日) × 52週 ÷ 12か月
+    views_per_reservation: 5
+    lookups: 2000
+    cancels: 300
+  run: {vcpu: 1, memory_gib: 0.5, avg_ms: 120}
+  firestore:
+    reads_per_reserve: 2           # トランザクションで、枠と予約の文書を読む
+    writes_per_reserve: 2          # 枠の数を増やし、予約を作る
+    reads_per_view: 5              # 5地区の枠の文書
+    reads_per_lookup: 1
+    reads_per_cancel: 2
+    writes_per_cancel: 2           # 予約の状態を変え、枠の数を戻す
+  logs: {kb_per_request: 2}
+  alert_policies: 4
+
+options:
+  - name: serverless
+    what: "Cloud Run functions ＋ Firestore（ネイティブモード、名前付きのデータベース）"
+    monthly_yen: 40                # estimate.py の結果（約35円）を丸めた
+    good: ["使った分だけ払う。ふだんはほぼ0円", "サーバーの面倒を見なくてよい", "月曜の山に合わせて広がる"]
+    bad: ["最初の呼び出しが遅い（コールドスタート）", "Firestore の作りを、使い方に合わせて決める必要がある"]
+  - name: containers
+    what: "外部アプリケーションロードバランサ ＋ Cloud Run（最小1台）＋ Cloud SQL for PostgreSQL（db-f1-micro）"
+    monthly_yen: 8000              # ロードバランサ 約2,700円・Cloud Run 最小1台・Cloud SQL を1日中動かす（目安）
+    good: ["SQL で集計しやすい", "ほかの業者になじみがある"]
+    bad: ["1日中動かすので、予算を超える", "パッチや台数の面倒を見る"]
+choice: serverless
+why: "予算（月5,000円）に収まり、月曜9時の山にも広がって応える。データの形が単純（日付・地区ごとの枠と予約）なので、Firestore のトランザクションで、枠を超えない仕組みが作れる"
+
+architecture:
+  - "Cloud Run functions（Python、1 vCPU・512MiB）：1つの関数で4つのルート。最大10台（いたずらで費用が増えないように）"
+  - "Firestore（名前付きのデータベース）：枠の文書と予約の文書。予約は、枠の数を増やすことと一緒にトランザクションで書く（枠の数が40未満のときだけ）"
+  - "Firestore の PITR：7日まで、1分ごとの時点に戻せる（RPO 1日を満たす）"
+  - "Cloud Logging：ログのバケットを365日に。Cloud Monitoring で 5xx・遅さのアラートと、外からの稼働確認"
+  - "Terraform：すべての構成（関数のコードも Cloud Storage に置いて Terraform で出す）。default_labels で project・system を付ける"
+
+risks:
+  - {risk: "最大の台数を小さくしすぎると、月曜9時に断られる（429）", likelihood: medium, impact: high,
+     mitigation: "山は毎秒20件×0.12秒＝同時に約3。1台で同時に80件まで受けるように決めるので、最大10台で足りる。負荷試験で確かめる"}
+  - {risk: "月曜9時に、枠を超えて受け付けてしまう", likelihood: low, impact: high,
+     mitigation: "条件付きのトランザクションで書く。同じ枠に100件を同時に送る試験で、ちょうど40件だけ通ることを確かめる"}
+  - {risk: "プログラムで枠を買い占められる", likelihood: medium, impact: medium,
+     mitigation: "今回は最大の台数で絞るだけ。住民の確かめ（市の台帳との結びつけ）は、画面の業者と決める。Cloud Armor は費用と合わせて次の段階で"}
+  - {risk: "東京のリージョン全体が止まる", likelihood: low, impact: medium,
+     mitigation: "止まってよい時間（月3.6時間）を超えることはまれ。PITR で戻せるので、リージョンをまたぐ作りにはしない（費用と見合わない）"}
+  - {risk: "引き継いだ市の担当者が、障害のときに動けない", likelihood: medium, impact: medium,
+     mitigation: "手順書と、障害の試験をいっしょに行う（レッスン03）"}
+
+out_of_scope: ["市民の画面", "住民の台帳との結びつけ", "予約の通知（メール・SMS）", "職員の管理画面"]
+assumptions: ["画面の業者は、APIの仕様（4つのルート）に合わせて作る", "枠は、市の職員が毎週金曜に翌週分を入れる（今回は入れるスクリプトを渡す）",
+              "アラートのポリシーは2026年12月の時点で無料。2027年9月1日より前には課金を始めない予定（メトリクス1つにつき月$0.35。4つで多くても約210円）"]
+
+schedule:
+  - {when: "2028-01", what: "提案・要件の合意"}
+  - {when: "2028-02", what: "構築（レッスン02）"}
+  - {when: "2028-03", what: "負荷・障害の試験、手順書（レッスン03）"}
+  - {when: "2028-03末", what: "納品・引き継ぎ（レッスン04）"}
