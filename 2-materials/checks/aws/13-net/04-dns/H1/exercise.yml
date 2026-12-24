@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-NET-004-H1
+lesson: CA01-NET-004
+target: aws/13-net/04-dns
+solution: 2-materials/answers/aws/net/CA01-NET-004
+files:
+  - infra/dns.tf
+  - infra/vpc.tf

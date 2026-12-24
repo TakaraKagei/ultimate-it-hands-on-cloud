@@ -1,0 +1,26 @@
+# 2026-12-24 に東京リージョンで確かめた結果（CA01-NET-002）
+no_endpoints:                       # 出口もエンドポイントもない
+  s3_put_own: TIMEOUT
+  s3_get_own: TIMEOUT
+  s3_get_outside: TIMEOUT
+  sts: TIMEOUT
+  internet: TIMEOUT
+  route_table: [10.16.0.0/16 local]
+with_s3_gateway_endpoint:
+  s3_put_own: OK
+  s3_get_own: OK
+  s3_get_outside: AccessDenied      # IAM では許しているが、エンドポイントのポリシーが通さない
+  sts: TIMEOUT
+  internet: TIMEOUT
+  route_table: [10.16.0.0/16 local, "pl-…（S3 のアドレスの一覧） → vpce-…"]
+  laptop_get_own: AccessDenied      # 管理者でも、エンドポイントを通らないと読めない（明示的な Deny）
+  laptop_get_outside: OK
+with_sts_interface_endpoint:
+  create_seconds: 53
+  first_invoke_after_available: TIMEOUT   # 名前が切り替わるまで少しかかった
+  invoke_60s_later: OK
+  sts_address: 10.16.x.x            # VPC の中のアドレス
+  delete_seconds: 152
+  sts_address_after_delete: 公開のアドレス（つながらない）
+probe_note: S3 の名前は8つのアドレスを返し、1つ3秒ずつ待つと24秒かかった。1回を5秒で打ち切る
+teardown_seconds: 1387             # Lambda の口（ENI）が外れるのを待った

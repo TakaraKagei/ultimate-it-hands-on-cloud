@@ -1,0 +1,29 @@
+{
+  "VpnConnections": [
+    {
+      "VpnConnectionId": "vpn-0123456789abcdef0",
+      "State": "available",
+      "Type": "ipsec.1",
+      "Category": "VPN",
+      "VpnGatewayId": "vgw-0123456789abcdef0",
+      "CustomerGatewayId": "cgw-0123456789abcdef0",
+      "VgwTelemetry": [
+        {
+          "AcceptedRouteCount": 0,
+          "LastStatusChange": "2026-12-24T14:31:45+00:00",
+          "OutsideIpAddress": "203.0.113.10",
+          "Status": "DOWN",
+          "StatusMessage": "0 BGP ROUTES"
+        },
+        {
+          "AcceptedRouteCount": 1,
+          "LastStatusChange": "2026-12-24T14:31:57+00:00",
+          "OutsideIpAddress": "203.0.113.11",
+          "Status": "UP",
+          "StatusMessage": "1 BGP ROUTES"
+        }
+      ],
+      "Routes": []
+    }
+  ]
+}

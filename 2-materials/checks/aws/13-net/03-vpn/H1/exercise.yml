@@ -1,0 +1,10 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-NET-003-H1
+lesson: CA01-NET-003
+target: aws/13-net/03-vpn
+solution: 2-materials/answers/aws/net/CA01-NET-003
+files:
+  - infra/vpn.tf
+  - infra/aws.tf
+  - infra/gcp.tf
+  - infra/variables.tf

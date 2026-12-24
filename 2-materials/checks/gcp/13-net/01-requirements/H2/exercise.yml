@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-NET-001-H2
+lesson: CG01-NET-001
+target: gcp/13-net/01-requirements
+solution: 2-materials/answers/gcp/net/CG01-NET-001
+files:
+  - cidr_plan.py

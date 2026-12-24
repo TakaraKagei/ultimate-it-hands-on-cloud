@@ -246,6 +246,28 @@
 | ☆planのJSON | `terraform show -json`で出す、作る予定の設定。プログラムで読める | [作る前に止める：terraform planのレビューと直し方](../aws/12-sec/04-review.md) |
 | ☆Session Manager | 入口を開けずに、サーバーに入れるAWSの仕組み | [作る前に止める：terraform planのレビューと直し方](../aws/12-sec/04-review.md) |
 
+### 13 ネットワーク（NET）
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>CIDR | `10.16.0.0/16`のように、アドレスの範囲を「始まり/固定する桁の数」で書く書き方 | [ネットワークの設計：アドレスの計画・閉じたつなぎ方・名前](../aws/13-net/01-requirements.md) |
+| <span class="term-star">★</span>プライベートなアドレス | 社内やクラウドの中だけで使うアドレス（RFC 1918） | [ネットワークの設計：アドレスの計画・閉じたつなぎ方・名前](../aws/13-net/01-requirements.md) |
+| ☆Direct Connect | 専用の回線で、インターネットを通らずにAWSへつなぐ仕組み | [ネットワークの設計：アドレスの計画・閉じたつなぎ方・名前](../aws/13-net/01-requirements.md) |
+| ☆VPCエンドポイント | インターネットに出ずに、VPCからAWSのサービスを使う入口 | [ネットワークの設計：アドレスの計画・閉じたつなぎ方・名前](../aws/13-net/01-requirements.md) |
+| ☆プライベートホストゾーン | VPCの中だけで引ける名前を置く、Route 53の場所 | [ネットワークの設計：アドレスの計画・閉じたつなぎ方・名前](../aws/13-net/01-requirements.md) |
+| ☆ゲートウェイ型エンドポイント | ルート表の1行で、S3・DynamoDBへの道を作るエンドポイント（無料） | [インターネットを通らずにつなぐ：出口のないVPCとVPCエンドポイント](../aws/13-net/02-private-access.md) |
+| ☆インターフェース型エンドポイント | サブネットに口を置き、名前を内側のアドレスに向けるエンドポイント（PrivateLink） | [インターネットを通らずにつなぐ：出口のないVPCとVPCエンドポイント](../aws/13-net/02-private-access.md) |
+| ☆マネージドプレフィックスリスト | AWSが管理する、サービスのアドレスの一覧。セキュリティグループやルートで使える | [インターネットを通らずにつなぐ：出口のないVPCとVPCエンドポイント](../aws/13-net/02-private-access.md) |
+| <span class="term-star">★</span>サイト間VPN | 2つのネットワークの間に、暗号化した通り道（トンネル）を作る仕組み | [☆AWSとGoogle CloudをVPNでつなぐ：サイト間VPN・BGP・2本のトンネル](../aws/13-net/03-vpn.md) |
+| <span class="term-star">★</span>BGP | ネットワークどうしが、自分の範囲を教え合い、道を決める決まり | [☆AWSとGoogle CloudをVPNでつなぐ：サイト間VPN・BGP・2本のトンネル](../aws/13-net/03-vpn.md) |
+| ☆ASN | BGPで、それぞれのネットワークを見分ける番号。プライベートな番号は64512〜65534 | [☆AWSとGoogle CloudをVPNでつなぐ：サイト間VPN・BGP・2本のトンネル](../aws/13-net/03-vpn.md) |
+| ☆ルートの伝播 | BGPで教わった道を、AWSのルート表に自動で入れること | [☆AWSとGoogle CloudをVPNでつなぐ：サイト間VPN・BGP・2本のトンネル](../aws/13-net/03-vpn.md) |
+| ☆Cloud Router | Google CloudでBGPを話し、道を教え合う仕組み | [☆AWSとGoogle CloudをVPNでつなぐ：サイト間VPN・BGP・2本のトンネル](../aws/13-net/03-vpn.md) |
+| <span class="term-star">★</span>DNS | 名前からIPアドレスを調べる仕組み | [社内向けのDNS：プライベートホストゾーンと名前解決の流れ](../aws/13-net/04-dns.md) |
+| <span class="term-star">★</span>TTL | DNSの答えを覚えておいてよい秒数 | [社内向けのDNS：プライベートホストゾーンと名前解決の流れ](../aws/13-net/04-dns.md) |
+| ☆CNAME | 名前を、別の名前に向けるレコード | [社内向けのDNS：プライベートホストゾーンと名前解決の流れ](../aws/13-net/04-dns.md) |
+| ☆Route 53 Resolver | VPCの中の名前解決をする仕組み。社内のDNSとつなぐ口（エンドポイント）も作れる | [社内向けのDNS：プライベートホストゾーンと名前解決の流れ](../aws/13-net/04-dns.md) |
+
 ## Google Cloudコース
 
 ### 00 クラウド特化の始め方
@@ -485,3 +507,25 @@
 | ☆planのJSON | `terraform show -json`で出す、作る予定の設定。プログラムで読める | [作る前に止める：terraform planのレビューと直し方](../gcp/12-sec/04-review.md) |
 | ☆IAMのデータベース認証 | パスワードの代わりに、IAMの認証でデータベースにログインする仕組み | [作る前に止める：terraform planのレビューと直し方](../gcp/12-sec/04-review.md) |
 | ☆IAPのTCP転送 | 外のIPアドレスを持たないサーバーに、IAPを通してSSHでつなぐ仕組み | [作る前に止める：terraform planのレビューと直し方](../gcp/12-sec/04-review.md) |
+
+### 13 ネットワーク（NET）
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>CIDR | `10.16.0.0/16`のように、アドレスの範囲を「始まり/固定する桁の数」で書く書き方 | [ネットワークの設計：アドレスの計画・閉じたつなぎ方・名前](../gcp/13-net/01-requirements.md) |
+| <span class="term-star">★</span>プライベートなアドレス | 社内やクラウドの中だけで使うアドレス（RFC 1918） | [ネットワークの設計：アドレスの計画・閉じたつなぎ方・名前](../gcp/13-net/01-requirements.md) |
+| ☆カスタムモード | サブネットとその範囲を、自分で決めるVPCの作り方 | [ネットワークの設計：アドレスの計画・閉じたつなぎ方・名前](../gcp/13-net/01-requirements.md) |
+| ☆Partner Interconnect | 通信会社の回線で、インターネットを通らずにGoogle Cloudへつなぐ仕組み | [ネットワークの設計：アドレスの計画・閉じたつなぎ方・名前](../gcp/13-net/01-requirements.md) |
+| ☆限定公開のGoogleアクセス | 外のIPアドレスがないサーバーから、GoogleのAPIを使えるようにするサブネットの設定 | [ネットワークの設計：アドレスの計画・閉じたつなぎ方・名前](../gcp/13-net/01-requirements.md) |
+| ☆シリアルポートの出力 | サーバーの画面に出る文字。ネットワークがなくても、外から読める | [インターネットを通らずにつなぐ：外のIPアドレスを持たないサーバーと限定公開のGoogleアクセス](../gcp/13-net/02-private-access.md) |
+| ☆VPC Service Controls | プロジェクトの周りに境界を作り、データの持ち出しを止める仕組み | [インターネットを通らずにつなぐ：外のIPアドレスを持たないサーバーと限定公開のGoogleアクセス](../gcp/13-net/02-private-access.md) |
+| <span class="term-star">★</span>サイト間VPN | 2つのネットワークの間に、暗号化した通り道（トンネル）を作る仕組み | [☆AWSとGoogle CloudをVPNでつなぐ：サイト間VPN・BGP・2本のトンネル](../gcp/13-net/03-vpn.md) |
+| <span class="term-star">★</span>BGP | ネットワークどうしが、自分の範囲を教え合い、道を決める決まり | [☆AWSとGoogle CloudをVPNでつなぐ：サイト間VPN・BGP・2本のトンネル](../gcp/13-net/03-vpn.md) |
+| ☆ASN | BGPで、それぞれのネットワークを見分ける番号。プライベートな番号は64512〜65534 | [☆AWSとGoogle CloudをVPNでつなぐ：サイト間VPN・BGP・2本のトンネル](../gcp/13-net/03-vpn.md) |
+| ☆ルートの伝播 | BGPで教わった道を、AWSのルート表に自動で入れること | [☆AWSとGoogle CloudをVPNでつなぐ：サイト間VPN・BGP・2本のトンネル](../gcp/13-net/03-vpn.md) |
+| ☆Cloud Router | Google CloudでBGPを話し、道を教え合う仕組み | [☆AWSとGoogle CloudをVPNでつなぐ：サイト間VPN・BGP・2本のトンネル](../gcp/13-net/03-vpn.md) |
+| <span class="term-star">★</span>DNS | 名前からIPアドレスを調べる仕組み | [社内向けのDNS：Cloud DNSの限定公開ゾーンと名前解決の流れ](../gcp/13-net/04-dns.md) |
+| <span class="term-star">★</span>TTL | DNSの答えを覚えておいてよい秒数 | [社内向けのDNS：Cloud DNSの限定公開ゾーンと名前解決の流れ](../gcp/13-net/04-dns.md) |
+| ☆限定公開ゾーン | 選んだVPCからだけ引ける名前を置く、Cloud DNSのゾーン | [社内向けのDNS：Cloud DNSの限定公開ゾーンと名前解決の流れ](../gcp/13-net/04-dns.md) |
+| ☆CNAME | 名前を、別の名前に向けるレコード | [社内向けのDNS：Cloud DNSの限定公開ゾーンと名前解決の流れ](../gcp/13-net/04-dns.md) |
+| ☆メタデータサーバー | サーバーの設定や認証情報を返し、名前解決もするGoogle Cloudの仕組み（`169.254.169.254`） | [社内向けのDNS：Cloud DNSの限定公開ゾーンと名前解決の流れ](../gcp/13-net/04-dns.md) |

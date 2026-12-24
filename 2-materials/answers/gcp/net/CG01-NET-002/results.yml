@@ -1,0 +1,16 @@
+# 2026-12-24 に asia-northeast1 で確かめた結果（CG01-NET-002）
+# サーバーは外の IP アドレスなし、Cloud NAT なし。結果はシリアルポートから読んだ
+pga_off:
+  gcs_get_own: TIMEOUT
+  gcs_get_outside: TIMEOUT
+  internet: TIMEOUT
+pga_on:
+  seconds_until_effective: 2        # サブネットを変えてから、次の試しで届いた
+  gcs_get_own: 200
+  gcs_get_outside: 200              # 限定公開の Google アクセスは、バケットを選ばない（絞るのは IAM や VPC Service Controls）
+  internet: TIMEOUT
+pga_on_without_default_route:       # 0.0.0.0/0 → default-internet-gateway のルートを消した
+  gcs_get_own: TIMEOUT
+  gcs_get_outside: TIMEOUT
+  internet: TIMEOUT
+  note: 限定公開の Google アクセスも、既定のインターネットゲートウェイへのルートを使う（外へは出られないまま）

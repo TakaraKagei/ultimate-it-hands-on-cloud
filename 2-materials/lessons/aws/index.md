@@ -2,8 +2,8 @@
 
 AWSコースでは、架空のクラウドインテグレーター「そらまど技研」の新人エンジニアとして、章ごとに違うお客さまの案件を担当します。どの案件も、**要件を聞いて設計し、AWSで一から組み立て、動かし続けて片付ける**ところまで行います。
 
-- 必須コース：約124時間
-- 任意レッスン：約0時間
+- 必須コース：約130時間
+- 任意レッスン：約3時間
 
 !!! warning "本物のクラウドを使います"
 
@@ -37,6 +37,7 @@ flowchart LR
 | [10 Kubernetes](10-k8s/index.md) | シフトくん マルチテナントAPI | テナントの分け方、名前空間・NetworkPolicy・ResourceQuota、EKS Auto Mode・Pod Identity・ALB、HPAとローリング更新 |
 | [11 監視と障害対応](11-ops/index.md) | こだまEC 夏のセール | SLOとエラーバジェット、CloudWatchの燃え方のアラーム・Logs Insights・X-Ray、ランブックとポストモーテム |
 | [12 セキュリティとコンプライアンス](12-sec/index.md) | あおば内科クリニック | 責任共有モデルと最小権限、KMSの鍵のポリシー・Secrets Managerのローテーション、CloudTrail・EventBridge・Access Analyzer、planのレビュー |
+| [13 ネットワーク](13-net/index.md) | やまびこ製作所 | アドレスの計画、VPCエンドポイント（ゲートウェイ型・インターフェース型）とポリシー、☆AWSとGoogle CloudのBGPのVPN、プライベートホストゾーン |
 
 ほかの章は、順に公開していきます（予定は [カリキュラム](https://github.com/TakaraKagei/ultimate-it-hands-on-cloud/blob/main/3-documents/CLOUD_CURRICULUM.md)）。
 

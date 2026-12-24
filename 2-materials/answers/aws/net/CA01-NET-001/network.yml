@@ -1,0 +1,69 @@
+# やまびこ製作所のネットワークの設計（CA01-NET-001）
+# 金額は 1ドル150円、1か月730時間で計算（2026-12 の東京の料金）
+
+sites:                                   # いまある社内のネットワーク（実際に使っている範囲だけ）
+  - {name: hq, cidr: 192.168.1.0/24, kind: onprem}
+  - {name: factory, cidr: 192.168.10.0/24, kind: onprem}
+onprem_overlap_note: >-
+  本社と工場はどちらも 192.168.0.0/16 と言っているが、実際に使っているのは別の /24。
+  クラウドへのルートは /24 で書き、/16 は書かない。九州の工場には 192.168.20.0/24 を使ってもらう
+
+cloud:
+  supernet: 10.16.0.0/12                 # クラウドはこの中だけを使う（社内の 192.168 と、試しの 172.31 と重ならない）
+  reserved_per_subnet: 5                 # AWS はサブネットごとに 5 つのアドレスを使う
+  vpcs:
+    - name: prod                         # 生産管理システム（本番）
+      cidr: 10.16.0.0/16
+      subnets:
+        - {name: app-a, cidr: 10.16.0.0/22, az: ap-northeast-1a, hosts: 300}
+        - {name: app-c, cidr: 10.16.4.0/22, az: ap-northeast-1c, hosts: 300}
+        - {name: data-a, cidr: 10.16.16.0/24, az: ap-northeast-1a, hosts: 20}
+        - {name: data-c, cidr: 10.16.17.0/24, az: ap-northeast-1c, hosts: 20}
+    - name: dev
+      cidr: 10.17.0.0/16
+      subnets:
+        - {name: app-a, cidr: 10.17.0.0/22, az: ap-northeast-1a, hosts: 100}
+        - {name: app-c, cidr: 10.17.4.0/22, az: ap-northeast-1c, hosts: 100}
+  reserved_for_future:                   # まだ作らないが、ほかに使わない範囲
+    - {name: stg, cidr: 10.18.0.0/16}
+    - {name: shared, cidr: 10.19.0.0/16}
+    - {name: kyushu-cloud, cidr: 10.20.0.0/16}
+
+connectivity:
+  factory_to_cloud:
+    options:
+      - {name: site_to_site_vpn, internet: true, monthly_yen: 5300, lead_time: 1日, note: 暗号化されるが、インターネットを通る。取引先との約束に合わない}
+      - {name: direct_connect_hosted, internet: false, monthly_yen: 3200, lead_time: 2〜4週間, note: いまの通信会社の閉域網から AWS につなぐ（50Mbps のホスト型、1時間 $0.029）。通信会社の料金は別}
+      - {name: internet_https, internet: true, monthly_yen: 0, lead_time: すぐ, note: 工場からインターネットに出られない決まりがある}
+    choice: direct_connect_hosted
+    reason: インターネットを通らない。機械のデータは 200台×1件/秒で 1Mbps 未満なので、50Mbps で足りる
+    backup: 閉域網が止まったときは、データを工場に貯めておき、戻ってから送る
+  between_vpcs:
+    now: none                            # dev から prod へはつながない。prod と工場だけをつなぐ
+    later: transit_gateway               # VPC や拠点が増えたら。1つのつなぐ先ごとに 1時間 $0.07（3つで月 23,000円ほど）
+  dev_to_prod: false
+
+private_service_access:                  # インターネットに出ずに使う AWS のサービス
+  gateway_endpoints: [s3, dynamodb]      # 無料
+  interface_endpoints: [ssm, ssmmessages, ec2messages]   # サーバーに入るため。1つ・1AZ で 1時間 $0.014
+  interface_endpoint_azs: 1              # 費用のため1つの AZ だけ（その AZ が止まったら、サーバーに入れない）
+  nat_gateway: false                     # 出口を作らない
+
+dns:
+  private_zone: yamabiko.internal
+  records:
+    - {name: api.factory.yamabiko.internal, target: prod の生産管理 API}
+  onprem_resolution: 本社・工場の DNS に、使う名前だけを手で登録する（数が少ないため）
+
+cost_yen_per_month:                      # 予算に入るかを、足し算で確かめる
+  direct_connect_port: 3200
+  interface_endpoints: 4600              # 3つ × 1AZ × $0.014 × 730時間
+  route53_private_zone: 75
+  data_transfer: 300                     # 機械のデータ 1Mbps 未満 × 1か月 ≒ 100GB 未満。閉域網へ出る分は1GB $0.041
+budget_yen_per_month: 10000
+
+not_doing:
+  - {item: 本社と工場のアドレスの付け直し, reason: 機械の設定を変えるのは大きな作業。使っている /24 が重ならないので、いまは要らない}
+  - {item: NAT ゲートウェイ, reason: 出口を作らない決まり。1時間 $0.062、月 6,800円ほど}
+  - {item: Route 53 Resolver の受信用エンドポイント, reason: 社内から名前を引くのに便利だが、1つの ENI で1時間 $0.125。2つで月 27,000円ほど}
+  - {item: Transit Gateway, reason: いまはつなぐ VPC が1つ。増えたら考える}

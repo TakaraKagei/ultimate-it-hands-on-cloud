@@ -1,0 +1,19 @@
+# 2026-12-24 に東京（AWS ap-northeast-1・Google Cloud asia-northeast1）で確かめた結果（CA01-NET-003）
+ranges: {aws: 10.16.0.0/16, gcp: 10.21.0.0/22}
+apply_seconds: 407                   # いちばん長いのは AWS の VPN 接続（4分37秒）
+after_apply:
+  aws_tunnels: [DOWN, UP]            # 直後。約1分半後に2本とも UP
+  bgp: [Established, Established]
+  aws_route_table: "10.21.0.0/22（伝播）"
+  gcp_learned: "10.16.0.0/16（asPaths 64512）"
+peer_latency_ms: {gcp_to_aws: 9, aws_to_gcp: 10}
+first_success_after_apply: 直後（apply が終わるころ）
+failover:
+  action: Google Cloud 側のトンネル1を消した
+  outage_seconds: 30                 # 両方向で2回 TIMEOUT
+  aws_telemetry_down_delay_seconds: 90   # VgwTelemetry が DOWN になったのは、さらに約1分半後
+  restore_apply_seconds: 17
+gotchas:
+  - 範囲を変えて apply すると、VGW が古い VPC に付いたままで VPC を消せず、Google Cloud のサブネットはサーバーが使っていて消せなかった。destroy してから作り直した
+  - 2台のサーバーがお互いのアドレスを参照すると Cycle になる。cidrhost で決まったアドレスにした
+teardown_seconds: 168

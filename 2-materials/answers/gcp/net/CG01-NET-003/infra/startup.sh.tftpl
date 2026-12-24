@@ -1,0 +1,7 @@
+#!/bin/bash
+# 相手のクラウドのサーバーを試し続ける（2つのクラウドで同じスクリプト）
+mkdir -p /opt/peer
+cat > /opt/peer/peer.py <<'PEER'
+${peer_py}
+PEER
+systemd-run --unit=peer python3 /opt/peer/peer.py --cloud ${cloud} --target ${target} --console ${console}

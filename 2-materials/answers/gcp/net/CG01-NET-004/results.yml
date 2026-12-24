@@ -1,0 +1,17 @@
+# 2026-12-24 に asia-northeast1 で確かめた結果（CG01-NET-004）
+inside_vpc:                          # 外の IP アドレスを持たないサーバーから（メタデータサーバーの DNS）
+  api.factory.yamabiko.internal: [10.16.0.2]       # サーバー自身のアドレス（サブネットの最初に使えるアドレス）
+  db.factory.yamabiko.internal: [10.16.0.2]        # CNAME で api をたどった
+  nothing.yamabiko.internal: NXDOMAIN
+  api.example.com: [10.16.0.100]                   # 限定公開ゾーンの値
+  www.example.com: NXDOMAIN                        # 公開されている名前が、VPC の中では見えなくなった
+  cloud.google.com: 公開のアドレス
+from_laptop:
+  api.factory.yamabiko.internal: NXDOMAIN
+  api.example.com: NXDOMAIN
+  www.example.com: 公開のアドレス
+record_change:
+  ttl: 60
+  changed_at: "14:39:34"
+  first_seen_new: "14:39:47"         # 次の試し（15秒ごと）で新しい値。CNAME の db も一緒に変わった
+apply_seconds: 57

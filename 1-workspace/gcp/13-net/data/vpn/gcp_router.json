@@ -1,0 +1,103 @@
+{
+  "kind": "compute#routerStatusResponse",
+  "result": {
+    "bestRoutes": [
+      {
+        "asPaths": [
+          {
+            "asLists": [
+              64512
+            ],
+            "pathSegmentType": "AS_SEQUENCE"
+          }
+        ],
+        "creationTimestamp": "2026-12-24T06:31:15.853-08:00",
+        "destRange": "10.21.0.0/16",
+        "kind": "compute#route",
+        "network": "https://www.googleapis.com/compute/v1/projects/uitho-cloud-xxxxxx/global/networks/uitho-yama-vpn-gcp",
+        "nextHopIp": "169.254.12.41",
+        "nextHopOrigin": "INCOMPLETE",
+        "nextHopVpnTunnel": "https://www.googleapis.com/compute/v1/projects/uitho-cloud-xxxxxx/regions/asia-northeast1/vpnTunnels/uitho-yama-vpn-t2",
+        "priority": 100,
+        "routeType": "BGP"
+      }
+    ],
+    "bestRoutesForRouter": [
+      {
+        "asPaths": [
+          {
+            "asLists": [
+              64512
+            ],
+            "pathSegmentType": "AS_SEQUENCE"
+          }
+        ],
+        "creationTimestamp": "2026-12-24T06:31:15.853-08:00",
+        "destRange": "10.21.0.0/16",
+        "kind": "compute#route",
+        "network": "https://www.googleapis.com/compute/v1/projects/uitho-cloud-xxxxxx/global/networks/uitho-yama-vpn-gcp",
+        "nextHopIp": "169.254.12.41",
+        "nextHopOrigin": "INCOMPLETE",
+        "nextHopVpnTunnel": "https://www.googleapis.com/compute/v1/projects/uitho-cloud-xxxxxx/regions/asia-northeast1/vpnTunnels/uitho-yama-vpn-t2",
+        "priority": 100,
+        "routeStatus": "ACTIVE",
+        "routeType": "BGP"
+      }
+    ],
+    "bgpPeerStatus": [
+      {
+        "advertisedRoutes": [
+          {
+            "destRange": "10.16.0.0/22",
+            "kind": "compute#route",
+            "network": "https://www.googleapis.com/compute/v1/projects/uitho-cloud-xxxxxx/global/networks/uitho-yama-vpn-gcp",
+            "nextHopIp": "169.254.14.150",
+            "nextHopOrigin": "INCOMPLETE",
+            "nextHopVpnTunnel": "https://www.googleapis.com/compute/v1/projects/uitho-cloud-xxxxxx/regions/asia-northeast1/vpnTunnels/uitho-yama-vpn-t1",
+            "priority": 100,
+            "routeType": "BGP"
+          }
+        ],
+        "enableIpv4": true,
+        "enableIpv6": false,
+        "ipAddress": "169.254.14.150",
+        "linkedVpnTunnel": "https://www.googleapis.com/compute/v1/projects/uitho-cloud-xxxxxx/regions/asia-northeast1/vpnTunnels/uitho-yama-vpn-t1",
+        "md5AuthEnabled": false,
+        "name": "uitho-yama-vpn-t1",
+        "numLearnedRoutes": 1,
+        "peerIpAddress": "169.254.14.149",
+        "state": "Established",
+        "status": "UP",
+        "uptime": "2 minutes, 31 seconds",
+        "uptimeSeconds": "151"
+      },
+      {
+        "advertisedRoutes": [
+          {
+            "destRange": "10.16.0.0/22",
+            "kind": "compute#route",
+            "network": "https://www.googleapis.com/compute/v1/projects/uitho-cloud-xxxxxx/global/networks/uitho-yama-vpn-gcp",
+            "nextHopIp": "169.254.12.42",
+            "nextHopOrigin": "INCOMPLETE",
+            "nextHopVpnTunnel": "https://www.googleapis.com/compute/v1/projects/uitho-cloud-xxxxxx/regions/asia-northeast1/vpnTunnels/uitho-yama-vpn-t2",
+            "priority": 100,
+            "routeType": "BGP"
+          }
+        ],
+        "enableIpv4": true,
+        "enableIpv6": false,
+        "ipAddress": "169.254.12.42",
+        "linkedVpnTunnel": "https://www.googleapis.com/compute/v1/projects/uitho-cloud-xxxxxx/regions/asia-northeast1/vpnTunnels/uitho-yama-vpn-t2",
+        "md5AuthEnabled": false,
+        "name": "uitho-yama-vpn-t2",
+        "numLearnedRoutes": 1,
+        "peerIpAddress": "169.254.12.41",
+        "state": "Established",
+        "status": "UP",
+        "uptime": "2 minutes, 20 seconds",
+        "uptimeSeconds": "140"
+      }
+    ],
+    "network": "https://www.googleapis.com/compute/v1/projects/uitho-cloud-xxxxxx/global/networks/uitho-yama-vpn-gcp"
+  }
+}

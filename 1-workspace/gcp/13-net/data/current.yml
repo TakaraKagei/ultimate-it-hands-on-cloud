@@ -1,0 +1,26 @@
+# やまびこ製作所：いまの計画（長谷川さんがメモしたもの。問題がある）
+sites:
+  - {name: hq, cidr: 192.168.0.0/16, kind: onprem}
+  - {name: factory, cidr: 192.168.0.0/16, kind: onprem}
+
+cloud:
+  supernet: 10.0.0.0/8
+  reserved_per_subnet: 4
+  vpcs:
+    - name: default                      # 去年、試しに使ったもの（自動モード）
+      mode: auto
+      cidr: 10.128.0.0/9
+      subnets:
+        - {name: default, cidr: 10.146.0.0/20, region: asia-northeast1, hosts: 10, private_google_access: false}
+    - name: prod                         # これから作る本番
+      mode: custom
+      cidr: 10.146.0.0/16
+      subnets:
+        - {name: app, cidr: 10.146.16.0/24, region: asia-northeast1, hosts: 300, private_google_access: true}
+        - {name: data, cidr: 10.146.32.0/28, region: asia-northeast1, hosts: 20, private_google_access: false}
+    - name: dev
+      mode: custom
+      cidr: 192.168.100.0/24
+      subnets:
+        - {name: app, cidr: 192.168.100.0/25, region: asia-northeast1, hosts: 50, private_google_access: true}
+        - {name: app2, cidr: 192.168.100.64/26, region: asia-northeast1, hosts: 20, private_google_access: true}

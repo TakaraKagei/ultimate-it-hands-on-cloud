@@ -1,0 +1,66 @@
+# やまびこ製作所のネットワークの設計（CG01-NET-001）
+# 金額は 1ドル150円、1か月730時間で計算（2026-12 の東京の料金）
+
+sites:                                   # いまある社内のネットワーク（実際に使っている範囲だけ）
+  - {name: hq, cidr: 192.168.1.0/24, kind: onprem}
+  - {name: factory, cidr: 192.168.10.0/24, kind: onprem}
+onprem_overlap_note: >-
+  本社と工場はどちらも 192.168.0.0/16 と言っているが、実際に使っているのは別の /24。
+  クラウドへのルートは /24 で書き、/16 は書かない。九州の工場には 192.168.20.0/24 を使ってもらう
+
+cloud:
+  supernet: 10.16.0.0/12                 # クラウドはこの中だけを使う。自動モードの範囲（10.128.0.0/9）とも重ならない
+  reserved_per_subnet: 4                 # Google Cloud はサブネットごとに 4 つのアドレスを使う
+  vpcs:                                  # VPC は世界で1つの入れ物。範囲はサブネットごとに決める（cidr は、この VPC に使う予定の範囲）
+    - name: prod
+      mode: custom
+      cidr: 10.16.0.0/16
+      subnets:
+        - {name: app, cidr: 10.16.0.0/22, region: asia-northeast1, hosts: 300, private_google_access: true}
+        - {name: data, cidr: 10.16.16.0/24, region: asia-northeast1, hosts: 20, private_google_access: true}
+    - name: dev
+      mode: custom
+      cidr: 10.17.0.0/16
+      subnets:
+        - {name: app, cidr: 10.17.0.0/22, region: asia-northeast1, hosts: 100, private_google_access: true}
+  reserved_for_future:
+    - {name: stg, cidr: 10.18.0.0/16}
+    - {name: shared, cidr: 10.19.0.0/16}
+    - {name: kyushu-cloud, cidr: 10.20.0.0/16}
+
+connectivity:
+  factory_to_cloud:
+    options:
+      - {name: ha_vpn, internet: true, monthly_yen: 16400, lead_time: 1日, note: 2本のトンネルで 99.99%。1本1時間 $0.075。インターネットを通る}
+      - {name: partner_interconnect, internet: false, monthly_yen: 5900, lead_time: 2〜4週間, note: いまの通信会社の閉域網から Google Cloud につなぐ（50Mbps、1時間 $0.05417）。通信会社の料金は別}
+      - {name: internet_https, internet: true, monthly_yen: 0, lead_time: すぐ, note: 工場からインターネットに出られない決まりがある}
+    choice: partner_interconnect
+    reason: インターネットを通らない。機械のデータは 200台×1件/秒で 1Mbps 未満なので、50Mbps で足りる
+    backup: 閉域網が止まったときは、データを工場に貯めておき、戻ってから送る
+  between_vpcs:
+    now: none                            # dev から prod へはつながない
+    later: network_connectivity_center   # VPC や拠点が増えたら、ハブにまとめる
+  dev_to_prod: false
+
+private_service_access:                  # 外の IP アドレスを持たないサーバーから、Google のサービスを使う
+  private_google_access: true            # サブネットごとの設定。無料
+  psc_endpoints: []                      # 決まった IP アドレスで API を呼びたいときの入口。1つ1時間 $0.01。いまは要らない
+  cloud_nat: false                       # 出口を作らない
+
+dns:
+  private_zone: yamabiko.internal
+  records:
+    - {name: api.factory.yamabiko.internal, target: prod の生産管理 API}
+  onprem_resolution: 本社・工場の DNS に、使う名前だけを手で登録する（数が少ないため）
+
+cost_yen_per_month:
+  partner_interconnect_attachment: 5900
+  cloud_dns_private_zone: 30             # 1ゾーン月 $0.20
+  data_transfer: 700                     # 1か月 100GB 未満。閉域網へ出る分は 1GiB $0.042（入る分は無料）
+budget_yen_per_month: 10000
+
+not_doing:
+  - {item: 本社と工場のアドレスの付け直し, reason: 機械の設定を変えるのは大きな作業。使っている /24 が重ならないので、いまは要らない}
+  - {item: Cloud NAT, reason: 出口を作らない決まり}
+  - {item: HA VPN の予備, reason: 月 16,000円ほどで予算を超える。インターネットを通る点も、取引先と相談が要る}
+  - {item: default ネットワークの再利用, reason: 自動モードは 10.128.0.0/9 の中を勝手に使い、ファイアウォールも広い。本番には自分で作るカスタムモードを使う}

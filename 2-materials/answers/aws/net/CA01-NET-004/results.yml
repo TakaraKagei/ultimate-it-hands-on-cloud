@@ -1,0 +1,15 @@
+# 2026-12-24 に東京リージョンで確かめた結果（CA01-NET-004）
+inside_vpc:                          # 出口のない VPC のサーバーから（VPC の DNS）
+  api.factory.yamabiko.internal: [10.16.x.x]      # サーバー自身のアドレス
+  db.factory.yamabiko.internal: [10.16.x.x]       # CNAME で api をたどった
+  nothing.yamabiko.internal: NXDOMAIN
+  api.example.com: [10.16.0.100]                   # 限定公開ゾーンの値
+  www.example.com: NXDOMAIN                        # 公開されている名前が、VPC の中では見えなくなった
+  aws.amazon.com: 公開のアドレス                    # 出口がなくても、名前は引ける（届くかは別）
+from_laptop:
+  api.factory.yamabiko.internal: NXDOMAIN
+  api.example.com: NXDOMAIN
+  www.example.com: 公開のアドレス
+cache:
+  note: ゾーンを作る前に引いた答えが、約4分残った（www.example.com は公開の TTL が 300 秒。api.example.com は「ない」という答えが残った）
+  zone_create_seconds: 64

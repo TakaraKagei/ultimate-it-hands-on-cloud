@@ -1,0 +1,26 @@
+{
+  "RouteTables": [
+    {
+      "RouteTableId": "rtb-0123456789abcdef0",
+      "Routes": [
+        {
+          "DestinationCidrBlock": "10.16.0.0/16",
+          "GatewayId": "local",
+          "Origin": "CreateRouteTable",
+          "State": "active"
+        },
+        {
+          "DestinationCidrBlock": "10.21.0.0/22",
+          "GatewayId": "vgw-0123456789abcdef0",
+          "Origin": "EnableVgwRoutePropagation",
+          "State": "active"
+        }
+      ],
+      "PropagatingVgws": [
+        {
+          "GatewayId": "vgw-0123456789abcdef0"
+        }
+      ]
+    }
+  ]
+}

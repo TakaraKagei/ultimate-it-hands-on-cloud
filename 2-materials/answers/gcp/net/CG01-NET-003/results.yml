@@ -1,0 +1,11 @@
+# 2026-12-24 に東京（AWS ap-northeast-1・Google Cloud asia-northeast1）で確かめた結果（CG01-NET-003）
+ranges: {aws: 10.21.0.0/16, gcp: 10.16.0.0/22}
+apply_seconds: 420                   # いちばん長いのは AWS の VPN 接続（4分47秒）
+status_py: {aws_tunnels_up: 2, gcp_sessions_up: 2, aws_knows_gcp: true, gcp_knows_aws: true, ok: true, redundant: true}
+peer_latency_ms: {gcp_to_aws: 9, aws_to_gcp: 9}
+failover:                            # 同じ作りで、範囲が逆のときに測った値
+  outage_seconds: 30
+  restore_apply_seconds: 17
+gotchas:
+  - GCS に状態を置くと、terraform output にも GOOGLE_OAUTH_ACCESS_TOKEN が要る
+teardown_seconds: 163

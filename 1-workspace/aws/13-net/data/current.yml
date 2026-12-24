@@ -1,0 +1,23 @@
+# やまびこ製作所：いまの計画（長谷川さんがメモしたもの。問題がある）
+sites:
+  - {name: hq, cidr: 192.168.0.0/16, kind: onprem}
+  - {name: factory, cidr: 192.168.0.0/16, kind: onprem}
+
+cloud:
+  supernet: 172.16.0.0/12
+  reserved_per_subnet: 5
+  vpcs:
+    - name: trial                        # 去年、試しに作ったもの（既定の VPC）
+      cidr: 172.31.0.0/16
+      subnets:
+        - {name: default-a, cidr: 172.31.0.0/20, az: ap-northeast-1a, hosts: 10}
+    - name: prod                         # これから作る本番
+      cidr: 172.31.0.0/16
+      subnets:
+        - {name: app, cidr: 172.31.32.0/24, az: ap-northeast-1a, hosts: 300}
+        - {name: data, cidr: 172.31.48.0/28, az: ap-northeast-1a, hosts: 20}
+    - name: dev
+      cidr: 192.168.100.0/24
+      subnets:
+        - {name: app, cidr: 192.168.100.0/25, az: ap-northeast-1a, hosts: 50}
+        - {name: app2, cidr: 192.168.100.64/26, az: ap-northeast-1c, hosts: 20}
