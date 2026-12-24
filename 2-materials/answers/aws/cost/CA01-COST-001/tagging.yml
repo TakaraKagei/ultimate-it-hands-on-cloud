@@ -1,0 +1,39 @@
+# ぽけっとラボ：タグの決まりと、費用の見せ方（模範解答）
+required_tags:                     # すべてのリソースに付けるタグ。キーは小文字の英字だけ
+  - key: team
+    values: [app, ml, data, shared]
+    why: "役員会で、チームごとの費用を見せる"
+  - key: env
+    values: [prod, dev]
+    why: "本番と開発を分ける。開発は夜と週末に止められる"
+  - key: owner
+    pattern: "^[a-z]+$"
+    why: "使っていないリソースを見つけたとき、だれに聞くか分かる"
+
+aliases:                           # いまある表記ゆれを、決めたキーに読み替える
+  Team: team
+  チーム: team
+
+enforcement:                       # 付け忘れを防ぐ仕組み（強い順）
+  - {how: "Terraform の provider に default_tags を書く", when: "作るとき"}
+  - {how: "terraform plan のレビューで、タグのないリソースを止める（12章）", when: "作る前"}
+  - {how: "cost_report.py の missing_tags を週に1回動かし、owner に知らせる", when: "作ったあと"}
+  - {how: "AWS Organizations のタグポリシーで、値の決まりを守らせる", when: "組織を作ったら"}
+
+cost_allocation:
+  activate_tags: [team, env, owner] # 請求の管理画面で「コスト配分タグ」として有効にする（過去の月はバックフィル）
+  shared_rule: proportional         # 共通の費用（shared とタグなし）は、チームの直接の費用の割合で配る
+  untagged_target_percent: 5
+
+export:
+  how: "Data Exports（CUR 2.0）を S3 に書き出し、Athena の SQL で集計する"
+  why: "Cost Explorer の画面では、表記ゆれを直したり、共通の費用を配ったりできない"
+
+budgets:                           # 予算と知らせ。知らせる先は、それぞれが自分のアドレスを決める
+  - {name: total, yen_per_month: 270000, alert_at_percent: [50, 80, 100], forecast: true}
+  - {name: ml-dev, yen_per_month: 80000, alert_at_percent: [80, 100], forecast: true}
+
+findings_2027_10:                  # 10月の明細から分かったこと（cost_report.py の結果）
+  biggest: "機械学習の開発の GPU（g5.xlarge が2台で約918ドル）。1台は owner も env もない"
+  untagged_percent: 12.7
+  next: "GPU を使う時間を決める。古いボリューム・スナップショット・使っていない IP アドレスを調べる（レッスン02）"

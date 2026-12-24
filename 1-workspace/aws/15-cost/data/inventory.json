@@ -1,0 +1,161 @@
+{
+ "as_of": "2027-11-20",
+ "region": "ap-northeast-1",
+ "prices_usd": {
+  "gp2_gb_month": 0.12,
+  "gp3_gb_month": 0.096,
+  "snapshot_gb_month": 0.05,
+  "idle_ip_hour": 0.005,
+  "hours_per_month": 730
+ },
+ "volumes": [
+  {
+   "VolumeId": "vol-0e5app0prod001",
+   "Size": 80,
+   "VolumeType": "gp3",
+   "State": "in-use",
+   "Attachments": [
+    {
+     "InstanceId": "i-0a1app0prod00001"
+    }
+   ],
+   "Tags": [
+    {
+     "Key": "env",
+     "Value": "prod"
+    }
+   ]
+  },
+  {
+   "VolumeId": "vol-0c9app0prod002",
+   "Size": 300,
+   "VolumeType": "gp2",
+   "State": "in-use",
+   "Attachments": [
+    {
+     "InstanceId": "i-0a1app0prod00002"
+    }
+   ],
+   "Tags": [
+    {
+     "Key": "env",
+     "Value": "prod"
+    }
+   ]
+  },
+  {
+   "VolumeId": "vol-0f6ml00dev0001",
+   "Size": 500,
+   "VolumeType": "gp3",
+   "State": "in-use",
+   "Attachments": [
+    {
+     "InstanceId": "i-0c3ml00dev000001"
+    }
+   ],
+   "Tags": [
+    {
+     "Key": "env",
+     "Value": "dev"
+    }
+   ]
+  },
+  {
+   "VolumeId": "vol-0a7old0000001",
+   "Size": 200,
+   "VolumeType": "gp2",
+   "State": "available",
+   "Attachments": [],
+   "CreateTime": "2026-03-02T01:00:00Z"
+  },
+  {
+   "VolumeId": "vol-0b8old0000002",
+   "Size": 100,
+   "VolumeType": "gp2",
+   "State": "available",
+   "Attachments": [],
+   "CreateTime": "2026-05-18T01:00:00Z"
+  }
+ ],
+ "snapshots": [
+  {
+   "SnapshotId": "snap-0c9old000001",
+   "VolumeId": "vol-0dead00000001",
+   "VolumeSize": 630,
+   "StartTime": "2026-01-10T03:00:00Z"
+  },
+  {
+   "SnapshotId": "snap-0e1old000002",
+   "VolumeId": "vol-0a7old0000001",
+   "VolumeSize": 200,
+   "StartTime": "2026-03-01T03:00:00Z"
+  },
+  {
+   "SnapshotId": "snap-0d0app0prod01",
+   "VolumeId": "vol-0dead00000002",
+   "VolumeSize": 80,
+   "StartTime": "2027-11-01T03:00:00Z"
+  }
+ ],
+ "addresses": [
+  {
+   "AllocationId": "eipalloc-0d0unused1",
+   "PublicIp": "203.0.113.10"
+  },
+  {
+   "AllocationId": "eipalloc-0e1unused2",
+   "PublicIp": "203.0.113.11"
+  },
+  {
+   "AllocationId": "eipalloc-0f2nat000001",
+   "PublicIp": "203.0.113.12",
+   "AssociationId": "eipassoc-0a1nat0000001"
+  }
+ ],
+ "instances": [
+  {
+   "InstanceId": "i-0a1app0prod00001",
+   "InstanceType": "t4g.large",
+   "env": "prod",
+   "cpu_avg_14d": 38.0,
+   "hourly_usd": 0.135
+  },
+  {
+   "InstanceId": "i-0a1app0prod00002",
+   "InstanceType": "t4g.large",
+   "env": "prod",
+   "cpu_avg_14d": 35.5,
+   "hourly_usd": 0.135
+  },
+  {
+   "InstanceId": "i-0b2app0dev000001",
+   "InstanceType": "t4g.medium",
+   "env": "dev",
+   "cpu_avg_14d": 3.1,
+   "hourly_usd": 0.0675
+  },
+  {
+   "InstanceId": "i-0c3ml00dev000001",
+   "InstanceType": "g5.xlarge",
+   "env": "dev",
+   "cpu_avg_14d": 22.0,
+   "hourly_usd": 1.006
+  },
+  {
+   "InstanceId": "i-0d4ml00dev000002",
+   "InstanceType": "g5.xlarge",
+   "env": "",
+   "cpu_avg_14d": 0.8,
+   "hourly_usd": 1.006
+  }
+ ],
+ "buckets": [
+  {
+   "name": "pocket-logs-archive",
+   "gb": 2300,
+   "class": "STANDARD",
+   "lifecycle": null,
+   "read_after_30d": "ほとんどない"
+  }
+ ]
+}

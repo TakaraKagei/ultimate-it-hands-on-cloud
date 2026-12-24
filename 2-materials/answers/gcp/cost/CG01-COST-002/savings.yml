@@ -1,0 +1,87 @@
+# ぽけっとラボ：費用を2割減らす計画（模範解答）
+baseline_usd: 2089.06          # 10月の請求（割引のクレジットを引いたあと）
+target_percent: 20
+target_usd: 417.81             # baseline の2割
+
+actions:                       # 大きくて、こわくないものから
+  - id: stop-idle-gpu
+    kind: idle_instance
+    resource: ml-train-2
+    env: dev
+    monthly_usd: 734.38        # 1.006 ドル × 730 時間
+    owner: kimura
+    risk: low
+    how: "木村さんに確かめ、ディスクのスナップショットを取ってから、削除する"
+    when: "今週"
+  - id: schedule-gpu
+    kind: schedule
+    resource: ml-train-1
+    env: dev
+    monthly_usd: 513.06        # 動かすのを 730 時間から 220 時間（平日10時間×22日）に。510 時間 × 1.006 ドル
+    owner: kimura
+    risk: low
+    how: "インスタンスのスケジュール（リソースポリシー）で、平日の9時に起動し、19時に止める"
+    when: "今週"
+  - id: schedule-dev-app
+    kind: schedule
+    resource: app-dev-1
+    env: dev
+    monthly_usd: 34.43         # 510 時間 × 0.0675 ドル
+    owner: sato
+    risk: low
+    how: "GPU と同じ予定で止める"
+    when: "今週"
+  - id: logs-lifecycle
+    kind: lifecycle
+    resource: pocket-logs-archive
+    env: prod
+    monthly_usd: 35.56         # 57.50 → 21.94（落ち着いたとき）
+    owner: ito
+    risk: low
+    how: "lifecycle.json：30日で Nearline、90日で Coldline、400日で消す"
+    when: "今週"
+  - id: delete-orphan-snapshot
+    kind: orphan_snapshot
+    resource: old-snap-1
+    env: unknown
+    monthly_usd: 32.00         # storageBytes（実際の保存量 500GiB）× 0.064 ドル
+    owner: unknown
+    risk: medium
+    notify_days: 7             # 持ち主が分からないので、1週間知らせてから
+    how: "チャットで1週間知らせ、名乗る人がいなければ消す"
+    when: "来週"
+  - id: delete-old-volumes
+    kind: unattached_volume
+    resource: [old-disk-1, old-disk-2]
+    env: unknown
+    monthly_usd: 36.40
+    owner: unknown
+    risk: medium
+    backup_first: true         # 消す前にスナップショットを取る（取ったものは90日で見直す）
+    notify_days: 7
+    how: "スナップショットを取り、1週間知らせてから消す"
+    when: "来週"
+  - id: release-ips
+    kind: idle_address
+    resource: [unused-ip-1, unused-ip-2]
+    env: unknown
+    monthly_usd: 21.90
+    owner: unknown
+    risk: low
+    notify_days: 7
+    how: "1週間知らせてから解放する。解放した IP アドレスは、同じものを取り戻せない"
+    when: "来週"
+
+total_monthly_usd: 1407.73
+total_percent: 67.4
+
+not_now:                       # 今回はしないこと
+  - what: "本番のサーバーを小さくする"
+    why: "本番を遅くしない決まり。CPU は 35〜38% で、余裕は少しある。半年見てから決める"
+  - what: "確約利用割引（1年・3年の約束）を増やす"
+    why: "GPU を止めると使い方が大きく変わる。2か月見て、変わらない分だけ約束する"
+
+keep_it_small:                 # 減らしたまま保つ仕組み
+  - "waste.py を週に1回動かし、見つけたものを持ち主に知らせる"
+  - "Cloud Billing の予算で、見込みが予算を超えそうなら知らせる（01）"
+  - "開発の環境は、作るときに止める予定のラベルを付ける"

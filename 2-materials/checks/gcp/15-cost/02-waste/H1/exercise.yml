@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-COST-002-H1
+lesson: CG01-COST-002
+target: gcp/15-cost/02-waste
+solution: 2-materials/answers/gcp/cost/CG01-COST-002
+files:
+  - savings.yml
+  - lifecycle.json

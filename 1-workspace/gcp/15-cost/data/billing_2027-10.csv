@@ -1,0 +1,28 @@
+invoice_month,service_description,sku_description,resource_name,cost,credits,labels
+202710,Compute Engine,E2 Instance Core running in Tokyo,app-prod-1,98.55,0.00,"[{""key"": ""team"", ""value"": ""app""}, {""key"": ""env"", ""value"": ""prod""}, {""key"": ""owner"", ""value"": ""sato""}]"
+202710,Compute Engine,E2 Instance Core running in Tokyo,app-prod-2,98.55,0.00,"[{""key"": ""team"", ""value"": ""app""}, {""key"": ""env"", ""value"": ""prod""}, {""key"": ""owner"", ""value"": ""sato""}]"
+202710,Compute Engine,E2 Instance Core running in Tokyo,app-dev-1,49.28,0.00,"[{""key"": ""teamname"", ""value"": ""app""}, {""key"": ""env"", ""value"": ""dev""}]"
+202710,Compute Engine,Nvidia L4 GPU running in Tokyo,ml-train-1,734.38,-146.88,"[{""key"": ""team"", ""value"": ""ml""}, {""key"": ""env"", ""value"": ""dev""}, {""key"": ""owner"", ""value"": ""kimura""}]"
+202710,Compute Engine,Nvidia L4 GPU running in Tokyo,ml-train-2,183.60,-36.72,"[{""key"": ""チーム"", ""value"": ""ml""}]"
+202710,Compute Engine,Balanced PD Capacity in Tokyo,app-prod-disk,9.60,0.00,"[{""key"": ""team"", ""value"": ""app""}, {""key"": ""env"", ""value"": ""prod""}, {""key"": ""owner"", ""value"": ""sato""}]"
+202710,Compute Engine,Balanced PD Capacity in Tokyo,ml-train-disk,48.00,0.00,"[{""key"": ""team"", ""value"": ""ml""}, {""key"": ""env"", ""value"": ""dev""}, {""key"": ""owner"", ""value"": ""kimura""}]"
+202710,Compute Engine,Storage PD Capacity in Tokyo,old-disk-1,24.00,0.00,[]
+202710,Compute Engine,Storage PD Capacity in Tokyo,old-disk-2,12.00,0.00,[]
+202710,Compute Engine,Storage PD Snapshot in Tokyo,old-snap-1,31.50,0.00,[]
+202710,Compute Engine,Static Ip Charge,unused-ip-1,3.72,0.00,[]
+202710,Compute Engine,Static Ip Charge,unused-ip-2,3.72,0.00,[]
+202710,Networking,Cloud NAT Gateway: Uptime,shared-nat,45.26,0.00,"[{""key"": ""team"", ""value"": ""shared""}, {""key"": ""env"", ""value"": ""prod""}, {""key"": ""owner"", ""value"": ""tanaka""}]"
+202710,Networking,Cloud NAT: Data Processing,shared-nat,186.00,0.00,"[{""key"": ""team"", ""value"": ""shared""}, {""key"": ""env"", ""value"": ""prod""}, {""key"": ""owner"", ""value"": ""tanaka""}]"
+202710,Cloud SQL,Cloud SQL for PostgreSQL: Zonal - vCPU in Japan,app-prod-db,146.00,0.00,"[{""key"": ""team"", ""value"": ""app""}, {""key"": ""env"", ""value"": ""prod""}, {""key"": ""owner"", ""value"": ""sato""}]"
+202710,Cloud SQL,Cloud SQL for PostgreSQL: Zonal - Standard storage in Japan,app-prod-db,13.80,0.00,"[{""key"": ""team"", ""value"": ""app""}, {""key"": ""env"", ""value"": ""prod""}, {""key"": ""owner"", ""value"": ""sato""}]"
+202710,Cloud SQL,Cloud SQL for PostgreSQL: Zonal - vCPU in Japan,app-dev-db,73.00,0.00,"[{""key"": ""team"", ""value"": ""app""}, {""key"": ""env"", ""value"": ""dev""}]"
+202710,Cloud Storage,Standard Storage Tokyo,pocket-photos-prod,115.00,0.00,"[{""key"": ""team"", ""value"": ""app""}, {""key"": ""env"", ""value"": ""prod""}, {""key"": ""owner"", ""value"": ""sato""}]"
+202710,Cloud Storage,Standard Storage Tokyo,pocket-ml-datasets,92.00,0.00,"[{""key"": ""team"", ""value"": ""ml""}, {""key"": ""env"", ""value"": ""dev""}, {""key"": ""owner"", ""value"": ""kimura""}]"
+202710,Cloud Storage,Standard Storage Tokyo,pocket-logs-archive,57.50,0.00,"[{""key"": ""team"", ""value"": ""data""}, {""key"": ""env"", ""value"": ""prod""}, {""key"": ""owner"", ""value"": ""ito""}]"
+202710,Cloud Storage,Standard Storage Class A Operations,pocket-ml-datasets,6.40,0.00,"[{""key"": ""team"", ""value"": ""ml""}, {""key"": ""env"", ""value"": ""dev""}, {""key"": ""owner"", ""value"": ""kimura""}]"
+202710,Cloud Run functions,CPU Allocation Time,pocket-thumb-prod,12.30,0.00,"[{""key"": ""team"", ""value"": ""app""}, {""key"": ""env"", ""value"": ""prod""}, {""key"": ""owner"", ""value"": ""sato""}]"
+202710,Cloud Monitoring,Monitoring Metric Volume,,21.00,0.00,[]
+202710,Cloud Monitoring,Log Volume,,38.50,0.00,[]
+202710,BigQuery,Analysis,,15.00,0.00,"[{""key"": ""team"", ""value"": ""data""}, {""key"": ""env"", ""value"": ""prod""}, {""key"": ""owner"", ""value"": ""ito""}]"
+202710,Networking,Network Internet Data Transfer Out from Tokyo,,54.00,0.00,[]
+202710,Support,Enhanced Support,,100.00,0.00,[]

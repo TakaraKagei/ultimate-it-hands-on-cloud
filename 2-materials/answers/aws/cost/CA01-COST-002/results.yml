@@ -1,0 +1,13 @@
+# 2026-12-25 に確かめた結果（CA01-COST-002）
+prices_tokyo_usd: {gp2_gb_month: 0.12, gp3_gb_month: 0.096, snapshot_gb_month: 0.05, idle_ip_hour: 0.005,
+                   s3_standard: 0.025, s3_standard_ia: 0.0138, s3_glacier_ir: 0.005}   # AWS Price List API
+inventory_practice: {found: 8, monthly_usd: 865.66}
+real_account:
+  made: "1GB gp2 のボリューム（つながない）、Elastic IP（つながない）、消したボリュームのスナップショット（すべて project=uitho-cloud）"
+  waste_py: "--region ap-northeast-1 --min-days 0 で3件（idle_address 3.65 / unattached_volume 0.12 / orphan_snapshot 0.05）"
+s3_lifecycle:
+  put: "lifecycle.json を受け付けた。読み返すと TransitionDefaultMinimumObjectSize: all_storage_classes_128K が付いていた（128KB 未満のオブジェクトは移さない）"
+  standard_ia_10_days: "受け付けた（30日より早くても断られない）"
+  glacier_ir_20_days_after_ia_10: "InvalidArgument：GLACIER_IR は STANDARD_IA より30日以上あとにする"
+  head_object: 'Expiration: expiry-date="Sat, 29 Jan 2028 00:00:00 GMT", rule-id="logs-archive-400days"（2026-12-25 に置いたもの）'
+cleanup: "ボリューム・IP・スナップショット・バケットを消し、タグで0件を確かめた"

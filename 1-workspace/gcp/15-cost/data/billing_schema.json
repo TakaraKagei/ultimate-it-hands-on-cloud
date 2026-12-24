@@ -1,0 +1,7 @@
+[{"name":"invoice","type":"RECORD","fields":[{"name":"month","type":"STRING"}]},
+ {"name":"service","type":"RECORD","fields":[{"name":"description","type":"STRING"}]},
+ {"name":"sku","type":"RECORD","fields":[{"name":"description","type":"STRING"}]},
+ {"name":"resource","type":"RECORD","fields":[{"name":"name","type":"STRING"}]},
+ {"name":"cost","type":"FLOAT"},
+ {"name":"credits","type":"RECORD","mode":"REPEATED","fields":[{"name":"name","type":"STRING"},{"name":"amount","type":"FLOAT"}]},
+ {"name":"labels","type":"RECORD","mode":"REPEATED","fields":[{"name":"key","type":"STRING"},{"name":"value","type":"STRING"}]}]

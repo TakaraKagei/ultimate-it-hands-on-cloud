@@ -1,0 +1,15 @@
+# 2026-12-25 に確かめた結果（CG01-COST-002）
+prices_tokyo_usd: {pd_standard_gb_month: 0.052, pd_balanced_gb_month: 0.13, snapshot_gb_month: 0.064, idle_ip_hour: 0.015,
+                   standard: 0.023, nearline: 0.016, coldline: 0.006, archive: 0.0025}   # Cloud Billing Catalog API
+inventory_practice: {found: 7, monthly_usd: 873.96}
+real_project:
+  made: "10GB pd-standard のディスク（つながない）、予約した外部IPアドレス、消したディスクのスナップショット（ラベル project=uitho-cloud）"
+  waste_py: "--project --min-days 0 で3件（idle_address 10.95 / unattached_disk 0.52 / orphan_snapshot 0.0）"
+  snapshot_storage_bytes: "空のディスクから取ったので storageBytes は 0（diskSizeGb は 10）"
+recommender:
+  enable: "recommender.googleapis.com を有効にした（無料）"
+  idle_disk_and_address: "どちらも []（作ってすぐなので、まだ推奨は出ない）"
+gcs_lifecycle:
+  put: "lifecycle.json を受け付け、describe で同じ内容を確かめた"
+  coldline_40_days: "受け付けた（Cloud Storage は、移す日の間隔を確かめない）"
+cleanup: "ディスク・スナップショット・IP・バケットを消し、0件を確かめた"

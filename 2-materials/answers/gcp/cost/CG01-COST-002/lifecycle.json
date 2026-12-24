@@ -1,0 +1,12 @@
+{
+  "rule": [
+    {"action": {"type": "SetStorageClass", "storageClass": "NEARLINE"},
+     "condition": {"age": 30, "matchesPrefix": ["logs/"], "matchesStorageClass": ["STANDARD"]}},
+    {"action": {"type": "SetStorageClass", "storageClass": "COLDLINE"},
+     "condition": {"age": 90, "matchesPrefix": ["logs/"], "matchesStorageClass": ["NEARLINE"]}},
+    {"action": {"type": "Delete"},
+     "condition": {"age": 400, "matchesPrefix": ["logs/"]}},
+    {"action": {"type": "AbortIncompleteMultipartUpload"},
+     "condition": {"age": 7}}
+  ]
+}

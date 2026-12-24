@@ -1,0 +1,10 @@
+# 2026-12-25 に確かめた結果（CA01-COST-001）
+cost_explorer:
+  call: "get-cost-and-usage --group-by Type=TAG,Key=project（1回 $0.01）"
+  response_keys: [DimensionValueAttributes, GroupDefinitions, ResultsByTime]
+  group_key: "project$（タグの値が空。コスト配分タグとして有効にしていないキーは、こう出る）"
+python_report: {total_usd: 2272.66, ml: 1064.38, app: 616.08, untagged: 288.44, shared: 231.26, data: 72.50, untagged_percent: 12.7}
+athena:
+  workgroup: "uitho-pocket（結果の置き場所を決め、1回の読み取りを100MBまでに）"
+  scanned_bytes: 3198
+  result: "Python と同じ（ml 1064.38 / app 616.08 / (タグなし) 288.44 / shared 231.26 / data 72.5）"

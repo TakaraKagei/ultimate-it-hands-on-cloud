@@ -1,0 +1,96 @@
+# ぽけっとラボ：費用を2割減らす計画（模範解答）
+baseline_usd: 2272.66          # 10月の請求
+target_percent: 20
+target_usd: 454.53             # baseline の2割
+
+actions:                       # 大きくて、こわくないものから
+  - id: stop-idle-gpu
+    kind: idle_instance
+    resource: i-0d4ml00dev000002
+    env: dev
+    monthly_usd: 734.38        # 1.006 ドル × 730 時間
+    owner: kimura
+    risk: low
+    how: "木村さんに確かめ、ボリュームのスナップショットを取ってから、終了する"
+    when: "今週"
+  - id: schedule-gpu
+    kind: schedule
+    resource: i-0c3ml00dev000001
+    env: dev
+    monthly_usd: 513.06        # 動かすのを 730 時間から 220 時間（平日10時間×22日）に。510 時間 × 1.006 ドル
+    owner: kimura
+    risk: low
+    how: "EventBridge Scheduler で、平日の9時に起動し、19時に止める"
+    when: "今週"
+  - id: schedule-dev-app
+    kind: schedule
+    resource: i-0b2app0dev000001
+    env: dev
+    monthly_usd: 34.43         # 510 時間 × 0.0675 ドル
+    owner: sato
+    risk: low
+    how: "GPU と同じ予定で止める"
+    when: "今週"
+  - id: logs-lifecycle
+    kind: lifecycle
+    resource: pocket-logs-archive
+    env: prod
+    monthly_usd: 39.51         # 57.50 → 17.99（落ち着いたとき）
+    owner: ito
+    risk: low
+    how: "lifecycle.json：30日で Standard-IA、90日で Glacier Instant Retrieval、400日で消す"
+    when: "今週"
+  - id: delete-orphan-snapshot
+    kind: orphan_snapshot
+    resource: snap-0c9old000001
+    env: unknown
+    monthly_usd: 31.50         # VolumeSize での上限。実際は差分の分だけ
+    owner: unknown
+    risk: medium
+    notify_days: 7             # 持ち主が分からないので、1週間知らせてから
+    how: "チャットで1週間知らせ、名乗る人がいなければ消す"
+    when: "来週"
+  - id: delete-old-volumes
+    kind: unattached_volume
+    resource: [vol-0a7old0000001, vol-0b8old0000002]
+    env: unknown
+    monthly_usd: 36.00
+    owner: unknown
+    risk: medium
+    backup_first: true         # 消す前にスナップショットを取る（取ったものは90日で見直す）
+    notify_days: 7
+    how: "スナップショットを取り、1週間知らせてから消す"
+    when: "来週"
+  - id: gp2-to-gp3
+    kind: gp2_to_gp3
+    resource: vol-0c9app0prod002
+    env: prod
+    monthly_usd: 7.20
+    owner: sato
+    risk: low
+    how: "止めずに gp3 に変える（Elastic Volumes）。性能は gp2 と同じ以上になるように、IOPS とスループットを確かめる"
+    when: "来週"
+  - id: release-ips
+    kind: idle_address
+    resource: [eipalloc-0d0unused1, eipalloc-0e1unused2]
+    env: unknown
+    monthly_usd: 7.30
+    owner: unknown
+    risk: low
+    notify_days: 7
+    how: "1週間知らせてから解放する。解放した IP アドレスは、同じものを取り戻せないことがある"
+    when: "来週"
+
+total_monthly_usd: 1403.38
+total_percent: 61.8
+
+not_now:                       # 今回はしないこと
+  - what: "本番のサーバーを小さくする"
+    why: "本番を遅くしない決まり。CPU は 35〜38% で、余裕は少しある。半年見てから決める"
+  - what: "Savings Plans（1年・3年の約束）を買う"
+    why: "GPU を止めると使い方が大きく変わる。2か月見て、変わらない分だけ約束する"
+
+keep_it_small:                 # 減らしたまま保つ仕組み
+  - "waste.py を週に1回動かし、見つけたものを持ち主に知らせる"
+  - "AWS Budgets で、見込みが予算を超えそうなら知らせる（01）"
+  - "開発の環境は、作るときに止める予定のタグを付ける"

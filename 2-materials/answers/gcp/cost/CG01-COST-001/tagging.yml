@@ -1,0 +1,38 @@
+# ぽけっとラボ：ラベルの決まりと、費用の見せ方（模範解答）
+required_tags:                     # すべてのリソースに付けるラベル。キーは小文字の英字だけ（Google Cloud のラベルは大文字を使えない）
+  - key: team
+    values: [app, ml, data, shared]
+    why: "役員会で、チームごとの費用を見せる"
+  - key: env
+    values: [prod, dev]
+    why: "本番と開発を分ける。開発は夜と週末に止められる"
+  - key: owner
+    pattern: "^[a-z]+$"
+    why: "使っていないリソースを見つけたとき、だれに聞くか分かる"
+
+aliases:                           # いまある表記ゆれを、決めたキーに読み替える
+  teamname: team
+  チーム: team
+
+enforcement:                       # 付け忘れを防ぐ仕組み（強い順）
+  - {how: "Terraform の provider に default_labels を書く", when: "作るとき"}
+  - {how: "terraform plan のレビューで、ラベルのないリソースを止める（12章）", when: "作る前"}
+  - {how: "cost_report.py の missing_labels を週に1回動かし、owner に知らせる", when: "作ったあと"}
+  - {how: "組織のタグ（Resource Manager のタグ）と組織のポリシーで、決まりを守らせる", when: "組織を作ったら"}
+
+cost_allocation:
+  shared_rule: proportional         # 共通の費用（shared とラベルなし）は、チームの直接の費用の割合で配る
+  untagged_target_percent: 5
+
+export:
+  how: "Cloud Billing のデータを BigQuery に書き出し（詳細な使用料金）、SQL で集計する"
+  why: "請求のレポートの画面では、表記ゆれを直したり、共通の費用を配ったりできない"
+
+budgets:                           # 予算と知らせ。知らせる先は、それぞれが自分のアドレスを決める
+  - {name: total, yen_per_month: 270000, alert_at_percent: [50, 80, 100], forecast: true}
+  - {name: ml-dev, yen_per_month: 80000, alert_at_percent: [80, 100], forecast: true}
+
+findings_2027_10:                  # 10月の明細から分かったこと（cost_report.py の結果）
+  biggest: "機械学習の開発の GPU（L4 が2台で約918ドル、割引のクレジットを引いて約734ドル）。1台は owner も env もない"
+  untagged_percent: 13.8
+  next: "GPU を使う時間を決める。古いボリューム・スナップショット・使っていない静的 IP アドレスを調べる（レッスン02）"

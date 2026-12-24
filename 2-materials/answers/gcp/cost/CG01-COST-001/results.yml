@@ -1,0 +1,6 @@
+# 2026-12-25 に確かめた結果（CG01-COST-001）
+python_report: {total_usd: 2089.06, ml: 880.78, app: 616.08, unlabeled: 288.44, shared: 231.26, data: 72.50, unlabeled_percent: 13.8}
+bigquery:
+  dataset: "uitho_pocket（asia-northeast1、表は1日で消える設定）"
+  load: "書き出しに似せた入れ子の形（labels と credits は REPEATED RECORD）を NDJSON で読み込んだ"
+  result: "Python と同じ（ml 880.78 / app 616.08 / (ラベルなし) 288.44 / shared 231.26 / data 72.5）"

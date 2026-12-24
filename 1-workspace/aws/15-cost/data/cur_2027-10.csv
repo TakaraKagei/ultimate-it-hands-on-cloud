@@ -1,0 +1,28 @@
+bill_billing_period_start_date,line_item_product_code,line_item_resource_id,line_item_usage_type,line_item_unblended_cost,resource_tags
+2027-10-01,AmazonEC2,i-0a1app0prod00001,BoxUsage:t4g.large,98.55,"{""user_team"": ""app"", ""user_env"": ""prod"", ""user_owner"": ""sato""}"
+2027-10-01,AmazonEC2,i-0a1app0prod00002,BoxUsage:t4g.large,98.55,"{""user_team"": ""app"", ""user_env"": ""prod"", ""user_owner"": ""sato""}"
+2027-10-01,AmazonEC2,i-0b2app0dev000001,BoxUsage:t4g.medium,49.28,"{""user_Team"": ""app"", ""user_env"": ""dev""}"
+2027-10-01,AmazonEC2,i-0c3ml00dev000001,BoxUsage:g5.xlarge,734.38,"{""user_team"": ""ml"", ""user_env"": ""dev"", ""user_owner"": ""kimura""}"
+2027-10-01,AmazonEC2,i-0d4ml00dev000002,BoxUsage:g5.xlarge,183.60,"{""user_チーム"": ""ml""}"
+2027-10-01,AmazonEC2,vol-0e5app0prod001,EBS:VolumeUsage.gp3,9.60,"{""user_team"": ""app"", ""user_env"": ""prod"", ""user_owner"": ""sato""}"
+2027-10-01,AmazonEC2,vol-0f6ml00dev0001,EBS:VolumeUsage.gp3,48.00,"{""user_team"": ""ml"", ""user_env"": ""dev"", ""user_owner"": ""kimura""}"
+2027-10-01,AmazonEC2,vol-0a7old0000001,EBS:VolumeUsage.gp2,24.00,{}
+2027-10-01,AmazonEC2,vol-0b8old0000002,EBS:VolumeUsage.gp2,12.00,{}
+2027-10-01,AmazonEC2,snap-0c9old000001,EBS:SnapshotUsage,31.50,{}
+2027-10-01,AmazonEC2,eipalloc-0d0unused1,PublicIPv4:IdleAddress,3.72,{}
+2027-10-01,AmazonEC2,eipalloc-0e1unused2,PublicIPv4:IdleAddress,3.72,{}
+2027-10-01,AmazonVPC,nat-0f2shared00001,NatGateway-Hours,45.26,"{""user_team"": ""shared"", ""user_env"": ""prod"", ""user_owner"": ""tanaka""}"
+2027-10-01,AmazonVPC,nat-0f2shared00001,NatGateway-Bytes,186.00,"{""user_team"": ""shared"", ""user_env"": ""prod"", ""user_owner"": ""tanaka""}"
+2027-10-01,AmazonRDS,db-app0prod0000001,InstanceUsage:db.t4g.large,146.00,"{""user_team"": ""app"", ""user_env"": ""prod"", ""user_owner"": ""sato""}"
+2027-10-01,AmazonRDS,db-app0prod0000001,RDS:GP3-Storage,13.80,"{""user_team"": ""app"", ""user_env"": ""prod"", ""user_owner"": ""sato""}"
+2027-10-01,AmazonRDS,db-app0dev00000001,InstanceUsage:db.t4g.medium,73.00,"{""user_team"": ""app"", ""user_env"": ""dev""}"
+2027-10-01,AmazonS3,pocket-photos-prod,TimedStorage-ByteHrs,115.00,"{""user_team"": ""app"", ""user_env"": ""prod"", ""user_owner"": ""sato""}"
+2027-10-01,AmazonS3,pocket-ml-datasets,TimedStorage-ByteHrs,92.00,"{""user_team"": ""ml"", ""user_env"": ""dev"", ""user_owner"": ""kimura""}"
+2027-10-01,AmazonS3,pocket-logs-archive,TimedStorage-ByteHrs,57.50,"{""user_team"": ""data"", ""user_env"": ""prod"", ""user_owner"": ""ito""}"
+2027-10-01,AmazonS3,pocket-ml-datasets,Requests-Tier1,6.40,"{""user_team"": ""ml"", ""user_env"": ""dev"", ""user_owner"": ""kimura""}"
+2027-10-01,AWSLambda,pocket-thumb-prod,Lambda-GB-Second,12.30,"{""user_team"": ""app"", ""user_env"": ""prod"", ""user_owner"": ""sato""}"
+2027-10-01,AmazonCloudWatch,,CW:MetricMonitorUsage,21.00,{}
+2027-10-01,AmazonCloudWatch,,DataProcessing-Bytes,38.50,{}
+2027-10-01,AmazonAthena,,DataScannedInTB,15.00,"{""user_team"": ""data"", ""user_env"": ""prod"", ""user_owner"": ""ito""}"
+2027-10-01,AWSDataTransfer,,DataTransfer-Out-Bytes,54.00,{}
+2027-10-01,AWSSupportBusiness,,Support,100.00,{}

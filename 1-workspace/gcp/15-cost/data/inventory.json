@@ -1,0 +1,137 @@
+{
+ "as_of": "2027-11-20",
+ "region": "asia-northeast1",
+ "prices_usd": {
+  "pd_standard_gb_month": 0.052,
+  "pd_balanced_gb_month": 0.13,
+  "snapshot_gb_month": 0.064,
+  "idle_ip_hour": 0.015,
+  "hours_per_month": 730
+ },
+ "disks": [
+  {
+   "name": "app-prod-disk",
+   "sizeGb": "80",
+   "type": "https://www.googleapis.com/compute/v1/projects/p/zones/asia-northeast1-a/diskTypes/pd-balanced",
+   "users": [
+    "https://www.googleapis.com/compute/v1/projects/p/zones/asia-northeast1-a/instances/app-prod-1"
+   ]
+  },
+  {
+   "name": "ml-train-disk",
+   "sizeGb": "500",
+   "type": "https://www.googleapis.com/compute/v1/projects/p/zones/asia-northeast1-a/diskTypes/pd-balanced",
+   "users": [
+    "https://www.googleapis.com/compute/v1/projects/p/zones/asia-northeast1-a/instances/ml-train-1"
+   ]
+  },
+  {
+   "name": "old-disk-1",
+   "sizeGb": "500",
+   "type": "https://www.googleapis.com/compute/v1/projects/p/zones/asia-northeast1-a/diskTypes/pd-standard",
+   "creationTimestamp": "2026-03-02T10:00:00.000-07:00"
+  },
+  {
+   "name": "old-disk-2",
+   "sizeGb": "200",
+   "type": "https://www.googleapis.com/compute/v1/projects/p/zones/asia-northeast1-a/diskTypes/pd-standard",
+   "users": [],
+   "creationTimestamp": "2026-05-18T10:00:00.000-07:00"
+  }
+ ],
+ "snapshots": [
+  {
+   "name": "old-snap-1",
+   "sourceDisk": "https://www.googleapis.com/compute/v1/projects/p/zones/asia-northeast1-a/disks/deleted-disk",
+   "diskSizeGb": "630",
+   "storageBytes": "536870912000",
+   "creationTimestamp": "2026-01-10T03:00:00.000-07:00"
+  },
+  {
+   "name": "old-snap-2",
+   "sourceDisk": "https://www.googleapis.com/compute/v1/projects/p/zones/asia-northeast1-a/disks/old-disk-1",
+   "diskSizeGb": "500",
+   "storageBytes": "107374182400",
+   "creationTimestamp": "2026-03-01T03:00:00.000-07:00"
+  },
+  {
+   "name": "app-prod-snap",
+   "sourceDisk": "https://www.googleapis.com/compute/v1/projects/p/zones/asia-northeast1-a/disks/deleted-disk-2",
+   "diskSizeGb": "80",
+   "storageBytes": "21474836480",
+   "creationTimestamp": "2027-11-01T03:00:00.000-07:00"
+  }
+ ],
+ "addresses": [
+  {
+   "name": "unused-ip-1",
+   "address": "203.0.113.10",
+   "addressType": "EXTERNAL",
+   "status": "RESERVED"
+  },
+  {
+   "name": "unused-ip-2",
+   "address": "203.0.113.11",
+   "addressType": "EXTERNAL",
+   "status": "RESERVED"
+  },
+  {
+   "name": "internal-lb",
+   "address": "10.0.0.5",
+   "addressType": "INTERNAL",
+   "status": "RESERVED"
+  },
+  {
+   "name": "shared-nat-ip",
+   "address": "203.0.113.12",
+   "addressType": "EXTERNAL",
+   "status": "IN_USE"
+  }
+ ],
+ "instances": [
+  {
+   "name": "app-prod-1",
+   "machineType": "e2-standard-2",
+   "env": "prod",
+   "cpu_avg_14d": 38.0,
+   "hourly_usd": 0.135
+  },
+  {
+   "name": "app-prod-2",
+   "machineType": "e2-standard-2",
+   "env": "prod",
+   "cpu_avg_14d": 35.5,
+   "hourly_usd": 0.135
+  },
+  {
+   "name": "app-dev-1",
+   "machineType": "e2-medium",
+   "env": "dev",
+   "cpu_avg_14d": 3.1,
+   "hourly_usd": 0.0675
+  },
+  {
+   "name": "ml-train-1",
+   "machineType": "g2-standard-4",
+   "env": "dev",
+   "cpu_avg_14d": 22.0,
+   "hourly_usd": 1.006
+  },
+  {
+   "name": "ml-train-2",
+   "machineType": "g2-standard-4",
+   "env": "",
+   "cpu_avg_14d": 0.8,
+   "hourly_usd": 1.006
+  }
+ ],
+ "buckets": [
+  {
+   "name": "pocket-logs-archive",
+   "gb": 2500,
+   "class": "STANDARD",
+   "lifecycle": null,
+   "read_after_30d": "ほとんどない"
+  }
+ ]
+}

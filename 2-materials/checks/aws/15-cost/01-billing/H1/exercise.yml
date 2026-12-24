@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-COST-001-H1
+lesson: CA01-COST-001
+target: aws/15-cost/01-billing
+solution: 2-materials/answers/aws/cost/CA01-COST-001
+files:
+  - tagging.yml
