@@ -1,0 +1,47 @@
+[
+  {
+    "name": "//iam.googleapis.com/projects/aoba-clinic-prod/serviceAccounts/reserve-app@aoba-clinic-prod.iam.gserviceaccount.com/keys/1111aaaa",
+    "displayName": "1111aaaa",
+    "versionedResources": [
+      {
+        "version": "v1",
+        "resource": {
+          "keyType": "USER_MANAGED",
+          "keyOrigin": "USER_PROVIDED",
+          "disabled": false,
+          "validBeforeTime": "9999-12-31T23:59:59Z"
+        }
+      }
+    ]
+  },
+  {
+    "name": "//iam.googleapis.com/projects/aoba-clinic-prod/serviceAccounts/reserve-app@aoba-clinic-prod.iam.gserviceaccount.com/keys/2222bbbb",
+    "displayName": "2222bbbb",
+    "versionedResources": [
+      {
+        "version": "v1",
+        "resource": {
+          "keyType": "SYSTEM_MANAGED",
+          "keyOrigin": "GOOGLE_PROVIDED",
+          "disabled": false,
+          "validBeforeTime": "2027-10-01T00:00:00Z"
+        }
+      }
+    ]
+  },
+  {
+    "name": "//iam.googleapis.com/projects/aoba-clinic-prod/serviceAccounts/csv-export@aoba-clinic-prod.iam.gserviceaccount.com/keys/3333cccc",
+    "displayName": "3333cccc",
+    "versionedResources": [
+      {
+        "version": "v1",
+        "resource": {
+          "keyType": "USER_MANAGED",
+          "keyOrigin": "USER_PROVIDED",
+          "disabled": true,
+          "validBeforeTime": "9999-12-31T23:59:59Z"
+        }
+      }
+    ]
+  }
+]

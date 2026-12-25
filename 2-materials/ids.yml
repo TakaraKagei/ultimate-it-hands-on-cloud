@@ -117,6 +117,8 @@ lessons:
   CG01-CAP-002: 2-materials/lessons/gcp/16-cap/02-build.md
   CG01-CAP-003: 2-materials/lessons/gcp/16-cap/03-test.md
   CG01-CAP-004: 2-materials/lessons/gcp/16-cap/04-delivery.md
+  CA01-SEC-005: 2-materials/lessons/aws/12-sec/05-detect.md
+  CG01-SEC-005: 2-materials/lessons/gcp/12-sec/05-detect.md
 
 renamed:  # 2026-12-23 AWS コースと Google Cloud コースに分けた
   C01-START-001: [CA01-START-001, CG01-START-001]

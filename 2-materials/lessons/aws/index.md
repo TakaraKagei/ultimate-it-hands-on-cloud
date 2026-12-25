@@ -3,7 +3,7 @@
 AWSコースでは、架空のクラウドインテグレーター「そらまど技研」の新人エンジニアとして、章ごとに違うお客さまの案件を担当します。どの案件も、**要件を聞いて設計し、AWSで一から組み立て、動かし続けて片付ける**ところまで行います。
 
 - 必須コース：約153時間
-- 任意レッスン：約3時間
+- 任意レッスン：約6時間
 
 !!! warning "本物のクラウドを使います"
 
@@ -36,7 +36,7 @@ flowchart LR
 | [09 生成AI](09-genai/index.md) | ほしぞら会計事務所 社内規程Q&A | 要件と評価の質問、分け方、Bedrock・S3 Vectorsで検索と回答、評価とGuardrails |
 | [10 Kubernetes](10-k8s/index.md) | シフトくん マルチテナントAPI | テナントの分け方、名前空間・NetworkPolicy・ResourceQuota、EKS Auto Mode・Pod Identity・ALB、HPAとローリング更新 |
 | [11 監視と障害対応](11-ops/index.md) | こだまEC 夏のセール | SLOとエラーバジェット、CloudWatchの燃え方のアラーム・Logs Insights・X-Ray、ランブックとポストモーテム |
-| [12 セキュリティとコンプライアンス](12-sec/index.md) | あおば内科クリニック | 責任共有モデルと最小権限、KMSの鍵のポリシー・Secrets Managerのローテーション、CloudTrail・EventBridge・Access Analyzer、planのレビュー |
+| [12 セキュリティとコンプライアンス](12-sec/index.md) | あおば内科クリニック | 責任共有モデルと最小権限、KMSの鍵のポリシー・Secrets Managerのローテーション、CloudTrail・EventBridge・Access Analyzer、planのレビュー、（任意）GuardDuty・AWS Config |
 | [13 ネットワーク](13-net/index.md) | やまびこ製作所 | アドレスの計画、VPCエンドポイント（ゲートウェイ型・インターフェース型）とポリシー、☆AWSとGoogle CloudのBGPのVPN、プライベートホストゾーン |
 | [14 バックアップと災害対策](14-dr/index.md) | いろは会計クラウド | RPO・RTOと4つの作り方、RDSのPITR、AWS Backupの大阪へのコピーとボールトロック、S3 Object Lock、大阪での復元の訓練 |
 | [15 費用の最適化](15-cost/index.md) | ぽけっとラボ | 請求の明細とコスト配分タグ、共通の費用の配り方、Athenaでの集計、使っていないリソースの検出、止める予定、S3のライフサイクル |

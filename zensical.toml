@@ -97,6 +97,7 @@ nav = [
       "aws/12-sec/02-kms.md",
       "aws/12-sec/03-audit.md",
       "aws/12-sec/04-review.md",
+      "aws/12-sec/05-detect.md",
     ] },
     { "13 ネットワーク（NET）" = [
       "aws/13-net/index.md",
@@ -208,6 +209,7 @@ nav = [
       "gcp/12-sec/02-kms.md",
       "gcp/12-sec/03-audit.md",
       "gcp/12-sec/04-review.md",
+      "gcp/12-sec/05-detect.md",
     ] },
     { "13 ネットワーク（NET）" = [
       "gcp/13-net/index.md",

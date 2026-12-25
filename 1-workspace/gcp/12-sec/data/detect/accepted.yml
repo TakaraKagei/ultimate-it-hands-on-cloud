@@ -1,0 +1,10 @@
+# 受け入れたもの（直さないと決めたもの）。理由と期限を必ず書く
+- category: PRIMITIVE_ROLES_USED
+  resource: aoba-clinic-prod
+  member: user:aoba-admin@example.com
+  reason: プロジェクトの持ち主。2人目の管理者を決めるまで（院長と合意）
+  until: 2027-12-31
+- category: OPEN_FIREWALL
+  resource: allow-admin-range
+  reason: 委託先の管理画面。移行が終わるまで
+  until: 2027-09-30

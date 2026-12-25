@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CG01-SEC-005-H2
+lesson: CG01-SEC-005
+target: gcp/12-sec/05-detect
+solution: 2-materials/answers/gcp/sec/CG01-SEC-005
+files:
+  - scan.py
+  - results.yml

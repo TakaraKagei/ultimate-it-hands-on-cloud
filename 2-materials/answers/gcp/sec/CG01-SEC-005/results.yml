@@ -1,0 +1,32 @@
+# CG01-SEC-005 の結果（この教材を作ったプロジェクトで、2026-12-25 に確かめた値）
+security_command_center:
+  tried: false
+  reason: このプロジェクトは組織に属していない。Security Command Center を有効にするには、組織が要る（公式の説明）
+
+apply:
+  resources: 8
+  seconds: 16
+  welcome_messages: 3                  # フィードごとに1通、はじめのあいさつが届いた
+
+feeds:
+  warmup: 作って約1分で作ったルールは、届かなかった。約11分あとに作ったルールは届いた（作ってから効くまで最大10分）
+  open_ssh:
+    latency_seconds: 2                 # 0.0.0.0/0 から 22番を開けるルールを作ってから、Pub/Sub で読めるまで
+    still_open_update: 届いた           # 開けたままで説明だけ変えても、また届いた
+    restricted: 届かなかった            # 送り元を IAP の範囲に絞ったとき
+    deleted: 届かなかった               # 条件で、消したものは除いている
+  basic_role_granted:
+    latency_seconds: 1                 # roles/viewer を付けてから、届くまで
+    removed: 届かなかった               # 外したとき（新しいメンバーがいない）
+  public_bucket: 作ったが試していない（バケットを公開しない）
+
+scan:                                  # scan.py --project の結果（このプロジェクトにもとからあったもの）
+  found: [OPEN_SSH_PORT（既定のネットワーク）, OPEN_RDP_PORT（既定のネットワーク）, PRIMITIVE_ROLES_USED（既定のサービスアカウントに編集者、持ち主）]
+  test_resources: 開けたルールと、閲覧者を付けたサービスアカウントを見つけた。絞ったルールは出なかった
+  index_seconds: 120                   # 変えてから、検索の結果に出るまで（約2分以内）
+  after_delete: 消して約1分後の検索で、消したものは出なかった
+
+destroy:
+  resources: 8
+  seconds: 17
+  leftovers: なし（フィード・トピック・サブスクリプション。試しに作ったネットワーク・ルール・サービスアカウントも消した）

@@ -128,8 +128,9 @@
 |---|---|---|
 | 01 要件と設計 | 責任共有モデル、暗号化、監査、最小権限、個人情報 | – |
 | 02 暗号化と秘密の値 | 鍵の管理、ローテーション | KMS、Secrets Manager、Cloud KMS、Secret Manager |
-| 03 監査と検知 | 誰が何をしたか、怪しい動きの検知、設定の監視 | CloudTrail、GuardDuty、Config、Cloud Audit Logs、Security Command Center |
+| 03 監査と検知 | 誰が何をしたか、危ない操作の検知 | CloudTrail、EventBridge、IAM Access Analyzer、Cloud Audit Logs |
 | 04 危ないIaCをレビューして直す | 公開・暗号化なし・広すぎる権限を見つける | Terraform |
+| ☆05 怪しい動きと設定の誤りに気づく（任意） | 脅威の検出、設定の監視、受け入れたものの管理 | GuardDuty、Config、Cloud Asset Inventory（Security Command Centerは組織が要るので説明だけ） |
 
 ## 13 ネットワーク（NET）——「やまびこ製作所 本社と工場」
 

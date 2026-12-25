@@ -1,0 +1,35 @@
+# CA01-SEC-005 の結果（この教材を作ったアカウントで、2026-12-25 に東京リージョンで確かめた値）
+apply:
+  resources: 19
+  seconds: 57
+
+guardduty:
+  free_trial_days: 30                   # get-remaining-free-trial-days。どの保護も 30
+  enabled_by_default:                   # aws_guardduty_detector だけで有効になったもの
+    [CLOUD_TRAIL, DNS_LOGS, FLOW_LOGS, S3_DATA_EVENTS, EKS_AUDIT_LOGS, EBS_MALWARE_PROTECTION, RDS_LOGIN_EVENTS, LAMBDA_NETWORK_LOGS]
+  sample_findings:
+    created: 8
+    severities: {"8.0": 5, "2.0": 3}
+    marker: 'Service.AdditionalInfo.Value（文字列の JSON）に "sample": true'
+  alert:
+    rule: severity >= 7（numeric の比較）
+    latency_seconds: 4                  # create-sample-findings から SQS に届くまで（4〜8秒）
+    delivered: [High]                   # 8.0 は届き、2.0 は届かなかった
+    first_try: 有効にして約1分で作ったサンプルは、知らせに届かなかった。数分あとに作ったものは届いた
+
+config:
+  recorded_types: [AWS::S3::Bucket, AWS::EC2::SecurityGroup]
+  first_evaluation: 作ってから数分で、アカウントにあるほかのバケット・セキュリティグループも評価された
+  ssh_open:
+    noncompliant_alert_seconds: 155     # 22番を 0.0.0.0/0 に開けてから、NON_COMPLIANT の知らせが SQS に届くまで
+  ssh_fixed:
+    compliant_seconds: 108              # 開けたのを消してから、COMPLIANT に戻るまで
+
+triage:                                 # triage.py --live の結果
+  default: サンプルを除くと、Config のバージョニングだけ（Medium）
+  include_sample: サンプルの High が先頭に並んだ
+
+destroy:
+  resources: 19
+  seconds: 73
+  leftovers: なし（検出器・記録・配信チャネル・ルール・バケット・キュー・ロール）

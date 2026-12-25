@@ -17,6 +17,7 @@
 - Secret Managerの知らせを受けて、秘密の値を止めずに変えられる
 - データアクセスの監査ログとログに基づくアラートで、だれが見たかを答え、危ない操作にすぐ気づける
 - terraform planの結果から危ない設定を見つけ、作る前に止められる
+- （任意）Cloud Asset Inventoryで、設定の誤りと強すぎる権限に気づける
 
 ## レッスン
 
@@ -26,6 +27,7 @@
 | `CG01-SEC-002` | [暗号の鍵と秘密の値：Cloud KMS・CMEK・Secret Managerのローテーション](02-kms.md) | 必須 | 180分 | 約5円（鍵の版・秘密の値・Pub/Subを1時間ほど。鍵の版は、破棄されるまでの1日も料金がかかる） |
 | `CG01-SEC-003` | [記録と検知：データアクセスの監査ログ・ログバケット・ログに基づくアラート](03-audit.md) | 必須 | 150分 | 約1円（ログは毎月50GiBまで無料。30日を超えて残す分は、1GiBで月$0.01） |
 | `CG01-SEC-004` | [作る前に止める：terraform planのレビューと直し方](04-review.md) | 必須 | 120分 | 無料（terraform plan を手元で動かすだけ。Google Cloud には何も作らない） |
+| `CG01-SEC-005` | [☆設定の誤りと強すぎる権限に気づく：Cloud Asset Inventory（Security Command Centerの代わりに）](05-detect.md) | 任意 | 150分 | 無料（Cloud Asset Inventory は無料。Pub/Sub は毎月10GiBまで無料。確かめたらその日のうちに消す） |
 
 ```mermaid
 flowchart LR
@@ -33,5 +35,6 @@ flowchart LR
   N1["002 暗号の鍵と秘密の値"]
   N2["003 記録と検知"]
   N3["004 作る前に止める"]
-  N0 --> N1 --> N2 --> N3
+  N4["005 ☆設定の誤りと強すぎる権限に気づく"]
+  N0 --> N1 --> N2 --> N3 --> N4
 ```

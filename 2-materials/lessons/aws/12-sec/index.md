@@ -17,6 +17,7 @@
 - 秘密の値を、アプリを止めずに変えられる
 - CloudTrail・EventBridge・Access Analyzerで、だれが見たかを答え、危ない操作にすぐ気づける
 - terraform planの結果から危ない設定を見つけ、作る前に止められる
+- （任意）GuardDutyとAWS Configで、怪しい動きと設定の誤りに気づける
 
 ## レッスン
 
@@ -26,6 +27,7 @@
 | `CA01-SEC-002` | [暗号の鍵と秘密の値：KMS・鍵のポリシー・Secrets Managerのローテーション](02-kms.md) | 必須 | 180分 | 約5円（KMSの鍵・秘密の値・Lambda・S3・DynamoDBを1時間ほど。削除を予約した鍵には料金がかからない） |
 | `CA01-SEC-003` | [記録と検知：CloudTrail・EventBridge・IAM Access Analyzer](03-audit.md) | 必須 | 150分 | 約1円（証跡の管理イベントの1つ目のコピーは無料。データイベントは10万件で$0.10。Access Analyzerの外部アクセスの分析は無料） |
 | `CA01-SEC-004` | [作る前に止める：terraform planのレビューと直し方](04-review.md) | 必須 | 120分 | 無料（terraform plan を手元で動かすだけ。AWS には何も作らない） |
+| `CA01-SEC-005` | [☆怪しい動きと設定の誤りに気づく：GuardDuty・AWS Config](05-detect.md) | 任意 | 150分 | 約20円（AWS Config の記録した項目が1つ $0.003、決まりの評価が1回 $0.001。GuardDuty は初めて有効にしてから30日は無料。確かめたらその日のうちに消す） |
 
 ```mermaid
 flowchart LR
@@ -33,5 +35,6 @@ flowchart LR
   N1["002 暗号の鍵と秘密の値"]
   N2["003 記録と検知"]
   N3["004 作る前に止める"]
-  N0 --> N1 --> N2 --> N3
+  N4["005 ☆怪しい動きと設定の誤りに気づく"]
+  N0 --> N1 --> N2 --> N3 --> N4
 ```

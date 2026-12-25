@@ -1,0 +1,144 @@
+{
+  "Findings": [
+    {
+      "AccountId": "111122223333",
+      "Region": "ap-northeast-1",
+      "Id": "00000000000000000000000000000001",
+      "Type": "UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS",
+      "Severity": 8.0,
+      "Title": "InstanceCredentialExfiltration.OutsideAWS",
+      "CreatedAt": "2027-09-14T01:12:00Z",
+      "UpdatedAt": "2027-09-14T01:12:00Z",
+      "Resource": {
+        "ResourceType": "AccessKey"
+      },
+      "Service": {
+        "Count": 3,
+        "AdditionalInfo": {
+          "Type": "default",
+          "Value": "{}"
+        }
+      }
+    },
+    {
+      "AccountId": "111122223333",
+      "Region": "ap-northeast-1",
+      "Id": "00000000000000000000000000000002",
+      "Type": "CryptoCurrency:EC2/BitcoinTool.B!DNS",
+      "Severity": 8.0,
+      "Title": "BitcoinTool.B!DNS",
+      "CreatedAt": "2027-09-14T01:12:00Z",
+      "UpdatedAt": "2027-09-14T01:12:00Z",
+      "Resource": {
+        "ResourceType": "Instance"
+      },
+      "Service": {
+        "Count": 1,
+        "AdditionalInfo": {
+          "Type": "default",
+          "Value": "{\"sample\": true}"
+        }
+      }
+    },
+    {
+      "AccountId": "111122223333",
+      "Region": "ap-northeast-1",
+      "Id": "00000000000000000000000000000003",
+      "Type": "Policy:IAMUser/RootCredentialUsage",
+      "Severity": 2.0,
+      "Title": "RootCredentialUsage",
+      "CreatedAt": "2027-09-14T01:12:00Z",
+      "UpdatedAt": "2027-09-14T01:12:00Z",
+      "Resource": {
+        "ResourceType": "AccessKey"
+      },
+      "Service": {
+        "Count": 1,
+        "AdditionalInfo": {
+          "Type": "default",
+          "Value": "{}"
+        }
+      }
+    },
+    {
+      "AccountId": "111122223333",
+      "Region": "ap-northeast-1",
+      "Id": "00000000000000000000000000000004",
+      "Type": "Recon:EC2/PortProbeUnprotectedPort",
+      "Severity": 2.0,
+      "Title": "PortProbeUnprotectedPort",
+      "CreatedAt": "2027-09-14T01:12:00Z",
+      "UpdatedAt": "2027-09-14T01:12:00Z",
+      "Resource": {
+        "ResourceType": "Instance"
+      },
+      "Service": {
+        "Count": 12,
+        "AdditionalInfo": {
+          "Type": "default",
+          "Value": "{}"
+        }
+      }
+    },
+    {
+      "AccountId": "111122223333",
+      "Region": "ap-northeast-1",
+      "Id": "00000000000000000000000000000005",
+      "Type": "Backdoor:EC2/C&CActivity.B!DNS",
+      "Severity": 8.0,
+      "Title": "C&CActivity.B!DNS",
+      "CreatedAt": "2027-09-14T01:12:00Z",
+      "UpdatedAt": "2027-09-14T01:12:00Z",
+      "Resource": {
+        "ResourceType": "Instance"
+      },
+      "Service": {
+        "Count": 1,
+        "AdditionalInfo": {
+          "Type": "default",
+          "Value": "{\"sample\": true}"
+        }
+      }
+    },
+    {
+      "AccountId": "111122223333",
+      "Region": "ap-northeast-1",
+      "Id": "00000000000000000000000000000006",
+      "Type": "Discovery:S3/MaliciousIPCaller",
+      "Severity": 8.0,
+      "Title": "MaliciousIPCaller",
+      "CreatedAt": "2027-09-14T01:12:00Z",
+      "UpdatedAt": "2027-09-14T01:12:00Z",
+      "Resource": {
+        "ResourceType": "S3Bucket"
+      },
+      "Service": {
+        "Count": 2,
+        "AdditionalInfo": {
+          "Type": "default",
+          "Value": "{}"
+        }
+      }
+    },
+    {
+      "AccountId": "111122223333",
+      "Region": "ap-northeast-1",
+      "Id": "00000000000000000000000000000007",
+      "Type": "UnauthorizedAccess:EC2/SSHBruteForce",
+      "Severity": 2.0,
+      "Title": "SSHBruteForce",
+      "CreatedAt": "2027-09-14T01:12:00Z",
+      "UpdatedAt": "2027-09-14T01:12:00Z",
+      "Resource": {
+        "ResourceType": "Instance"
+      },
+      "Service": {
+        "Count": 40,
+        "AdditionalInfo": {
+          "Type": "default",
+          "Value": "{}"
+        }
+      }
+    }
+  ]
+}

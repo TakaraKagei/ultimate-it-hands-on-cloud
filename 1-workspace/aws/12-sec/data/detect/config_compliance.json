@@ -1,0 +1,38 @@
+[
+  {
+    "ConfigRuleName": "uitho-aoba-restricted-ssh",
+    "ResourceType": "AWS::EC2::SecurityGroup",
+    "ResourceId": "sg-0a1b2c3d4e5f60718",
+    "ComplianceType": "NON_COMPLIANT"
+  },
+  {
+    "ConfigRuleName": "uitho-aoba-restricted-ssh",
+    "ResourceType": "AWS::EC2::SecurityGroup",
+    "ResourceId": "sg-0f1e2d3c4b5a69788",
+    "ComplianceType": "COMPLIANT"
+  },
+  {
+    "ConfigRuleName": "uitho-aoba-s3-bucket-public-read",
+    "ResourceType": "AWS::S3::Bucket",
+    "ResourceId": "aoba-insurance-photos-old",
+    "ComplianceType": "NON_COMPLIANT"
+  },
+  {
+    "ConfigRuleName": "uitho-aoba-s3-bucket-public-read",
+    "ResourceType": "AWS::S3::Bucket",
+    "ResourceId": "aoba-csv-export",
+    "ComplianceType": "COMPLIANT"
+  },
+  {
+    "ConfigRuleName": "uitho-aoba-s3-bucket-versioning-enabled",
+    "ResourceType": "AWS::S3::Bucket",
+    "ResourceId": "aoba-csv-export",
+    "ComplianceType": "NON_COMPLIANT"
+  },
+  {
+    "ConfigRuleName": "uitho-aoba-s3-bucket-versioning-enabled",
+    "ResourceType": "AWS::S3::Bucket",
+    "ResourceId": "aoba-insurance-photos-old",
+    "ComplianceType": "NON_COMPLIANT"
+  }
+]

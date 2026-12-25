@@ -1,0 +1,178 @@
+[
+  {
+    "name": "//compute.googleapis.com/projects/aoba-clinic-prod/global/firewalls/allow-ssh-anywhere",
+    "displayName": "allow-ssh-anywhere",
+    "versionedResources": [
+      {
+        "version": "v1",
+        "resource": {
+          "name": "allow-ssh-anywhere",
+          "direction": "INGRESS",
+          "sourceRanges": [
+            "0.0.0.0/0"
+          ],
+          "allowed": [
+            {
+              "IPProtocol": "tcp",
+              "ports": [
+                "22"
+              ]
+            }
+          ],
+          "disabled": false,
+          "network": "https://www.googleapis.com/compute/v1/projects/aoba-clinic-prod/global/networks/aoba-vpc"
+        }
+      }
+    ]
+  },
+  {
+    "name": "//compute.googleapis.com/projects/aoba-clinic-prod/global/firewalls/allow-ssh-iap",
+    "displayName": "allow-ssh-iap",
+    "versionedResources": [
+      {
+        "version": "v1",
+        "resource": {
+          "name": "allow-ssh-iap",
+          "direction": "INGRESS",
+          "sourceRanges": [
+            "35.235.240.0/20"
+          ],
+          "allowed": [
+            {
+              "IPProtocol": "tcp",
+              "ports": [
+                "22"
+              ]
+            }
+          ],
+          "disabled": false,
+          "network": "https://www.googleapis.com/compute/v1/projects/aoba-clinic-prod/global/networks/aoba-vpc"
+        }
+      }
+    ]
+  },
+  {
+    "name": "//compute.googleapis.com/projects/aoba-clinic-prod/global/firewalls/allow-https",
+    "displayName": "allow-https",
+    "versionedResources": [
+      {
+        "version": "v1",
+        "resource": {
+          "name": "allow-https",
+          "direction": "INGRESS",
+          "sourceRanges": [
+            "0.0.0.0/0"
+          ],
+          "allowed": [
+            {
+              "IPProtocol": "tcp",
+              "ports": [
+                "443"
+              ]
+            }
+          ],
+          "disabled": false,
+          "network": "https://www.googleapis.com/compute/v1/projects/aoba-clinic-prod/global/networks/aoba-vpc"
+        }
+      }
+    ]
+  },
+  {
+    "name": "//compute.googleapis.com/projects/aoba-clinic-prod/global/firewalls/allow-admin-range",
+    "displayName": "allow-admin-range",
+    "versionedResources": [
+      {
+        "version": "v1",
+        "resource": {
+          "name": "allow-admin-range",
+          "direction": "INGRESS",
+          "sourceRanges": [
+            "0.0.0.0/0"
+          ],
+          "allowed": [
+            {
+              "IPProtocol": "tcp",
+              "ports": [
+                "8000-8100"
+              ]
+            }
+          ],
+          "disabled": false,
+          "network": "https://www.googleapis.com/compute/v1/projects/aoba-clinic-prod/global/networks/aoba-vpc"
+        }
+      }
+    ]
+  },
+  {
+    "name": "//compute.googleapis.com/projects/aoba-clinic-prod/global/firewalls/allow-icmp",
+    "displayName": "allow-icmp",
+    "versionedResources": [
+      {
+        "version": "v1",
+        "resource": {
+          "name": "allow-icmp",
+          "direction": "INGRESS",
+          "sourceRanges": [
+            "0.0.0.0/0"
+          ],
+          "allowed": [
+            {
+              "IPProtocol": "icmp"
+            }
+          ],
+          "disabled": false,
+          "network": "https://www.googleapis.com/compute/v1/projects/aoba-clinic-prod/global/networks/aoba-vpc"
+        }
+      }
+    ]
+  },
+  {
+    "name": "//compute.googleapis.com/projects/aoba-clinic-prod/global/firewalls/allow-internal",
+    "displayName": "allow-internal",
+    "versionedResources": [
+      {
+        "version": "v1",
+        "resource": {
+          "name": "allow-internal",
+          "direction": "INGRESS",
+          "sourceRanges": [
+            "10.10.0.0/16"
+          ],
+          "allowed": [
+            {
+              "IPProtocol": "all"
+            }
+          ],
+          "disabled": false,
+          "network": "https://www.googleapis.com/compute/v1/projects/aoba-clinic-prod/global/networks/aoba-vpc"
+        }
+      }
+    ]
+  },
+  {
+    "name": "//compute.googleapis.com/projects/aoba-clinic-prod/global/firewalls/old-rdp-disabled",
+    "displayName": "old-rdp-disabled",
+    "versionedResources": [
+      {
+        "version": "v1",
+        "resource": {
+          "name": "old-rdp-disabled",
+          "direction": "INGRESS",
+          "sourceRanges": [
+            "0.0.0.0/0"
+          ],
+          "allowed": [
+            {
+              "IPProtocol": "tcp",
+              "ports": [
+                "3389"
+              ]
+            }
+          ],
+          "disabled": true,
+          "network": "https://www.googleapis.com/compute/v1/projects/aoba-clinic-prod/global/networks/aoba-vpc"
+        }
+      }
+    ]
+  }
+]

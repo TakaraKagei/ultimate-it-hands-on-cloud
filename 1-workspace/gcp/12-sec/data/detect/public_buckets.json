@@ -1,0 +1,17 @@
+[
+  {
+    "resource": "//storage.googleapis.com/aoba-insurance-photos-old",
+    "assetType": "storage.googleapis.com/Bucket",
+    "project": "projects/123456789012",
+    "policy": {
+      "bindings": [
+        {
+          "role": "roles/storage.objectViewer",
+          "members": [
+            "allUsers"
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "resource": "//cloudresourcemanager.googleapis.com/projects/aoba-clinic-prod",
+    "assetType": "cloudresourcemanager.googleapis.com/Project",
+    "project": "projects/123456789012",
+    "policy": {
+      "bindings": [
+        {
+          "role": "roles/owner",
+          "members": [
+            "user:aoba-admin@example.com"
+          ]
+        },
+        {
+          "role": "roles/editor",
+          "members": [
+            "serviceAccount:123456789012-compute@developer.gserviceaccount.com",
+            "user:kiryu@example.net"
+          ]
+        },
+        {
+          "role": "roles/viewer",
+          "members": [
+            "group:aoba-staff@example.com"
+          ]
+        }
+      ]
+    }
+  }
+]

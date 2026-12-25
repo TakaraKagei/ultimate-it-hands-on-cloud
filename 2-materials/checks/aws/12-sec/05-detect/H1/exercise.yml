@@ -1,0 +1,9 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: CA01-SEC-005-H1
+lesson: CA01-SEC-005
+target: aws/12-sec/05-detect
+solution: 2-materials/answers/aws/sec/CA01-SEC-005
+files:
+  - infra/guardduty.tf
+  - infra/config.tf
+  - infra/alerts.tf

@@ -245,6 +245,12 @@
 | <span class="term-star">★</span>シフトレフト | 確かめる作業を、作る前（左側）に寄せること | [作る前に止める：terraform planのレビューと直し方](../aws/12-sec/04-review.md) |
 | ☆planのJSON | `terraform show -json`で出す、作る予定の設定。プログラムで読める | [作る前に止める：terraform planのレビューと直し方](../aws/12-sec/04-review.md) |
 | ☆Session Manager | 入口を開けずに、サーバーに入れるAWSの仕組み | [作る前に止める：terraform planのレビューと直し方](../aws/12-sec/04-review.md) |
+| <span class="term-star">★</span>脅威の検出 | 記録や通信から、乗っ取りや不正な利用の兆しを見つけること | [☆怪しい動きと設定の誤りに気づく：GuardDuty・AWS Config](../aws/12-sec/05-detect.md) |
+| ☆検出結果（finding） | GuardDutyが見つけたもの。種類と重大度が付く | [☆怪しい動きと設定の誤りに気づく：GuardDuty・AWS Config](../aws/12-sec/05-detect.md) |
+| ☆重大度 | 検出結果の急ぎ具合。1.0〜10.0で、Low・Medium・High・Criticalに分ける | [☆怪しい動きと設定の誤りに気づく：GuardDuty・AWS Config](../aws/12-sec/05-detect.md) |
+| ☆AWS Config | リソースの設定の変化を記録し、決まりに合っているかを見るサービス | [☆怪しい動きと設定の誤りに気づく：GuardDuty・AWS Config](../aws/12-sec/05-detect.md) |
+| ☆記録した項目 | Configが残す、ある時点のリソースの設定。数で費用がかかる | [☆怪しい動きと設定の誤りに気づく：GuardDuty・AWS Config](../aws/12-sec/05-detect.md) |
+| ☆準拠（コンプライアンス） | 決まりに合っているか。合っていれば`COMPLIANT`、合わなければ`NON_COMPLIANT` | [☆怪しい動きと設定の誤りに気づく：GuardDuty・AWS Config](../aws/12-sec/05-detect.md) |
 
 ### 13 ネットワーク（NET）
 
@@ -556,6 +562,9 @@
 | ☆planのJSON | `terraform show -json`で出す、作る予定の設定。プログラムで読める | [作る前に止める：terraform planのレビューと直し方](../gcp/12-sec/04-review.md) |
 | ☆IAMのデータベース認証 | パスワードの代わりに、IAMの認証でデータベースにログインする仕組み | [作る前に止める：terraform planのレビューと直し方](../gcp/12-sec/04-review.md) |
 | ☆IAPのTCP転送 | 外のIPアドレスを持たないサーバーに、IAPを通してSSHでつなぐ仕組み | [作る前に止める：terraform planのレビューと直し方](../gcp/12-sec/04-review.md) |
+| ☆Security Command Center | 設定の誤りや怪しい動きを見つけてまとめる、Google Cloudのサービス。組織が要る | [☆設定の誤りと強すぎる権限に気づく：Cloud Asset Inventory（Security Command Centerの代わりに）](../gcp/12-sec/05-detect.md) |
+| ☆フィード | 設定が変わったとき、条件に合えばPub/Subに送る仕組み | [☆設定の誤りと強すぎる権限に気づく：Cloud Asset Inventory（Security Command Centerの代わりに）](../gcp/12-sec/05-detect.md) |
+| ☆受け入れ（リスクの受容） | 直さないと決めること。理由と、見直す期限を書いておく | [☆設定の誤りと強すぎる権限に気づく：Cloud Asset Inventory（Security Command Centerの代わりに）](../gcp/12-sec/05-detect.md) |
 
 ### 13 ネットワーク（NET）
 
