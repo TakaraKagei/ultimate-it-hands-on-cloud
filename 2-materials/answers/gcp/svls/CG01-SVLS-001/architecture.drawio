@@ -1,0 +1,52 @@
+<mxfile host="uitho">
+  <diagram id="arch" name="構成図">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" pageWidth="1400" pageHeight="900">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="g0" value="東京リージョン（asia-northeast1）" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#5184F3;verticalAlign=top;align=left;spacingLeft=8;fontSize=12;fontColor=#5184F3;" vertex="1" parent="1">
+          <mxGeometry x="200" y="6" width="350" height="452" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="ログイン" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="user" target="auth">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="申し込む（ID トークン付き）" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="user" target="fn">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="トークンを確かめる" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" edge="1" parent="1" source="fn" target="auth">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="トランザクションで書く（R1・R2）" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="fn" target="db">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="エクスポート（年1回）" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" edge="1" parent="1" source="db" target="gcs">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="名簿" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" edge="1" parent="1" source="gcs" target="staff">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="user" value="参加者&lt;br&gt;（スマホ・ブラウザ）" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#232F3D;strokeColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;labelBackgroundColor=#FFFFFF;shape=mxgraph.aws4.users;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="auth" value="Identity Platform&lt;br&gt;（会員登録・ログイン）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5184F3;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="202" y="42" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fn" value="Cloud Run functions&lt;br&gt;（申し込み・最大20）" style="sketch=0;html=1;fillColor=#5184F3;strokeColor=none;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;align=center;spacingTop=-6;fontSize=12;fontColor=#424242;labelBackgroundColor=#FFFFFF;shape=mxgraph.gcp2.hexIcon;prIcon=cloud_functions;" vertex="1" parent="1">
+          <mxGeometry x="243" y="203" width="58" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="Firestore&lt;br&gt;（申し込み・20個の枠）" style="sketch=0;html=1;fillColor=#5184F3;strokeColor=none;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;align=center;spacingTop=-6;fontSize=12;fontColor=#424242;labelBackgroundColor=#FFFFFF;shape=mxgraph.gcp2.hexIcon;prIcon=cloud_firestore;" vertex="1" parent="1">
+          <mxGeometry x="443" y="203" width="58" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="gcs" value="Cloud Storage&lt;br&gt;（名簿のエクスポート）" style="sketch=0;html=1;fillColor=#5184F3;strokeColor=none;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;align=center;spacingTop=-6;fontSize=12;fontColor=#424242;labelBackgroundColor=#FFFFFF;shape=mxgraph.gcp2.hexIcon;prIcon=cloud_storage;" vertex="1" parent="1">
+          <mxGeometry x="443" y="363" width="58" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="staff" value="大会の担当者" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#232F3D;strokeColor=none;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;labelBackgroundColor=#FFFFFF;shape=mxgraph.aws4.user;" vertex="1" parent="1">
+          <mxGeometry x="640" y="360" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="・申し込みのドキュメントは、トークンの uid から作る。ほかの人の申し込みは触れない（R4）&lt;br&gt;・残りの枠は、20個の枠を sum で集計して表示する（R8）。受付のない月は、ほぼ0円（R7）" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="480" width="900" height="50" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

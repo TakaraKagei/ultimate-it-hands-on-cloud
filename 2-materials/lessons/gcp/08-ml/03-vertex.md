@@ -53,6 +53,13 @@ sources:
 | 必要なもの | Docker（予測の入力を手元で作るのに使う）。00章で入れたgcloud |
 | 作るもの | Cloud Storageのバケット・Artifact Registryのリポジトリ・Model Registryのモデル。04でも使うので、続けてやるなら残す |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    08章の最初のレッスンで描いた自分の構成図（`gcp/08-ml/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の中ほど（Artifact Registry・学習のジョブ・Cloud Storage・Model Registry・バッチ予測）です
+    - 図の「勝ったら登録」の矢印に、何と比べて勝ったら登録するかを書きこもう
+
 ## 案件の場面
 
 !!! case "BigQuery MLでは届かないところへ"

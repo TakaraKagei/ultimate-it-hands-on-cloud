@@ -53,6 +53,13 @@ sources:
 | 必要なもの | AWS CLI・gcloud・Terraform・Python |
 | 作るもの | AWS：VPC、仮想プライベートゲートウェイ、カスタマーゲートウェイ、VPN接続、サーバー1台。Google Cloud：VPC、HA VPNゲートウェイ、外部VPNゲートウェイ、Cloud Router、トンネル2本、サーバー1台 |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    13章の最初のレッスンで描いた自分の構成図（`aws/13-net/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回は、図の Direct Connect の代わりに、AWS と Google Cloud をサイト間 VPN でつないで試します
+    - 図に、2本のトンネルと、BGP で交換するルートを書きこもう
+
 ## 案件の場面
 
 !!! case "クラウドを2つ使うことになった"

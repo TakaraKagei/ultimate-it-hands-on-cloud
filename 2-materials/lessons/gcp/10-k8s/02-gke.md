@@ -54,6 +54,13 @@ sources:
 
     クラスタとロードバランサは、置いているだけで料金がかかります。確かめ終わったら、`teardown.sh`で必ず消します。
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    10章の最初のレッスンで描いた自分の構成図（`gcp/10-k8s/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の全部（クラスタ・Artifact Registry・Gateway・テナントごとのバケット）です
+    - 図の名前空間の間に、NetworkPolicy で拒否する線を描き足そう
+
 ## 案件の場面
 
 !!! case "本当に分かれているか"

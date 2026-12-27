@@ -52,6 +52,13 @@ sources:
 | 必要なもの | 手元に、KFPを入れる仮想環境（`python3 -m venv .venv-kfp`）。KFPは`requirements-pipeline.txt`で版を決めて入れる |
 | 作るもの | パイプライン専用のサービスアカウント`uitho-komorebi-pipeline`。パイプラインの実行の記録 |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    08章の最初のレッスンで描いた自分の構成図（`gcp/08-ml/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の下の「Vertex AI Pipelines」（見張って学び直す流れ）です
+    - どの値がどこまで悪くなったら学び直すかを、図の矢印に書きこもう
+
 ## 案件の場面
 
 !!! case "1月が終わって"

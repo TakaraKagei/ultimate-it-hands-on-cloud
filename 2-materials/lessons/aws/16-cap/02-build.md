@@ -39,6 +39,13 @@ sources:
 | `aws/16-cap/02-build/src/app.py` | 自分で作る（`CA01-CAP-002-H1`） |
 | `aws/16-cap/02-build/infra/` | 自分で作る（`CA01-CAP-002-H2`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    16章の最初のレッスンで描いた自分の構成図（`aws/16-cap/01-proposal/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の全部（API Gateway・Lambda・DynamoDB・ログ・アラーム）を、Terraform で
+    - 図の「条件付きで書く」矢印で、どの2つの項目を、どの条件で書くかを書きこもう
+
 ## 案件の場面
 
 !!! case "41件目を、どう止めるか"

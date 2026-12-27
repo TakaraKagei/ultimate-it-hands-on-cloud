@@ -52,6 +52,13 @@ gcloud services enable eventarc.googleapis.com pubsub.googleapis.com run.googlea
   cloudbuild.googleapis.com artifactregistry.googleapis.com
 ```
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    05章の最初のレッスンで描いた自分の構成図（`gcp/05-evnt/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の全部（2つのバケット・Eventarc・Cloud Run・Firestore・デッドレター）です
+    - 図の矢印に、何回までやり直すか、何秒待つかを書きこもう
+
 ## 案件の場面
 
 !!! case "設計どおりに、本物で確かめる"

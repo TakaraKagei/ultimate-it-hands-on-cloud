@@ -57,6 +57,13 @@ pip install google-cloud-pubsub
 python 1-workspace/gcp/07-strm/sim/sensor_sim.py --minutes 1 --speed 0 | head -3
 ```
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    07章の最初のレッスンで描いた自分の構成図（`gcp/07-strm/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の上の道（スキーマつきのトピック・BigQuery サブスクリプション・BigQuery）です
+    - 図の BigQuery の矢印に、どの時刻で分けるかを書きこもう
+
 ## 案件の場面
 
 !!! case "まずは、全部の値を取りこぼさずに貯めたい"

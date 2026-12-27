@@ -50,6 +50,13 @@ sources:
 | 必要なもの | 02の環境（作ったまま）。AWS CLI・Terraform・Python（boto3） |
 | 作るもの | 証跡`uitho-aoba-trail`、記録のバケット、EventBridgeのルール2つ、SQSのキュー、Access Analyzer`uitho-aoba-analyzer`。タグ`project=uitho-cloud` |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    12章の最初のレッスンで描いた自分の構成図（`aws/12-sec/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の下の段（CloudTrail・記録のバケット・EventBridge）と、IAM Access Analyzer です
+    - 図に、どの操作を、何秒で、だれに知らせるかを書きこもう
+
 ## 案件の場面
 
 !!! case "だれが見たか、あとから答えられますか"

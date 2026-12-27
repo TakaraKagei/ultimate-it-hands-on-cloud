@@ -45,6 +45,13 @@ sources:
 | 必要なもの | gcloud・Terraform・Python |
 | 作るもの | VPC、サブネット、サーバー1台、限定公開ゾーン2つ、レコード3つ。ラベル`project=uitho-cloud` |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    13章の最初のレッスンで描いた自分の構成図（`gcp/13-net/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の Cloud DNS の限定公開ゾーンです
+    - 図に、名前を引いたときの問い合わせの流れを、番号で書きこもう
+
 ## 案件の場面
 
 !!! case "IPアドレスを覚えるのは、もう嫌です"

@@ -1,0 +1,140 @@
+# CG01-SEC-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  patient:
+    words:
+    - 市民
+    - 利用者
+    - ユーザー
+    - お客さま
+    - 来場者
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    - 患者
+    msg: 予約を入れる患者さんを描こう
+    exclude:
+    - staff
+    - admin
+  staff:
+    words:
+    - 職員
+    - 担当
+    - スタッフ
+    - 管理者
+    - 開発者
+    - 運用
+    - 社員
+    - staff
+    - admin
+    - developer
+    - 受付
+    - 医師
+    - 看護師
+    msg: 管理画面で予約を見る、受付と医師を描こう
+  app:
+    words:
+    - アプリ
+    - app
+    - 予約システム
+    msg: 予約を受けるアプリを描こう
+  photo:
+    words:
+    - 写真
+    - 保険証
+    msg: 保険証の写真の置き場所を描こう
+  secret:
+    words:
+    - secrets manager
+    - secret manager
+    - secret
+    - 秘密
+    - パスワード
+    msg: パスワードや SMS のキーを置く、秘密の値の置き場所を描こう
+  key:
+    words:
+    - kms
+    - 鍵
+    msg: データを暗号化する、クリニック専用の鍵（KMS）を描こう
+  data:
+    words:
+    - cloud sql
+    - sql
+    - データベース
+    - 症状
+    - db
+    msg: 予約と症状のメモを置くデータベース（Cloud SQL）を描こう
+    exclude:
+    - app
+    - patient
+    - staff
+  admin:
+    words:
+    - セキュリティ
+    - security
+    msg: 鍵と記録を管理する、セキュリティの管理者を描こう
+  audit:
+    words:
+    - audit logs
+    - 監査
+    - audit
+    - 記録
+    msg: だれが何をしたかを残す記録（Cloud Audit Logs）を描こう
+links:
+- a: patient
+  b: app
+  msg: 患者さんから予約アプリへの矢印を描こう
+  avoid:
+  - data
+- a: staff
+  b: app
+  msg: 受付と医師が、予約アプリ（管理画面）を使う矢印を描こう
+  avoid:
+  - data
+- a: app
+  b: data
+  msg: 予約アプリからデータベースへの矢印を描こう
+  direct: true
+- a: app
+  b: photo
+  msg: 予約アプリから写真の置き場所への矢印を描こう
+  direct: true
+- a: app
+  b: secret
+  msg: 予約アプリが秘密の値を読む矢印を描こう
+  direct: true
+- a: data
+  b: key
+  msg: データベースを鍵で暗号化する矢印を描こう
+  direct: true
+- a: photo
+  b: key
+  msg: 写真の置き場所を鍵で暗号化する矢印を描こう
+  direct: true
+- a: audit
+  b: admin
+  msg: 危ない操作が、管理者に知らされる道を描こう
+never:
+- a: patient
+  b: data
+  msg: 患者さんからデータベースに直接つなぐ矢印があります。かならずアプリを通そう
+- a: staff
+  b: data
+  msg: 受付・医師からデータベースに直接つなぐ矢印があります。役割ごとに見てよい範囲を決めた、アプリを通そう
+mention:
+- words:
+  - 公開しない
+  - 非公開
+  - 署名付き
+  - block public
+  - private
+  - 公開を止める
+  msg: 保険証の写真を公開しない（署名付き URL で短い間だけ見せる）ことを、図に書こう
+- words:
+  - ロール
+  - 役割
+  - role
+  - 最小権限
+  - サービスアカウント
+  msg: 人とアプリに、仕事に要る分だけの権限（ロール）を渡すことを、図に書こう

@@ -50,6 +50,13 @@ sources:
 | 作るもの | データセット`uitho_hoshizora`（ラベル`project=uitho-cloud`）、接続`uitho-hoshizora-vertex`、リモートモデル`embedder`、表`chunks`・`vectors` |
 | 権限 | データセットと接続を作る権限、プロジェクトのIAMを変える権限（接続のサービスアカウントに`roles/aiplatform.user`を渡すため） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    09章の最初のレッスンで描いた自分の構成図（`gcp/09-genai/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の全部（BigQuery・リモートモデル・埋め込み・回答のモデル）です
+    - 図の「近い4件を探す」矢印に、何件を、どの近さで探すかを書きこもう
+
 ## 案件の場面
 
 !!! case "まず動くものを"

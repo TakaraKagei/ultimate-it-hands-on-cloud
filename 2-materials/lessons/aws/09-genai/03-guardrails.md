@@ -50,6 +50,13 @@ sources:
 | 前提 | 02の索引`rules`がある（`VECTOR_BUCKET`） |
 | 作るもの | ガードレール`uitho-hoshizora-qa`と、その版。タグ`project=uitho-cloud` |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    09章の最初のレッスンで描いた自分の構成図（`aws/09-genai/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回は、図の回答のモデルの前後に、ガードレール（答えない質問を止める）を描き足します
+    - 22問の採点で、図のどこが原因の外れかを、図に書きこもう
+
 ## 案件の場面
 
 !!! case "本番に出してよいか"

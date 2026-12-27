@@ -19,7 +19,7 @@
 
 | ID | レッスン | 必須/任意 | 目安 | 費用の目安 |
 |---|---|---|---|---|
-| `CA01-CNTR-001` | [要件と設計：Dockerfileのレビューと動かす場所](01-requirements.md) | 必須 | 150分 | 無料（手元のDockerを使う） |
+| `CA01-CNTR-001` | [要件と設計：Dockerfileのレビューと動かす場所](01-requirements.md) | 必須 | 180分 | 無料（手元のDockerを使う） |
 | `CA01-CNTR-002` | [ECS on Fargateで作る：ECR・ALB・2つのロール](02-ecs.md) | 必須 | 240分 | 約12円／時間（Fargate 2タスク、ALB、パブリックIPv4 4つ） |
 | `CA01-CNTR-003` | [CI/CDで届ける：試験・ECSへのリリース・自動で戻す](03-cicd.md) | 必須 | 240分 | 約10円／時間（02の環境を動かしているあいだ）。GitHub Actionsは無料枠の中 |
 

@@ -19,7 +19,7 @@
 
 | ID | レッスン | 必須/任意 | 目安 | 費用の目安 |
 |---|---|---|---|---|
-| `CG01-SVLS-001` | [要件と設計：集中・定員・二重申し込みを、置き方とトランザクションで守る](01-requirements.md) | 必須 | 150分 | 無料（設計と見積もりだけ） |
+| `CG01-SVLS-001` | [要件と設計：集中・定員・二重申し込みを、置き方とトランザクションで守る](01-requirements.md) | 必須 | 180分 | 無料（設計と見積もりだけ） |
 | `CG01-SVLS-002` | [Google Cloudで作る：Cloud Run functions・Firestore・Identity Platform](02-api.md) | 必須 | 240分 | ほぼ0円（Cloud Run・Firestore・Identity Platformの無料枠の中） |
 | `CG01-SVLS-003` | [集中と制限に耐える：上限の見積もりと、送り直しの決まり](03-limits.md) | 必須 | 180分 | 無料（手元で作る。測定を再現するなら、02と同じでほぼ0円） |
 

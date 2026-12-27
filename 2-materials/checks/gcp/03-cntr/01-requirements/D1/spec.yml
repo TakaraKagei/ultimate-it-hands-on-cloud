@@ -1,0 +1,95 @@
+# CG01-CNTR-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  user:
+    words:
+    - 市民
+    - 利用者
+    - ユーザー
+    - お客さま
+    - 来場者
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    - 会員
+    - タブレット
+    - 入口
+    msg: チェックインする会員と、入口のタブレット（QR を読む）を描こう
+    exclude:
+    - staff
+  staff:
+    words:
+    - 職員
+    - 担当
+    - スタッフ
+    - 管理者
+    - 開発者
+    - 運用
+    - 社員
+    - staff
+    - admin
+    - developer
+    msg: イメージを作る開発者を描こう
+  run:
+    words:
+    - cloud run
+    - run
+    - コンテナ
+    - container
+    msg: アプリを動かすコンテナ（Cloud Run）を描こう（R6）
+    exclude:
+    - reg
+  db:
+    words:
+    - firestore
+    - データベース
+    - db
+    msg: チェックインの記録を置く Firestore を描こう（R1）
+  secret:
+    words:
+    - secrets manager
+    - secret manager
+    - secret
+    - 秘密
+    - シークレット
+    msg: R4：QR の検証に使う秘密の値の置き場所（Secret Manager）を描こう
+  reg:
+    words:
+    - ecr
+    - artifact registry
+    - container registry
+    - レジストリ
+    - registry
+    - イメージ
+    msg: コンテナのイメージの置き場所（Artifact Registry）を描こう
+links:
+- a: user
+  b: run
+  msg: タブレット・会員アプリから Cloud Run への矢印を描こう
+  avoid:
+  - db
+- a: run
+  b: db
+  msg: Cloud Run から Firestore への矢印を描こう
+  direct: true
+- a: secret
+  b: run
+  msg: R4：秘密の値が Cloud Run に渡る矢印を描こう
+  direct: true
+- a: reg
+  b: run
+  msg: Cloud Run が、イメージの置き場所からイメージを取ってくる矢印を描こう
+  direct: true
+never:
+- a: user
+  b: db
+  msg: タブレットから Firestore に直接つなぐ矢印があります。かならずアプリを通そう
+mention:
+- words:
+  - ログ
+  - log
+  - logs
+  - logging
+  - cloudwatch
+  msg: R8：だれが、いつ、どこでチェックインしたかを追えるよう、ログの置き場所を描こう

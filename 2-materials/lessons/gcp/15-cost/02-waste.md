@@ -40,6 +40,13 @@ sources:
 | `gcp/15-cost/02-waste/savings.yml`・`lifecycle.json` | 自分で作る（`CG01-COST-002-H1`） |
 | `gcp/15-cost/02-waste/waste.py` | 自分で作る（`CG01-COST-002-H2`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    15章の最初のレッスンで描いた自分の構成図（`gcp/15-cost/01-billing/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回は、図のレポートで見つけた無駄（使っていないリソース・止めてよい時間・古いデータ）を減らします
+    - 減らしたものと、月にいくら減るかを、図のリソースの横に書きこもう
+
 ## 案件の場面
 
 !!! case "消してよいものと、消してはいけないもの"

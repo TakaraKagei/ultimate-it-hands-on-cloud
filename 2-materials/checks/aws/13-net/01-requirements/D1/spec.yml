@@ -1,0 +1,83 @@
+# CA01-NET-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  factory:
+    words:
+    - 工場
+    - 機械
+    - factory
+    msg: 稼働データを送る、工場の機械を描こう
+  hq:
+    words:
+    - 本社
+    msg: データを見る本社を描こう
+  dev:
+    words:
+    - 開発
+    - dev
+    msg: 開発用の VPC を描こう（本番とはつながない）
+  conn:
+    words:
+    - direct connect
+    - 専用
+    - 閉域
+    - dx
+    msg: 工場とクラウドを、インターネットを通らずにつなぐ道（Direct Connect）を描こう
+    exclude:
+    - factory
+    - hq
+  vpc:
+    words:
+    - vpc
+    - サーバー
+    - 生産管理
+    - ec2
+    - 本番
+    msg: 本番の環境（本番 VPC と生産管理のサーバー）を描こう
+    exclude:
+    - dev
+  store:
+    words:
+    - s3
+    - dynamodb
+    - ストレージ
+    - storage
+    msg: サーバーが使うストレージ（S3 など）を描こう
+  dns:
+    words:
+    - dns
+    - route 53
+    - ホストゾーン
+    - yamabiko
+    msg: サーバーを名前で呼ぶ仕組み（Route 53 のプライベートホストゾーン）を描こう
+links:
+- a: factory
+  b: conn
+  msg: 工場から、クラウドへの専用の道への矢印を描こう
+- a: conn
+  b: vpc
+  msg: 専用の道から、本番の環境への矢印を描こう
+- a: vpc
+  b: store
+  msg: 本番のサーバーから、ストレージへの道（エンドポイント）を描こう
+  avoid:
+  - factory
+never:
+- a: dev
+  b: vpc
+  msg: 開発と本番をつなぐ矢印があります。開発の環境から本番には入れないようにしよう
+mention:
+- words:
+  - '10.16'
+  - '10.17'
+  - /16
+  - /12
+  - /22
+  msg: 重ならないアドレスの範囲（10.16.0.0/16 など）を、図に書こう
+- words:
+  - 出口なし
+  - 出口のない
+  - 出口を作らない
+  - インターネットを通らない
+  - 通さない
+  - 閉域
+  msg: 機械のデータがインターネットを通らないこと（出口を作らないこと）を、図に書こう

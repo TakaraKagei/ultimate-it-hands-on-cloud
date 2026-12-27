@@ -49,6 +49,13 @@ sources:
 | 必要なもの | gcloud・Terraform。Pythonの標準ライブラリだけ（`traffic.py`）。手元のDockerは要らない（Cloud Buildで作る） |
 | 作るもの | Cloud Run`uitho-kodama-api`、Artifact Registry`uitho-kodama`、ログのメトリクス3つ、サービスとSLO、アラート3つ、稼働時間チェック、ダッシュボード、Pub/Subトピック。ラベル`project=uitho-cloud` |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    11章の最初のレッスンで描いた自分の構成図（`gcp/11-ops/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の全部（Cloud Run・ログのメトリクス・SLO・アラート・稼働時間チェック）です
+    - 図のアラートに、どの窓（1時間と5分・3日と6時間）で見るかを書きこもう
+
 ## 案件の場面
 
 !!! case "本当に鳴るか、鳴りすぎないか"

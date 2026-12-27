@@ -1,0 +1,94 @@
+# CA01-CAP-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  screen:
+    words:
+    - 市民
+    - 利用者
+    - ユーザー
+    - お客さま
+    - 来場者
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    - 画面
+    - 市民
+    msg: 予約する市民（市の別の業者が作る画面）を描こう
+    exclude:
+    - city
+  city:
+    words:
+    - 担当
+    - ごみ減量課
+    - 職員
+    msg: 知らせを受ける、市の担当者を描こう
+  api:
+    words:
+    - api gateway
+    - http api
+    - api
+    msg: 予約を受ける入口（API Gateway）を描こう
+    exclude:
+    - fn
+  fn:
+    words:
+    - lambda
+    - 関数
+    - function
+    msg: 4つのルートを受ける Lambda を描こう
+  db:
+    words:
+    - dynamodb
+    - データベース
+    - db
+    - テーブル
+    msg: 枠と予約を置く DynamoDB を描こう
+  logs:
+    words:
+    - logs
+    - ログ
+    - log
+    - 記録
+    msg: アクセスの記録を1年残す置き場所（CloudWatch Logs）を描こう
+links:
+- a: screen
+  b: api
+  msg: 市民（画面）から API Gateway への矢印を描こう
+  avoid:
+  - fn
+  - db
+- a: api
+  b: fn
+  msg: API Gateway から Lambda への矢印を描こう
+  direct: true
+- a: fn
+  b: db
+  msg: Lambda から DynamoDB への矢印を描こう
+  direct: true
+- a: fn
+  b: logs
+  msg: Lambda からログへの矢印を描こう
+- a: logs
+  b: city
+  msg: 止まったり遅くなったりしたら、市の担当者に知らせが届く道を描こう
+never:
+- a: screen
+  b: db
+  msg: 画面から DynamoDB に直接つなぐ矢印があります。40件の決まりは、かならず Lambda を通して守ろう
+mention:
+- words:
+  - '40'
+  msg: 1つの日付・地区で40件を超えない決まりを、図に書こう
+- words:
+  - 個人情報
+  - 名前
+  - 住所
+  - 受付番号
+  - 入れない
+  msg: 名前・住所・電話番号は入れない（受付番号で結びつける）ことを、図に書こう
+- words:
+  - terraform
+  - コード
+  - iac
+  msg: 構成をすべてコード（Terraform）で残すことを、図に書こう

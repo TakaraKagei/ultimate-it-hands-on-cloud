@@ -1,0 +1,52 @@
+<mxfile host="uitho">
+  <diagram id="arch" name="構成図">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" pageWidth="1400" pageHeight="900">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="g0" value="本番 VPC（カスタムモード・出口なし）" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#5184F3;verticalAlign=top;align=left;spacingLeft=8;fontSize=12;fontColor=#5184F3;" vertex="1" parent="1">
+          <mxGeometry x="400" y="6" width="350" height="452" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="閉域網" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="hq" target="fa">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="専用線" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="fa" target="ic">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ic" target="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="外の IP なしで使う" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="app" target="gcs">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="名前で呼ぶ" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" edge="1" parent="1" source="app" target="dns">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="hq" value="本社&lt;br&gt;192.168.1.0/24" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5184F3;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="2" y="42" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fa" value="工場の機械（200台）&lt;br&gt;192.168.10.0/24" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5184F3;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="2" y="202" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ic" value="Partner Interconnect&lt;br&gt;（50Mbps）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#5184F3;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="202" y="202" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="app" value="生産管理のサーバー&lt;br&gt;（app 10.16.0.0/22）" style="sketch=0;html=1;fillColor=#5184F3;strokeColor=none;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;align=center;spacingTop=-6;fontSize=12;fontColor=#424242;labelBackgroundColor=#FFFFFF;shape=mxgraph.gcp2.hexIcon;prIcon=compute_engine;" vertex="1" parent="1">
+          <mxGeometry x="443" y="203" width="58" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="gcs" value="Cloud Storage&lt;br&gt;（限定公開の Google アクセス）" style="sketch=0;html=1;fillColor=#5184F3;strokeColor=none;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;align=center;spacingTop=-6;fontSize=12;fontColor=#424242;labelBackgroundColor=#FFFFFF;shape=mxgraph.gcp2.hexIcon;prIcon=cloud_storage;" vertex="1" parent="1">
+          <mxGeometry x="643" y="43" width="58" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="dns" value="Cloud DNS&lt;br&gt;yamabiko.internal" style="sketch=0;html=1;fillColor=#5184F3;strokeColor=none;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;align=center;spacingTop=-6;fontSize=12;fontColor=#424242;labelBackgroundColor=#FFFFFF;shape=mxgraph.gcp2.hexIcon;prIcon=cloud_dns;" vertex="1" parent="1">
+          <mxGeometry x="643" y="363" width="58" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="dev" value="開発 VPC&lt;br&gt;app 10.17.0.0/22（つながない）" style="sketch=0;html=1;fillColor=#5184F3;strokeColor=none;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;align=center;spacingTop=-6;fontSize=12;fontColor=#424242;labelBackgroundColor=#FFFFFF;shape=mxgraph.gcp2.hexIcon;prIcon=virtual_private_cloud;" vertex="1" parent="1">
+          <mxGeometry x="43" y="523" width="58" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="・本社と工場は、ほかの範囲（192.168.0.0/16）と重なって見えるが、実際に使う /24 だけをルートに書く&lt;br&gt;・将来の分も取っておく：stg 10.18.0.0/16、共有 10.19.0.0/16、九州 10.20.0.0/16。自動モードの VPC は使わない" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="640" width="900" height="50" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

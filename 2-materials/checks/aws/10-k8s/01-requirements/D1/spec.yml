@@ -1,0 +1,103 @@
+# CA01-K8S-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  user:
+    words:
+    - 市民
+    - 利用者
+    - ユーザー
+    - お客さま
+    - 来場者
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    - 利用者
+    - 保育園
+    - 物流
+    msg: 2社の利用者（シフトの画面）を描こう
+    exclude:
+    - apiA
+    - apiB
+    - bA
+    - bB
+  lb:
+    words:
+    - alb
+    - ingress
+    - ロードバランサー
+    - load balancer
+    - lb
+    msg: 利用者の通信を受け、テナントに振り分ける ALB を描こう
+  apiA:
+    words:
+    - himawari
+    - ひまわり
+    msg: ひまわり保育園（tenant-himawari）の API を描こう
+    exclude:
+    - bA
+  apiB:
+    words:
+    - kamome
+    - かもめ
+    msg: かもめ物流（tenant-kamome）の API を描こう
+    exclude:
+    - bB
+  bA:
+    words: &id001
+    - s3
+    - バケット
+    - bucket
+    - storage
+    msg: ひまわり保育園のデータを置くS3 のバケットを描こう（名前にテナントを入れよう）
+    within:
+    - apiA
+  bB:
+    words: *id001
+    msg: かもめ物流のデータを置くS3 のバケットを描こう（名前にテナントを入れよう）
+    within:
+    - apiB
+links:
+- a: user
+  b: lb
+  msg: 利用者から ALB への矢印を描こう
+  direct: true
+- a: lb
+  b: apiA
+  msg: ALB から、ひまわり保育園の API への矢印を描こう
+  direct: true
+- a: lb
+  b: apiB
+  msg: ALB から、かもめ物流の API への矢印を描こう
+  direct: true
+- a: apiA
+  b: bA
+  msg: ひまわり保育園の API から、そのテナントのバケットへの矢印を描こう
+  direct: true
+- a: apiB
+  b: bB
+  msg: かもめ物流の API から、そのテナントのバケットへの矢印を描こう
+  direct: true
+never:
+- a: apiA
+  b: bB
+  msg: ひまわり保育園の API から、かもめ物流のバケットへの矢印があります。テナントのデータは、そのテナントの API だけが読む
+- a: apiB
+  b: bA
+  msg: かもめ物流の API から、ひまわり保育園のバケットへの矢印があります。テナントのデータは、そのテナントの API だけが読む
+- a: apiA
+  b: apiB
+  msg: 2つのテナントの API をつなぐ矢印があります。テナントの間の通信は止めよう
+mention:
+- words:
+  - networkpolicy
+  - network policy
+  - 通信を拒否
+  - 拒否
+  msg: テナントの間の通信を止める決まり（NetworkPolicy）を、図に書こう
+- words:
+  - 上限
+  - quota
+  - 台
+  - resourcequota
+  msg: テナントごとの台数の上限（standard は2台、premium は4台）を、図に書こう

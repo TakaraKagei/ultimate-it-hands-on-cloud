@@ -55,6 +55,13 @@ gcloud services enable compute.googleapis.com sqladmin.googleapis.com \
   servicenetworking.googleapis.com secretmanager.googleapis.com
 ```
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    02章の最初のレッスンで描いた自分の構成図（`gcp/02-tier/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回は、図の全体（MIG・Cloud SQL・ロードバランサー）をコードで作ります
+    - コードの`resource`と、図の図形が対応しているか見比べよう
+
 ## 案件の場面
 
 !!! case "ネットワークの次は全体を"

@@ -1,0 +1,94 @@
+# CG01-GENAI-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  staff:
+    words:
+    - 市民
+    - 利用者
+    - ユーザー
+    - お客さま
+    - 来場者
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    - 職員
+    msg: 規程を質問する職員を描こう
+    exclude:
+    - app
+  rules:
+    words:
+    - 規程
+    - rules
+    - ルール
+    msg: もとになる規程のファイル（rules/*.md）を描こう
+  app:
+    words:
+    - アプリ
+    - app
+    - q&a
+    - チャット
+    - chat
+    msg: 職員の質問を受け、探して、答えを作らせる Q&A のアプリを描こう
+  vec:
+    words:
+    - bigquery
+    - vector_search
+    - ベクトル
+    - 索引
+    msg: ベクトルを置いて探す BigQuery を描こう
+  emb:
+    words:
+    - 埋め込み
+    - embedding
+    msg: かたまりと質問をベクトルにする、埋め込みのモデルを描こう
+    exclude:
+    - vec
+  llm:
+    words:
+    - gemini
+    - 回答
+    - 生成
+    - llm
+    msg: 答えを作るモデル（Gemini 3.5 Flash）を描こう
+    exclude:
+    - app
+    - emb
+links:
+- a: rules
+  b: vec
+  msg: 規程のファイルから、BigQuery までの道を描こう
+- a: vec
+  b: emb
+  msg: BigQuery から埋め込みのモデルへの矢印を描こう
+- a: staff
+  b: app
+  msg: 職員から Q&A のアプリへの矢印を描こう
+  direct: true
+- a: app
+  b: vec
+  msg: アプリが、BigQuery で探す矢印を描こう
+  direct: true
+- a: app
+  b: llm
+  msg: アプリから回答のモデルへの矢印を描こう
+  avoid:
+  - staff
+never:
+- a: staff
+  b: llm
+  msg: 職員から回答のモデルに直接聞く矢印があります。規程を探してから、見つけた条と一緒に渡そう
+mention:
+- words:
+  - private
+  - archive
+  - 除く
+  - 入れない
+  - 給与
+  msg: 給与や連絡先（private）と古い版（archive）を、検索の対象に入れないことを図に書こう
+- words:
+  - 根拠
+  - 何条
+  - 条
+  - 出典
+  msg: 答えに、どの規程の何条かを付けることを図に書こう

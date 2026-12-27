@@ -38,6 +38,13 @@ sources:
 | `gcp/16-cap/04-delivery/delivery.yml` | 自分で作る（`CG01-CAP-004-H1`） |
 | `gcp/16-cap/04-delivery/leftovers.py` | 自分で作る（`CG01-CAP-004-H2`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    16章の最初のレッスンで描いた自分の構成図（`gcp/16-cap/01-proposal/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回は、図と、要件ごとの証拠をそろえて、市に引き継ぎます
+    - 図の各図形に、どの要件（応答・止まってよい時間・記録・費用）の証拠がどこにあるかを書きこもう
+
 ## 案件の場面
 
 !!! case "全部できました、と言う前に"

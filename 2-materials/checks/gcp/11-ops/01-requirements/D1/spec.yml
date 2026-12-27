@@ -1,0 +1,90 @@
+# CG01-OPS-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  cust:
+    words:
+    - 市民
+    - 利用者
+    - ユーザー
+    - お客さま
+    - 来場者
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    - 客
+    msg: 商品を見て注文するお客さまを描こう
+    exclude:
+    - oncall
+  oncall:
+    words:
+    - 遠野
+    - 当番
+    - 担当
+    - エンジニア
+    - on-call
+    - oncall
+    - 運用
+    msg: 知らせを受けるエンジニア（遠野さん）を描こう
+  pay:
+    words:
+    - 決済
+    - 支払
+    - payment
+    msg: 注文のときに呼ぶ、外の決済サービスを描こう
+  alarm:
+    words:
+    - アラーム
+    - alarm
+    - アラート
+    - alert
+    msg: お客さまが困っているときだけ鳴る、アラームを描こう
+    exclude:
+    - oncall
+  run:
+    words:
+    - cloud run
+    - run
+    - api
+    msg: お客さまのリクエストを受ける API（Cloud Run）を描こう
+  logs:
+    words:
+    - logging
+    - ログ
+    - log
+    msg: リクエストのログが入る Cloud Logging を描こう
+    exclude:
+    - alarm
+links:
+- a: cust
+  b: run
+  msg: お客さまから Cloud Run への矢印を描こう
+  direct: true
+- a: run
+  b: pay
+  msg: Cloud Run から決済サービスへの道を描こう
+- a: run
+  b: logs
+  msg: Cloud Run からログへの矢印を描こう
+- a: logs
+  b: alarm
+  msg: ログから数えた値が、アラートに届く道を描こう
+- a: alarm
+  b: oncall
+  msg: アラートから遠野さんに知らせが届く道を描こう
+mention:
+- words:
+  - slo
+  - '99.5'
+  - 予算
+  - 燃え方
+  - burn
+  - error budget
+  msg: 約束（SLO 99.5%）と、予算の燃え方で知らせることを、図に書こう
+- words:
+  - 入口
+  - よい件数
+  - sli
+  - 5xx
+  - '800'
+  msg: どこで、何を数えるか（入口で、よい件数 ÷ 全部の件数）を、図に書こう

@@ -59,6 +59,13 @@ gcloud services enable run.googleapis.com artifactregistry.googleapis.com \
 
     Cloud Runのコンソールの「リビジョン」タブで、版ごとの設定（環境変数、秘密、サービスアカウント）と、トラフィックの割合を見られます。00章で入れたClaude in Chromeに、画面の読み方を聞きながら進めてもかまいません。
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    03章の最初のレッスンで描いた自分の構成図（`gcp/03-cntr/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の全部（Artifact Registry・Secret Manager・Cloud Run・Firestore）です
+    - サービスアカウントに、どの役割を渡すかを、図の矢印に書きこもう
+
 ## 案件の場面
 
 !!! case "まずGoogle Cloudで"

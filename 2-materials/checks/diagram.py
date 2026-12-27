@@ -144,6 +144,71 @@ def reach(d: Diagram, a: set[str], b: set[str], avoid: set[str] = frozenset()) -
     return False
 
 
+class Spec:
+    """構成図のチェックの中身（spec.yml）。D1 の test_task.py が使う。
+
+    parts:   図形の種類。words のどれかを名前に含む図形。within の種類にも入る図形だけに絞り、exclude の種類の図形は除く
+    links:   つながっていてほしい2つ。direct: true なら直接の矢印、ほかは avoid を通らない道
+    never:   直接つないではいけない2つ
+    mention: 図のどこか（図形か矢印の文字）に書いてほしい言葉
+    absent:  使わない部品（図形の名前に含まれていたら不合格）
+    """
+
+    def __init__(self, test_file: str):
+        import yaml
+        self.spec = yaml.safe_load(Path(test_file).with_name("spec.yml").read_text(encoding="utf-8"))
+
+    def _sets(self, d: Diagram) -> dict[str, set[str]]:
+        parts = self.spec["parts"]
+        raw = {k: find(d, *v["words"]) for k, v in parts.items()}
+        found = dict(raw)
+        for k, v in parts.items():
+            for other in v.get("within", []):
+                found[k] = found[k] & raw[other]
+        for k, v in parts.items():
+            for other in v.get("exclude", []):
+                found[k] = found[k] - found[other]
+        return found
+
+    def readable(self) -> None:
+        d = load()
+        need_nodes, need_edges = len(self.spec["parts"]), len(self.spec.get("links", []))
+        assert len(d.nodes) >= need_nodes, f"図形が {len(d.nodes)} 個です。要件に出てくる部品を、少なくとも {need_nodes} 個描こう"
+        hint = "端が図形につながっていない矢印があります。矢印の端を、図形が青く光るところで離そう" if d.loose else "図形と図形を矢印でつなごう"
+        assert len(d.edges) >= need_edges, f"図形どうしをつなぐ矢印が {len(d.edges)} 本です。{hint}"
+
+    def parts(self) -> None:
+        sets = self._sets(load())
+        for k, v in self.spec["parts"].items():
+            assert sets[k], v["msg"]
+
+    def links(self) -> None:
+        d = load()
+        sets = self._sets(d)
+        for link in self.spec.get("links", []):
+            a, b = sets[link["a"]], sets[link["b"]]
+            if link.get("direct"):
+                ok = linked(d, a, b)
+            else:
+                avoid = set().union(*(sets[k] for k in link.get("avoid", []))) if link.get("avoid") else set()
+                ok = reach(d, a, b, avoid=avoid)
+            assert ok, link["msg"]
+
+    def never(self) -> None:
+        d = load()
+        sets = self._sets(d)
+        for rule in self.spec.get("never", []):
+            assert not linked(d, sets[rule["a"]], sets[rule["b"]]), rule["msg"]
+
+    def fits(self) -> None:
+        d = load()
+        texts = list(d.nodes.values()) + [label for _, _, label in d.edges]
+        for rule in self.spec.get("mention", []):
+            assert any(_match(t, w) for t in texts for w in rule["words"]), rule["msg"]
+        for rule in self.spec.get("absent", []):
+            assert not find(d, *rule["words"]), rule["msg"]
+
+
 def describe(d: Diagram) -> str:
     name = lambda cid: d.nodes.get(cid) or f"（名前なし {cid}）"  # noqa: E731
     lines = [f"図形 {len(d.nodes)} 個"]

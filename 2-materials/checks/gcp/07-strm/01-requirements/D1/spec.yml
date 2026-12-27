@@ -1,0 +1,97 @@
+# CG01-STRM-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  sensor:
+    words:
+    - センサー
+    - sensor
+    - ゲートウェイ
+    - 親機
+    - 温室
+    msg: 温室のセンサーと、棟の親機（ゲートウェイ）を描こう
+  staff:
+    words:
+    - 職員
+    - 担当
+    - スタッフ
+    - 管理者
+    - 開発者
+    - 運用
+    - 社員
+    - staff
+    - admin
+    - developer
+    msg: 暑くなったら窓を開けに行く担当者を描こう（R1）
+  mori:
+    words:
+    - 森
+    - sql
+    - 分析
+    msg: R4：SQL で品種ごとの育ち方と比べる森さんを描こう
+    exclude:
+    - staff
+  ingest:
+    words:
+    - pub/sub
+    - pubsub
+    - トピック
+    - topic
+    msg: 値を受け取るトピック（Pub/Sub）を描こう
+  store:
+    words:
+    - bigquery
+    msg: R4：値を全部残し、SQL で調べる BigQuery を描こう
+  detect:
+    words:
+    - cloud run
+    - run
+    - 検知
+    - 関数
+    - function
+    msg: 暑い値を数える検知役（Cloud Run）を描こう（R1）
+  notify:
+    words:
+    - アラート
+    - alert
+    - monitoring
+    - 通知
+    - 知らせ
+    msg: 担当者に知らせる仕組み（Cloud Monitoring のアラート）を描こう（R1）
+    exclude:
+    - staff
+links:
+- a: sensor
+  b: ingest
+  msg: センサーからトピックへの矢印を描こう
+  direct: true
+- a: ingest
+  b: store
+  msg: トピックから BigQuery への矢印を描こう
+  direct: true
+- a: mori
+  b: store
+  msg: 森さんが BigQuery を使う矢印を描こう
+  direct: true
+- a: ingest
+  b: detect
+  msg: トピックから検知役への矢印を描こう
+  direct: true
+- a: detect
+  b: staff
+  msg: 検知役から担当者に知らせが届く道を描こう
+never:
+- a: sensor
+  b: staff
+  msg: センサーから担当者に直接届く矢印があります。続いたかどうかを数える検知役を通そう（R2）
+mention:
+- words:
+  - 2年
+  - '730'
+  - 2 年
+  msg: R4：値をすべて2年間残すことを、図に書こう
+- words:
+  - 止まった
+  - 届かない
+  - 5分
+  - 電池
+  - silent
+  msg: R3：センサーが止まったことに気づく仕組み（値が5分届かない など）を図に書こう

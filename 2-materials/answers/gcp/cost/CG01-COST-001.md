@@ -5,6 +5,56 @@ checked: 2026-12-25
 
 # CG01-COST-001 模範解答・答え合わせ観点
 
+## CG01-COST-001-D1
+
+### 模範解答
+
+`2-materials/answers/gcp/cost/CG01-COST-001/architecture.drawio`（draw.io で開ける）。骨組みを文字にすると、次のとおり。
+
+```mermaid
+flowchart LR
+  tf["Terraform （default_labels）"]
+  res["リソース （ラベル team・env・owner）"]
+  cur["Cloud Billing の書き出し （詳細な使用料金）"]
+  bq["BigQuery （請求の明細・SQL）"]
+  py["cost_report.py （ラベルなしを探す）"]
+  rpt["チームごとのレポート （共通の費用を配る）"]
+  lead["リーダー （app・ml・data）"]
+  bud["予算 （27万円・ml-dev 8万円）"]
+  tf -->|"作るときに付ける"| res
+  res -->|"使った分"| cur
+  cur -->|"書き出す"| bq
+  bq -->|"SQL"| rpt
+  py -->|"読む"| bq
+  py --> rpt
+  rpt -->|"毎月"| lead
+  bud -.->|"50%・80%・100%"| lead
+```
+
+レビューでは、学習者の図を `python 2-materials/checks/diagram.py <図のファイル>` で文字にしてから読む。
+
+### 必ず押さえる観点
+
+- ラベルのキーと値を決め（team・env・owner）、表記ゆれを読み替える
+- 作るときに付ける仕組み（Terraform の default_labels）がいちばん強い。後から探すのは補い
+- 明細は Cloud Billing の書き出しで BigQuery に入れ、SQL で集計する
+- 割引のクレジットを引いた額で見る
+- 共通の費用とラベルのない費用は、チームの直接の費用の割合で配る
+- Cloud Billing の予算を決め、予測でも知らせる
+- 図形に役割の分かる名前があり、矢印の端が図形につながっている。人にも AI にも読める図になっている
+
+### よくある誤解
+
+- 書き出しを有効にするのが遅れる。有効にする前の明細は、BigQuery に入らない
+- ラベルのキーをそろえない（teamname・チーム・team）。集計で別のチームに分かれる
+- ラベルのない費用を、どこにも配らない。だれも減らそうとしない
+- 予算の知らせを、全員が見るメールに送る。だれが動くか決まらない
+
+### 理解を深める追加質問
+
+- 新しいチームができたとき、図のどこを変えればよいか
+- ラベルのない GPU を見つけたとき、だれに、何を聞くか。図のどこで見つかるか
+
 ## CG01-COST-001-Q1
 
 ### 模範解答

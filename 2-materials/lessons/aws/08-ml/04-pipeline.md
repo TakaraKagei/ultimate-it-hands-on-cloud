@@ -49,6 +49,13 @@ sources:
 | 前提 | 02のバケット・ロール・Model Registryのグループと、`oci-mediatypes=false`で上げたイメージがある |
 | 作るもの | パイプライン`uitho-komorebi-retrain`。ロールに権限を1つ足す |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    08章の最初のレッスンで描いた自分の構成図（`aws/08-ml/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の下の「SageMaker Pipelines」（見張って学び直す流れ）です
+    - どの値がどこまで悪くなったら学び直すかを、図の矢印に書きこもう
+
 ## 案件の場面
 
 !!! case "1月が終わって"

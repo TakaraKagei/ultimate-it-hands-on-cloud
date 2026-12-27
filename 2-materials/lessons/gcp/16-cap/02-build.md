@@ -41,6 +41,13 @@ sources:
 | `gcp/16-cap/02-build/src/main.py`・`requirements.txt` | 自分で作る（`CG01-CAP-002-H1`） |
 | `gcp/16-cap/02-build/infra/` | 自分で作る（`CG01-CAP-002-H2`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    16章の最初のレッスンで描いた自分の構成図（`gcp/16-cap/01-proposal/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の全部（Cloud Run functions・Firestore・ログ・アラート）を、Terraform で
+    - 図の「トランザクションで書く」矢印で、どの2つの文書を、どの条件で書くかを書きこもう
+
 ## 案件の場面
 
 !!! case "41件目を、どう止めるか"

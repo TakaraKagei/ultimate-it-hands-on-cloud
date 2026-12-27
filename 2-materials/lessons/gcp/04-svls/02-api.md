@@ -58,6 +58,13 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregi
 
 Identity Platformは、コンソールの「Identity Platform」で有効にし、「プロバイダを追加」から「メール / パスワード」を選びます。00章で入れたClaude in Chromeに、画面を見ながら案内してもらってもかまいません。
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    04章の最初のレッスンで描いた自分の構成図（`gcp/04-svls/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の全部（Identity Platform・Cloud Run functions・Firestore）です
+    - 図の「トランザクションで書く」矢印で、どのドキュメントを書くかを書きこもう
+
 ## 案件の場面
 
 !!! case "設計どおりに、Firestoreで作る"

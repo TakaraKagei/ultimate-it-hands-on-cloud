@@ -23,7 +23,7 @@
 
 | ID | レッスン | 必須/任意 | 目安 | 費用の目安 |
 |---|---|---|---|---|
-| `CA01-SEC-001` | [セキュリティの設計：守るデータ・責任の分け方・最小権限](01-requirements.md) | 必須 | 120分 | 無料（手元で設計とプログラムを書く。IAM Access Analyzer のポリシーの検証は無料） |
+| `CA01-SEC-001` | [セキュリティの設計：守るデータ・責任の分け方・最小権限](01-requirements.md) | 必須 | 150分 | 無料（手元で設計とプログラムを書く。IAM Access Analyzer のポリシーの検証は無料） |
 | `CA01-SEC-002` | [暗号の鍵と秘密の値：KMS・鍵のポリシー・Secrets Managerのローテーション](02-kms.md) | 必須 | 180分 | 約5円（KMSの鍵・秘密の値・Lambda・S3・DynamoDBを1時間ほど。削除を予約した鍵には料金がかからない） |
 | `CA01-SEC-003` | [記録と検知：CloudTrail・EventBridge・IAM Access Analyzer](03-audit.md) | 必須 | 150分 | 約1円（証跡の管理イベントの1つ目のコピーは無料。データイベントは10万件で$0.10。Access Analyzerの外部アクセスの分析は無料） |
 | `CA01-SEC-004` | [作る前に止める：terraform planのレビューと直し方](04-review.md) | 必須 | 120分 | 無料（terraform plan を手元で動かすだけ。AWS には何も作らない） |

@@ -1,0 +1,80 @@
+# CG01-DATA-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  pos:
+    words:
+    - pos
+    - レジ
+    - csv
+    msg: 売上の CSV を毎晩送ってくる、40店の POS を描こう
+  raw:
+    words:
+    - raw
+    - 届いたまま
+    - データレイク
+    - 生データ
+    msg: R6：届いた CSV をそのまま残す置き場所を描こう
+  an:
+    words:
+    - 分析
+    msg: SQL を書く分析担当を描こう（R2）
+  mg:
+    words:
+    - 店長
+    msg: 自分の店の数字を見る店長を描こう（R3）
+  eng:
+    words:
+    - bigquery
+    msg: 分析用の表を置き、SQL で調べる BigQuery を描こう（R1・R2）
+  job:
+    words:
+    - cloud run
+    - ジョブ
+    - job
+    - 関数
+    - function
+    - 品質
+    msg: 毎朝、確かめて集計する処理（Cloud Run ジョブ）を描こう（R1・R5）
+links:
+- a: pos
+  b: raw
+  msg: POS から raw/ への矢印を描こう
+  direct: true
+- a: raw
+  b: job
+  msg: raw/ から、集計の処理への矢印を描こう
+  direct: true
+- a: job
+  b: eng
+  msg: 集計の処理から BigQuery への矢印を描こう
+  direct: true
+- a: an
+  b: eng
+  msg: 分析担当が BigQuery を読む道を描こう
+  avoid:
+  - raw
+- a: mg
+  b: eng
+  msg: 店長が BigQuery を読む道を描こう
+  avoid:
+  - raw
+never:
+- a: mg
+  b: raw
+  msg: R3・R4：店長が raw/ を直接読む矢印があります。raw/ にはほかの店の売上と会員番号が入っている
+mention:
+- words:
+  - 6時
+  - '6:00'
+  - 毎朝
+  - schedule
+  - スケジュール
+  - scheduler
+  msg: R1：毎朝9時までに集計が終わるよう、いつ動かすかを図に書こう
+- words:
+  - 上限
+  - 制限
+  - limit
+  - ワークグループ
+  - workgroup
+  - 最大
+  msg: R7：うっかり大きな検索をしても請求が跳ね上がらないよう、読む量の上限を図に書こう

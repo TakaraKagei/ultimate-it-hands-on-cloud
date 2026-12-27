@@ -1,0 +1,99 @@
+# CG01-TIER-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  user:
+    words:
+    - 市民
+    - 利用者
+    - ユーザー
+    - お客さま
+    - 来場者
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    msg: 注文する利用者を描こう
+    exclude:
+    - staff
+  staff:
+    words:
+    - 職員
+    - 担当
+    - スタッフ
+    - 管理者
+    - 開発者
+    - 運用
+    - 社員
+    - staff
+    - admin
+    - developer
+    msg: 作業する人（担当者）を描こう。図形の名前に「担当者」などを入れる
+  lb:
+    words:
+    - alb
+    - elb
+    - ロードバランサー
+    - ロードバランサ
+    - load balancer
+    - load balancing
+    - application load balancer
+    - elastic load balancing
+    - lb
+    msg: 利用者のアクセスを受けて振り分ける入口（ロードバランサー）を描こう（R3）
+  app:
+    words:
+    - vm
+    - compute engine
+    - mig
+    - アプリ
+    - インスタンス
+    - サーバー
+    msg: 今の Python アプリを動かす VM を描こう（R6）
+    exclude:
+    - lb
+  db:
+    words:
+    - cloud sql
+    - sql
+    - データベース
+    - db
+    - postgres
+    msg: 注文を保存するデータベース（Cloud SQL）を描こう（R1・R4）
+links:
+- a: user
+  b: lb
+  msg: 利用者からロードバランサーへの矢印を描こう
+  avoid:
+  - app
+  - db
+- a: lb
+  b: app
+  msg: ロードバランサーから、アプリの VM への矢印を描こう
+  direct: true
+- a: app
+  b: db
+  msg: アプリの VM から、データベースへの矢印を描こう
+  direct: true
+never:
+- a: user
+  b: db
+  msg: R5：利用者からデータベースに直接つなぐ矢印があります。データベースはインターネットから直接つながらないようにしよう
+- a: user
+  b: app
+  msg: 利用者から VM に直接つなぐ矢印があります。ロードバランサーを通して、VM は外から見えないようにしよう
+mention:
+- words:
+  - ゾーン
+  - az
+  - zone
+  - マルチ
+  - multi
+  msg: R3：1つのゾーンが止まっても受け続けられるよう、アプリを置くゾーンを図に書こう（例：ゾーンa・ゾーンc）
+- words:
+  - 予備
+  - スタンバイ
+  - standby
+  - multi-az
+  - マルチaz
+  - レプリカ
+  msg: R3・R4：データベースが止まったときに切り替わる予備を描こう

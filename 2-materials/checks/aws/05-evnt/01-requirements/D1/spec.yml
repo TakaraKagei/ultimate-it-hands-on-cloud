@@ -1,0 +1,115 @@
+# CA01-EVNT-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  user:
+    words:
+    - 市民
+    - 利用者
+    - ユーザー
+    - お客さま
+    - 来場者
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    - 会員
+    - アプリ
+    - 投稿
+    msg: 写真を上げる会員のアプリを描こう
+    exclude:
+    - staff
+  staff:
+    words:
+    - 職員
+    - 担当
+    - スタッフ
+    - 管理者
+    - 開発者
+    - 運用
+    - 社員
+    - staff
+    - admin
+    - developer
+    msg: 処理できなかった写真に気づく運用の担当者を描こう
+  up:
+    words:
+    - 原本
+    - upload
+    - アップロード
+    - 元の写真
+    msg: 原本を置くバケットを描こう（R3・R7）
+  pub:
+    words:
+    - 公開
+    - public
+    - 表示用
+    - サムネイル
+    msg: サムネイルと表示用を置く、公開のバケットを描こう（R1）
+    exclude:
+    - up
+  q:
+    words:
+    - sqs
+    - キュー
+    - queue
+    msg: 届いた写真を順に渡すキュー（SQS）を描こう（R2・R4）
+    exclude:
+    - dlq
+  fn:
+    words:
+    - lambda
+    - 関数
+    - function
+    msg: 画像を作る Lambda を描こう（R9）
+  state:
+    words:
+    - dynamodb
+    - 状態
+    - データベース
+    - db
+    msg: R5：同じ写真を2回処理しないための記録（DynamoDB）を描こう
+  dlq:
+    words:
+    - dlq
+    - デッドレター
+    - dead letter
+    - 失敗
+    msg: R4：何度やっても処理できない写真を移す DLQ を描こう
+links:
+- a: user
+  b: up
+  msg: アプリから原本のバケットへの矢印を描こう
+  direct: true
+- a: up
+  b: q
+  msg: 原本のバケットから、キューへの矢印（写真が置かれた知らせ）を描こう
+  direct: true
+- a: q
+  b: fn
+  msg: キューから Lambda への矢印を描こう
+  direct: true
+- a: fn
+  b: pub
+  msg: Lambda から公開のバケットへの矢印を描こう
+  direct: true
+- a: fn
+  b: state
+  msg: Lambda から状態の表への矢印を描こう
+  direct: true
+- a: q
+  b: dlq
+  msg: キューから DLQ への矢印を描こう
+  direct: true
+never:
+- a: user
+  b: fn
+  msg: アプリから Lambda を直接呼ぶ矢印があります。原本が置かれたことをきっかけに、キューを通して動かそう（R2）
+mention:
+- words:
+  - アラーム
+  - アラート
+  - alarm
+  - alert
+  - 通知
+  - 知らせ
+  msg: R4：処理できなかった写真に15分以内に気づけるよう、知らせる仕組みを描こう

@@ -49,6 +49,13 @@ sources:
 | 必要なもの | AWS CLI・Terraform。Pythonの標準ライブラリだけ（`traffic.py`） |
 | 作るもの | Lambda`uitho-kodama-api`、HTTP API、ロググループ2つ、アラーム4つ、ダッシュボード`uitho-kodama`、SNSトピック。タグ`project=uitho-cloud` |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    11章の最初のレッスンで描いた自分の構成図（`aws/11-ops/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の全部（HTTP API・Lambda・ログ・アラーム・SNS・ダッシュボード）です
+    - 図のアラームに、どの窓（1時間と5分・3日と6時間）で見るかを書きこもう
+
 ## 案件の場面
 
 !!! case "本当に鳴るか、鳴りすぎないか"

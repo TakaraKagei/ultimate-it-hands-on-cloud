@@ -1,0 +1,93 @@
+# CA01-SVLS-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  user:
+    words:
+    - 市民
+    - 利用者
+    - ユーザー
+    - お客さま
+    - 来場者
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    - 参加者
+    - ランナー
+    - 申し込む人
+    msg: 申し込む参加者を描こう
+    exclude:
+    - staff
+  staff:
+    words:
+    - 職員
+    - 担当
+    - スタッフ
+    - 管理者
+    - 開発者
+    - 運用
+    - 社員
+    - staff
+    - admin
+    - developer
+    msg: 名簿を受け取る大会の担当者を描こう
+  auth:
+    words:
+    - cognito
+    - ログイン
+    - 認証
+    - auth
+    - 会員登録
+    msg: R4：会員登録とログインの仕組み（Cognito）を描こう
+  api:
+    words:
+    - api gateway
+    - api
+    msg: 申し込みを受ける入口（API Gateway）を描こう
+  fn:
+    words:
+    - lambda
+    - 関数
+    - function
+    msg: 申し込みを処理する Lambda を描こう（R5）
+  db:
+    words:
+    - dynamodb
+    - データベース
+    - db
+    - テーブル
+    msg: 申し込みと定員を置く DynamoDB を描こう（R1）
+links:
+- a: user
+  b: auth
+  msg: 参加者がログインする矢印を描こう
+  direct: true
+- a: user
+  b: api
+  msg: 参加者から API Gateway への矢印を描こう
+  avoid:
+  - fn
+  - db
+- a: api
+  b: fn
+  msg: API Gateway から Lambda への矢印を描こう
+  direct: true
+- a: fn
+  b: db
+  msg: Lambda から DynamoDB への矢印を描こう
+  direct: true
+never:
+- a: user
+  b: db
+  msg: 参加者から DynamoDB に直接つなぐ矢印があります。定員の確かめは、かならず Lambda を通そう（R1）
+- a: user
+  b: fn
+  msg: 参加者から Lambda に直接つなぐ矢印があります。トークンを確かめる API Gateway を通そう（R4）
+mention:
+- words:
+  - 東京
+  - tokyo
+  - ap-northeast-1
+  - asia-northeast1
+  - 国内
+  msg: R9：預かるデータを国内（東京リージョン）に置くことを、図に書こう

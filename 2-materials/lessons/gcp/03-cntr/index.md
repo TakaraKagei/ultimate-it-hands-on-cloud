@@ -19,7 +19,7 @@
 
 | ID | レッスン | 必須/任意 | 目安 | 費用の目安 |
 |---|---|---|---|---|
-| `CG01-CNTR-001` | [要件と設計：Dockerfileのレビューと動かす場所](01-requirements.md) | 必須 | 150分 | 無料（手元のDockerを使う） |
+| `CG01-CNTR-001` | [要件と設計：Dockerfileのレビューと動かす場所](01-requirements.md) | 必須 | 180分 | 無料（手元のDockerを使う） |
 | `CG01-CNTR-002` | [Cloud Runで作る：Artifact Registry・Secret Manager](02-cloudrun.md) | 必須 | 180分 | ほぼ0円（Cloud Run・Cloud Build・Firestoreの無料枠の中。最小インスタンス1つを待たせると、1時間に約2円） |
 | `CG01-CNTR-003` | [CI/CDで届ける：試験・Cloud Runへのリリース・自動で戻す](03-cicd.md) | 必須 | 240分 | 約2円／時間（02の最小インスタンス）。GitHub Actionsは無料枠の中 |
 

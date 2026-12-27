@@ -51,6 +51,13 @@ sources:
 | 作るもの | 19個のリソース（テーブル、定員の項目2つ、ユーザープール、Lambda、API など） |
 | 気をつけること | 試験の会員は`@example.com`で作り、`MessageAction=SUPPRESS`でメールを送らない |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    04章の最初のレッスンで描いた自分の構成図（`aws/04-svls/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の全部（Cognito・API Gateway・Lambda・DynamoDB）です
+    - 図の「取引で書く」矢印で、どの2つの項目を書くかを書きこもう
+
 ## 案件の場面
 
 !!! case "コードを書くところから"

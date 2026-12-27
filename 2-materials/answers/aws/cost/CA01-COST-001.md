@@ -5,6 +5,58 @@ checked: 2026-12-25
 
 # CA01-COST-001 模範解答・答え合わせ観点
 
+## CA01-COST-001-D1
+
+### 模範解答
+
+`2-materials/answers/aws/cost/CA01-COST-001/architecture.drawio`（draw.io で開ける）。骨組みを文字にすると、次のとおり。
+
+```mermaid
+flowchart LR
+  tf["Terraform （default_tags）"]
+  res["リソース （タグ team・env・owner）"]
+  cur["Data Exports （CUR 2.0）"]
+  s3["S3 （請求の明細）"]
+  ath["Athena （100MB までに絞る）"]
+  py["cost_report.py （タグなしを探す）"]
+  rpt["チームごとのレポート （共通の費用を配る）"]
+  lead["リーダー （app・ml・data）"]
+  bud["Budgets （全体27万円・ml-dev 8万円）"]
+  tf -->|"作るときに付ける"| res
+  res -->|"使った分"| cur
+  cur -->|"書き出す"| s3
+  ath -->|"SQL"| s3
+  py -->|"読む"| s3
+  ath --> rpt
+  py --> rpt
+  rpt -->|"毎月"| lead
+  bud -.->|"50%・80%・100%"| lead
+```
+
+レビューでは、学習者の図を `python 2-materials/checks/diagram.py <図のファイル>` で文字にしてから読む。
+
+### 必ず押さえる観点
+
+- タグのキーと値を決め（team・env・owner）、表記ゆれを読み替える
+- 作るときに付ける仕組み（Terraform の default_tags）がいちばん強い。後から探すのは補い
+- コスト配分タグを有効にしないと、明細や Cost Explorer にタグが出ない
+- 明細は Data Exports で S3 に書き出し、Athena の SQL で集計する
+- 共通の費用とタグのない費用は、チームの直接の費用の割合で配る
+- Budgets で予算を決め、予測でも知らせる
+- 図形に役割の分かる名前があり、矢印の端が図形につながっている。人にも AI にも読める図になっている
+
+### よくある誤解
+
+- タグを付けるだけで、コスト配分タグとして有効にしない。明細でタグの値が空になる
+- タグのキーをそろえない（Team・チーム・team）。集計で別のチームに分かれる
+- タグのない費用を、どこにも配らない。だれも減らそうとしない
+- 予算の知らせを、全員が見るメールに送る。だれが動くか決まらない
+
+### 理解を深める追加質問
+
+- 新しいチームができたとき、図のどこを変えればよいか
+- タグのない GPU を見つけたとき、だれに、何を聞くか。図のどこで見つかるか
+
 ## CA01-COST-001-Q1
 
 ### 模範解答

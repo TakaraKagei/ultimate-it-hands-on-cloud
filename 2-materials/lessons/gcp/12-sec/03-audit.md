@@ -52,6 +52,13 @@ sources:
 
     `google_project_iam_audit_config`は、プロジェクトのIAMポリシーの一部を、サービスごとに丸ごと置き換えます。すでに設定があるプロジェクトでは、先に`gcloud projects get-iam-policy`で`auditConfigs`を確かめます。この教材のプロジェクトは、空でした。
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    12章の最初のレッスンで描いた自分の構成図（`gcp/12-sec/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の下の段（監査ログの設定・ログバケット・シンク・アラート）です
+    - 図に、どの操作を、どのくらいで、だれに知らせるかを書きこもう
+
 ## 案件の場面
 
 !!! case "だれが見たか、あとから答えられますか"

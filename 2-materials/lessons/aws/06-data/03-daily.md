@@ -45,6 +45,13 @@ sources:
 | かかる時間 | `terraform apply`は1分ほど |
 | 作るもの | Lambda、EventBridge Scheduler、アラーム、SNSのトピック |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    06章の最初のレッスンで描いた自分の構成図（`aws/06-data/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の中の**EventBridge Scheduler・Lambda・SNS**（毎朝の集計）です
+    - 品質の確かめで止まったとき、図のどこまでデータが進むかを書きこもう
+
 ## 案件の場面
 
 !!! case "2店が届いていなかった"

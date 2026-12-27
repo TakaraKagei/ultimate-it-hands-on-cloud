@@ -1,0 +1,76 @@
+# CA01-COST-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  res:
+    words:
+    - リソース
+    - タグ
+    - ラベル
+    - resource
+    msg: 費用がかかるリソース（タグ・ラベル付き）を描こう
+  lead:
+    words:
+    - リーダー
+    - チーム
+    - 担当
+    - 管理者
+    - leader
+    msg: レポートと知らせを受け取る、チームのリーダーを描こう
+    exclude:
+    - report
+  report:
+    words:
+    - レポート
+    - report
+    - チームごと
+    - cost_report
+    msg: チームごとの費用のレポートを描こう
+  budget:
+    words:
+    - budget
+    - budgets
+    - 予算
+    msg: 予算と知らせ（50%・80%・100%）を描こう
+  export:
+    words:
+    - cur
+    - data exports
+    - 明細
+    - 書き出し
+    - export
+    msg: 請求の明細を書き出す仕組み（Data Exports）を描こう
+  query:
+    words:
+    - athena
+    - sql
+    - cost_report
+    msg: 明細を集計する Athena の SQL（とスクリプト）を描こう
+links:
+- a: res
+  b: export
+  msg: リソースの費用が、明細の書き出しに届く道を描こう
+- a: export
+  b: query
+  msg: 書き出した明細を、集計に使う道を描こう
+- a: query
+  b: report
+  msg: 集計から、チームごとのレポートへの矢印を描こう
+- a: report
+  b: lead
+  msg: レポートが、チームのリーダーに届く矢印を描こう
+- a: budget
+  b: lead
+  msg: 予算の知らせが、リーダーに届く矢印を描こう
+mention:
+- words:
+  - team
+  - env
+  - owner
+  msg: 付けるタグ（ラベル）のキー（team・env・owner）を、図に書こう
+- words:
+  - 共通
+  - 配る
+  - 按分
+  - shared
+  - タグなし
+  - ラベルなし
+  msg: 共通の費用とタグのない費用を、チームにどう配るかを、図に書こう

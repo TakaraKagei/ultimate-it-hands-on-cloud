@@ -47,6 +47,13 @@ sources:
 | 必要なもの | gcloud・Terraform・Python |
 | 作るもの | VPC、サブネット、ファイアウォールの規則、バケット2つ、サービスアカウント、サーバー1台。ラベル`project=uitho-cloud` |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    13章の最初のレッスンで描いた自分の構成図（`gcp/13-net/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の本番 VPC の中（外の IP のないサーバーと、限定公開の Google アクセス）です
+    - 図のサーバーから Cloud Storage への矢印に、どの設定で通るかを書きこもう
+
 ## 案件の場面
 
 !!! case "本当に、インターネットに出ていないと言えますか"

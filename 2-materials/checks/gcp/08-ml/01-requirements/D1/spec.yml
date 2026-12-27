@@ -1,0 +1,77 @@
+# CG01-ML-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  pos:
+    words:
+    - 売上
+    - pos
+    - レジ
+    - 実績
+    msg: 毎日届く売上（と天気）のデータを描こう
+  mgr:
+    words:
+    - 店長
+    - 発注
+    msg: 見込みを使って発注する店長（発注の画面）を描こう
+  store:
+    words:
+    - bigquery
+    msg: データと予測の結果を置く BigQuery を描こう
+  train:
+    words:
+    - 学習
+    - training
+    - train
+    - vertex
+    msg: モデルを学習する仕組み（Vertex AI）を描こう
+    exclude:
+    - reg
+    - batch
+  reg:
+    words:
+    - registry
+    - レジストリ
+    - 登録
+    msg: モデルを版ごとに登録する Model Registry を描こう
+  batch:
+    words:
+    - バッチ
+    - batch
+    msg: 毎朝、全店・全商品の7日分を出すバッチ予測を描こう
+links:
+- a: pos
+  b: store
+  msg: 売上のデータが BigQuery に届く矢印を描こう
+  direct: true
+- a: store
+  b: train
+  msg: BigQuery から学習への矢印を描こう
+  direct: true
+- a: train
+  b: reg
+  msg: 学習から Model Registry への矢印を描こう
+  direct: true
+- a: reg
+  b: batch
+  msg: 登録したモデルを、バッチ予測が使う矢印を描こう
+  direct: true
+- a: mgr
+  b: store
+  msg: 店長が、毎朝の見込みを読む道を描こう
+never:
+- a: mgr
+  b: train
+  msg: 店長の画面から学習を直接動かす矢印があります。店長は、出来上がった見込みを読むだけにしよう
+mention:
+- words:
+  - ベースライン
+  - baseline
+  - 先週の同じ曜日
+  - wape
+  msg: ベースライン（先週の同じ曜日）に勝つかを確かめるところを、図に書こう
+- words:
+  - 学び直
+  - 再学習
+  - retrain
+  - 毎週
+  - 見張
+  msg: モデルを見張り、学び直す流れ（毎週・悪くなったら）を図に書こう

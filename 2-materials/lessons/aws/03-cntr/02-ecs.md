@@ -50,6 +50,13 @@ sources:
 | 作るもの | 約31個のリソース |
 | 気をつけること | ECSのサービスを作る前に、ECRにイメージを置いておく。2回に分けて`apply`する |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    03章の最初のレッスンで描いた自分の構成図（`aws/03-cntr/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の全部（ECR・ALB・ECS on Fargate・DynamoDB・Secrets Manager）です
+    - 図に、タスクのロールと実行のロールを描き分けよう。どの矢印に、どちらのロールが要るかも書きこもう
+
 ## 案件の場面
 
 !!! case "AWSでも動かす"

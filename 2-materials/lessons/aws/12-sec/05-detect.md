@@ -68,6 +68,13 @@ sources:
     aws configservice describe-configuration-recorders --query "ConfigurationRecorders[].name"
     ```
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    12章の最初のレッスンで描いた自分の構成図（`aws/12-sec/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回は、図に、怪しい動きと設定の誤りに気づく仕組み（GuardDuty・AWS Config）を描き足します
+    - 設計で「今回しない」とした検知を、どんな条件なら入れるかを、図の横に書こう
+
 ## 案件の場面
 
 !!! case "記録はあるけれど、だれが読むのですか"

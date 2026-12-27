@@ -49,6 +49,13 @@ sources:
 
 シミュレーターがKinesisへ送るには、boto3が要ります（`pip install boto3`）。
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    07章の最初のレッスンで描いた自分の構成図（`aws/07-strm/01-requirements/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の上の道（Kinesis・Firehose・S3・Athena）です
+    - 図の Firehose の矢印に、どの時刻で分けるかを書きこもう
+
 ## 案件の場面
 
 !!! case "AWSでも同じように受けたい"

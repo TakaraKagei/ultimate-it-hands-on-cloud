@@ -1,0 +1,89 @@
+# CG01-DR-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  cust:
+    words:
+    - 市民
+    - 利用者
+    - ユーザー
+    - お客さま
+    - 来場者
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    - 会社
+    - 社
+    msg: 会計ソフトを使う、約400社の利用者を描こう
+  app:
+    words:
+    - アプリ
+    - app
+    - 会計
+    msg: 会計のアプリを描こう
+    exclude:
+    - cust
+  osaka:
+    words:
+    - 大阪
+    - osaka
+    - ap-northeast-3
+    - asia-northeast2
+    msg: 災害のときに使う、大阪の置き場所を描こう
+  db:
+    words:
+    - cloud sql
+    - sql
+    - データベース
+    - 仕訳
+    - db
+    - postgres
+    msg: 仕訳のデータベース（Cloud SQL）を描こう
+    exclude:
+    - app
+    - osaka
+  receipts:
+    words:
+    - 証憑
+    - 領収書
+    msg: 証憑（領収書や請求書）の置き場所を描こう
+links:
+- a: cust
+  b: app
+  msg: 利用者から会計のアプリへの矢印を描こう
+  direct: true
+- a: app
+  b: db
+  msg: アプリから仕訳のデータベースへの矢印を描こう
+  direct: true
+- a: db
+  b: osaka
+  msg: 東京の DB のバックアップが、大阪に届く道を描こう
+- a: app
+  b: receipts
+  msg: アプリから証憑のバケットへの矢印を描こう
+never:
+- a: cust
+  b: db
+  msg: 利用者からデータベースに直接つなぐ矢印があります。かならずアプリを通そう
+mention:
+- words:
+  - ロック
+  - lock
+  - 消せない
+  - 保持
+  msg: 管理者でも消せない保存（ロック）を、図に書こう
+- words:
+  - 5分
+  - rpo
+  - rto
+  - 8時間
+  - 2時間
+  - 1日
+  msg: 戻したい時点（5分前・1日前）と、戻すまでの時間を、図に書こう
+- words:
+  - デュアル
+  - dual
+  - 東京と大阪
+  - 複製
+  msg: 証憑を、東京と大阪の両方に置くことを、図に書こう

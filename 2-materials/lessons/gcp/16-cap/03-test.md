@@ -40,6 +40,13 @@ sources:
 | `gcp/16-cap/03-test/loadtest.py` | 自分で作る（`CG01-CAP-003-H1`） |
 | `gcp/16-cap/03-test/runbook.yml` | 自分で作る（`CG01-CAP-003-H2`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    16章の最初のレッスンで描いた自分の構成図（`gcp/16-cap/01-proposal/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回は、図のどこに負荷と障害をかけるかを決めて試します
+    - 試したことと結果を、図の該当する図形の横に書きこもう
+
 ## 案件の場面
 
 !!! case "本番の前に、壊してみる"
