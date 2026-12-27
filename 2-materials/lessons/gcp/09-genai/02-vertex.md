@@ -192,8 +192,8 @@ Gemini 3.5 Flashは、答える前に考える（thinking）モデルです。�
 1. `SYSTEM`：01の`answer_rules`と`refuse`を、番号付きの決まりにする。
 2. `search_sql(proj, k)`：質問（`@q`）を`RETRIEVAL_QUERY`・768次元で埋め込み、`VECTOR_SEARCH`（`COSINE`）で上位`k`件を探すSQL。
 3. `retrieve(question, k=TOP_K)`：`search_sql`を実行して、`id`・`title`・`effective`・`text`・`distance`を返す。
-4. `build_request(question, hits)`：`generateContent`の本体。`systemInstruction`・`contents`・`generationConfig`（`temperature: 0`、`thinkingLevel: LOW`）。
-5. `answer(question)`：東京のエンドポイントで`gemini-3.5-flash`を呼ぶ。返す値は`answer`（考えた部分を除く）・`finish`・`sources`・`usage`・`search_ms`・`latency_ms`。
+4. `build_request(question, hits)`：`generateContent`の本体。`systemInstruction`・`contents`・`generationConfig`（`temperature: 0`、`thinkingConfig`の`thinkingLevel: LOW`）。
+5. `answer(question)`：東京のエンドポイントで、定数`CHAT_MODEL`（`gemini-3.5-flash`）のモデルを呼ぶ。返す値は`answer`（考えた部分を除く）・`finish`・`sources`・`usage`・`search_ms`・`latency_ms`。
 6. `TOP_K`：まず4で動かす。測った結果を見て決め直す。
 <!-- /design -->
 

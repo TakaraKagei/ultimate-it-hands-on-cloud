@@ -140,7 +140,8 @@ Google Cloudのサービスは、裏で動く専用のアカウント（サー�
 <!-- design:gcp/05-evnt/02-pipeline/src/main.py -->
 **`main.py`の設計**
 
-1. 読み込み時に1回だけ：`storage.Client()`・`firestore.Client()`。`Image.MAX_IMAGE_PIXELS`。
+1. 読み込み時に1回だけ：`gcs = storage.Client()`・`db = firestore.Client()`。書き出し先のバケット名は、環境変数から読んで`PUBLIC_BUCKET`に置く。`Image.MAX_IMAGE_PIXELS`
+    - 動作確認は、`gcs`・`db`・`PUBLIC_BUCKET`を練習用の偽物に差しかえて試す
 2. `render(data)`と`taken_at(img)`：
     - 開けなければ`Permanent`。形式がJPEG・PNGでなければ`Permanent`
     - 撮影日時を読み、`exif_transpose`で回し、RGBにする
@@ -171,6 +172,7 @@ python check.py CG01-EVNT-002-H1
 3. サービスアカウント2つと、上の表の権限。
 4. Cloud Storageのエージェントに`pubsub.publisher`（`gcloud storage service-agent`の出力の空白を取り除く）。
 5. `gcloud run deploy --source src --function resize --base-image python313`：
+    - `--set-env-vars`で`PUBLIC_BUCKET`を渡す
     - `--concurrency 1`・`--max-instances 10`・`--timeout 60`
     - `--no-allow-unauthenticated`と、トリガー用に`run.invoker`
 6. `gcloud eventarc triggers create`（`type=google.cloud.storage.object.v1.finalized`・`bucket=...`）。
