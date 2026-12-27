@@ -62,6 +62,7 @@ sources:
 !!! analogy "例えると"
 
     2つの窓のアラームは、**煙と熱の両方を見る火災報知器**です。
+
     - 短い窓（5分）は煙のセンサー。すぐ反応するが、料理の湯気でも鳴る
     - 長い窓（1時間）は熱のセンサー。本当の火事でないと上がらないが、火が消えても、しばらく熱が残る
     - 両方が反応したときだけ、ベルを鳴らす（複合アラーム）。湯気では鳴らず、火が消えれば煙が引いて止まる
@@ -106,7 +107,7 @@ ratio = IF(requests > 0, errors / requests, 0)
 
 ### 3. HTTP APIのルートごとのメトリクス
 
-ステージで`detailed_metrics_enabled`を有効にすると、ルートごとのメトリクスが出ます。このとき次元は`Route`ではなく、**`Method`と`Resource`**でした（`POST`と`/checkout`）。
+ステージで`detailed_metrics_enabled`を有効にすると、ルートごとのメトリクスが出ます。このとき次元は`Route`ではなく、<strong><code>Method</code>と<code>Resource</code></strong>でした（`POST`と`/checkout`）。
 
 ```bash
 aws cloudwatch list-metrics --namespace AWS/ApiGateway --metric-name Count \

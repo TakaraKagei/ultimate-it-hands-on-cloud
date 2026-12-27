@@ -27,7 +27,7 @@ Ultimate IT Hands-on のクラウド編のリポジトリ。初級編・中級�
 
 ## ID の形式
 
-`CA01-WEB-003-Q1` ＝ コース（`CA`＝AWS、`CG`＝Google Cloud）と第1版・分野コード・レッスン番号・問題種別（Q=思考問題、H=ハンズオン、R=調査/レビュー）と番号。
+`CA01-WEB-003-Q1` ＝ コース（`CA`＝AWS、`CG`＝Google Cloud）と第1版・分野コード・レッスン番号・問題種別（Q=思考問題、H=ハンズオン、R=調査/レビュー、D=構成図）と番号。
 
 - レッスンのページ：`2-materials/ids.yml` で引く（front matter の `id` と一致）
 - 答え合わせの観点：`2-materials/answers/<aws か gcp>/<分野コード小文字>/<レッスンID>.md` の「## 問題ID」見出し
@@ -39,6 +39,7 @@ Ultimate IT Hands-on のクラウド編のリポジトリ。初級編・中級�
 source .venv/bin/activate          # 仮想環境
 zensical serve                     # 教材サイトをローカルで起動（http://localhost:8000）
 zensical build --strict            # サイトのビルド
+python 2-materials/tools/check_render.py       # ビルドしたサイトで、太字・箇条書きの崩れの検査
 python 2-materials/tools/check_content.py      # ID・front matter・答え合わせファイルの検査
 python 2-materials/tools/check_exercises.py    # 演習の検査（模範解答は合格・何もない状態は不合格）
 cd 1-workspace && python check.py <問題ID>      # 学習者の演習の動作確認（例：CA01-WEB-002-H1）

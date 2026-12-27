@@ -50,6 +50,18 @@
           mask-image: var(--md-admonition-icon--tip);
 }
 
+/* ---- 自分の構成図（青緑）：章の最初に描いた図を開いて、今回作るところを確かめる ---- */
+.md-typeset .admonition.mydiagram,
+.md-typeset details.mydiagram { border-color: #00897b; }
+.md-typeset .mydiagram > .admonition-title,
+.md-typeset .mydiagram > summary { background-color: rgb(0 137 123 / 10%); }
+.md-typeset .mydiagram > .admonition-title::before,
+.md-typeset .mydiagram > summary::before {
+  background-color: #00897b;
+  -webkit-mask-image: var(--md-admonition-icon--abstract);
+          mask-image: var(--md-admonition-icon--abstract);
+}
+
 /* ---- 考えてみよう（色なし・アイコンのみ） ---- */
 .md-typeset .admonition.question,
 .md-typeset details.question { border-color: var(--md-default-fg-color--lighter); }

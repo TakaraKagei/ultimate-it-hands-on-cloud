@@ -70,7 +70,8 @@ gcloud services enable run.googleapis.com artifactregistry.googleapis.com \
 
 !!! analogy "例えると"
 
-    Cloud Runのリビジョンは、**お店の「今日のメニュー表」**です。
+    Cloud Runのリビジョンは、<strong>お店の「今日のメニュー表」</strong>です。
+
     - 新しいメニュー表（リビジョン）を作っても、お客さんに出すかどうかは別に決められる
     - まず店員だけで試食し（タグのURL）、次に1割のお客さんに出し、よければ全員に出す
     - 評判が悪ければ、前のメニュー表に戻す。作り直す必要はない

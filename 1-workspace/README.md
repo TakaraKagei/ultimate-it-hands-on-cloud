@@ -16,6 +16,7 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace
 source ../.venv/bin/activate        # 仮想環境を使い始める（VS Codeのターミナルなら自動）
 python check.py CA01-WEB-002-H1    # 演習の動作確認（問題IDはレッスンに書いてあります。Google Cloudは CG01-）
 python check.py                     # 動作確認がある問題の一覧
+python diagram.py 構成図.drawio      # 構成図の中身を、AIが読むのと同じように文字で表示する
 ```
 
 ## progress/

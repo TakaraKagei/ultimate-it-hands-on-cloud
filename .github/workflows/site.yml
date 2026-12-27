@@ -32,6 +32,8 @@ jobs:
         run: python 2-materials/tools/check_exercises.py
       - name: サイトのビルド（内部リンク切れも検出）
         run: zensical build --strict --clean
+      - name: 表示の崩れのチェック（太字・箇条書きが画面に出ていないか）
+        run: python 2-materials/tools/check_render.py
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
