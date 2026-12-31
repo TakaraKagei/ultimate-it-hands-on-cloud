@@ -191,12 +191,20 @@ python check.py CG01-SEC-004-H1
 
 ## 設計で使うTerraformの書き方を小さく試そう
 
+**これから何をするか：** このあと`after/main.tf`で、レビューで見つかった問題を直した設定を書きます。サービスアカウントのメールアドレスから、名前の部分を作って使います。
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | 後ろの決まった文字を取り除く（`trimsuffix`） | `after/main.tf`で、メールアドレスから`.gserviceaccount.com`を取り除く |
+
 この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
 
 ```bash
 mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/12-sec
 cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/12-sec
 ```
+
+**目的：** サービスアカウントのメールアドレスは長く、後ろの`.gserviceaccount.com`はどれも同じです。決まった後ろの部分を取り除いて、短い名前にします。
 
 `trimsuffix(文字列, 後ろ)`は、文字列の後ろが決まった文字なら、それを取り除きます（11章の`trimprefix`の、後ろ版です）。設計では、サービスアカウントのメールアドレスから、後ろの`.gserviceaccount.com`を取り除いた名前を作ります。
 

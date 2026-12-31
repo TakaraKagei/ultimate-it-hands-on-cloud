@@ -139,12 +139,20 @@ terraform apply -var image_tag=$TAG
 
 ## 設計で使うTerraformの書き方を小さく試そう
 
+**これから何をするか：** このあと`infra/`に10個の`.tf`ファイルを書き、コンテナをECS（Fargate）で動かす仕組みを作ります。`network.tf`では、2つのゾーンに公開サブネットを1つずつ作り、ゾーンの名前の最後の文字（`a`・`c`）をサブネットの名前に付けます。
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | 文字列の一部を取り出す（`substr`） | `network.tf`で、ゾーンの名前の最後の1文字をサブネットの名前に使う |
+
 この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
 
 ```bash
 mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/03-cntr
 cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/03-cntr
 ```
+
+**目的：** サブネットの名前を`uitho-public-a`のようにすると、どのゾーンのものか一目で分かります。`network.tf`は、`ap-northeast-1a`のようなゾーンの名前から、最後の1文字だけを取り出して名前に使います。
 
 `substr(文字列, 始まり, 長さ)`は、文字列の一部を取り出す関数です。始まりにマイナスの数を書くと、後ろから数えます。設計では、ゾーンの名前の最後の1文字（`a`や`c`）を、サブネットの名前に使います。`terraform console`で試します。
 

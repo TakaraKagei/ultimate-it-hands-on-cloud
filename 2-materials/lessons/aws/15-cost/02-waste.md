@@ -166,6 +166,17 @@ python check.py CA01-COST-002-H1
 
 ## 設計で使うPythonの書き方を小さく試そう
 
+**これから何をするか：** このあと`waste.py`に、使われずにお金だけかかっているもの（つながっていないディスク・使っていないIPアドレスなど）を探すプログラムを書きます。
+
+- `unattached_volumes`・`idle_addresses`・`orphan_snapshots`・`gp2_to_gp3`・`idle_instances`：むだの種類ごとに探し、1か月の金額を出す
+- `find_all`：全部をまとめて、金額の大きい順に並べる
+- 動かし方：`--inventory`で一覧のファイルから、`--region`で自分のアカウントから読む
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | どちらか1つだけ：add_mutually_exclusive_group | `--inventory`と`--region`を、どちらか1つだけ受け取る |
+| 2 | タグで絞って読む | `--region`で、`project=uitho-cloud`のタグのものだけを読む |
+
 `waste.py`を書く前に、新しく使う書き方を、手元で小さく試します。
 
 ```bash
@@ -175,6 +186,8 @@ python
 ```
 
 ### 1. どちらか1つだけ：add_mutually_exclusive_group
+
+**目的：** `waste.py`は、練習用の一覧から読むか、自分のアカウントから読むかの、どちらか1つで動きます。両方を渡したり、どちらも渡さなかったりしたら、止めます。
 
 `--inventory ファイル`（一覧から読む）と`--region 名前`（自分のアカウントから読む）は、どちらか1つだけを渡します。`ap.add_mutually_exclusive_group(required=True)`でグループを作り、その中に`add_argument`します。両方を渡したときと、どちらも渡さないときは、エラーで止まります。
 
@@ -205,6 +218,8 @@ argument --region: not allowed with argument --inventory
 `exit_on_error=False`は、エラーでも対話モードごと終わらないようにする、試すための指定です（`waste.py`には書きません）。
 
 ### 2. タグで絞って読む
+
+**目的：** 自分のアカウントには、この講座と関係のないものもあります。`--region`では、この講座で作ったものだけを読みます。
 
 EC2の`describe_…`は、`Filters=[{"Name": "tag:キー", "Values": [値]}]`で、タグの合うものだけを返します。
 

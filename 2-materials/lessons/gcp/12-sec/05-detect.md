@@ -174,12 +174,24 @@ temporal_asset.asset.resource.data.sourceRanges.exists(r, r == "0.0.0.0/0")
 
 ## 設計で使うTerraformの書き方を小さく試そう
 
+**これから何をするか：** このあと`infra/`の`.tf`ファイルで、プロジェクトの変化を見張るフィード（Cloud Asset Inventory）を作ります。
+
+- `variables.tf`：知らせたい基本ロール（オーナー・編集者・閲覧者）を、リストで受け取る
+- `feeds.tf`：条件の式を書いたフィードと、知らせを受けるPub/Subを作る
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | 文字列のリストの種類（`list(string)`） | `variables.tf`の基本ロールのリスト |
+| 2 | 前後の空白と改行を取る（`trimspace`） | `feeds.tf`で、ヒアドキュメントで書いた条件の式を渡す |
+
 この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
 
 ```bash
 mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/12-sec
 cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/12-sec
 ```
+
+**目的：** 知らせたい基本ロールは3つあるので、1つの変数にリストで受け取ります。また、`feeds.tf`の条件の式は長いのでヒアドキュメントで書き、最後に付く改行を取り除いてから渡します。
 
 `variable`の`type = list(string)`は、「文字列のリスト」という種類です。
 

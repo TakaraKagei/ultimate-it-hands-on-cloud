@@ -163,6 +163,15 @@ python check.py CG01-COST-002-H1
 
 ## 設計で使うPythonの書き方を小さく試そう
 
+**これから何をするか：** このあと`waste.py`に、使われずにお金だけかかっているもの（つながっていないディスク・使っていないIPアドレスなど）を探すプログラムを書きます。
+
+- `unattached_disks`・`idle_addresses`などの関数：むだの種類ごとに探し、1か月の金額を出す
+- 動かし方：`--inventory`で一覧のファイルから、`--project`で自分のプロジェクトから読む
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | どちらか1つだけ：add_mutually_exclusive_group | `--inventory`と`--project`を、どちらか1つだけ受け取る |
+
 `waste.py`を書く前に、新しく使う書き方を、手元で小さく試します。
 
 ```bash
@@ -172,6 +181,8 @@ python
 ```
 
 ### どちらか1つだけ：add_mutually_exclusive_group
+
+**目的：** `waste.py`は、練習用の一覧から読むか、自分のプロジェクトから読むかの、どちらか1つで動きます。両方を渡したり、どちらも渡さなかったりしたら、止めます。
 
 `--inventory ファイル`（一覧から読む）と`--project ID`（自分のプロジェクトから読む）は、どちらか1つだけを渡します。`ap.add_mutually_exclusive_group(required=True)`でグループを作り、その中に`add_argument`します。両方を渡したときと、どちらも渡さないときは、エラーで止まります。
 

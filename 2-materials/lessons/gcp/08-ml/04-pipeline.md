@@ -200,6 +200,18 @@ python monitor.py ../data/predictions_2026_01.csv ../data/new_2026_01.csv
 
 ## 設計で使うPythonの書き方を小さく試そう
 
+**これから何をするか：** このあと`pipeline.py`に、学習・評価・登録を順に動かすVertex AI Pipelinesのパイプラインを、KFPで書きます。
+
+- `train`：03で作った学習のイメージを、そのまま動かす
+- `evaluate`：学習したモデルの成績を読み、合格かどうかと、2つのWAPEを返す
+- `register`：合格したときだけ、モデルをModel Registryに新しい版として登録する
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | 関数を、パイプラインの部品にする | `evaluate`と`register` |
+| 2 | いくつも返す・結果で分ける | `evaluate`が`passed`などを返し、合格のときだけ`register`を動かす |
+| 3 | コンテナをそのまま動かす部品 | `train` |
+
 `pipeline.py`は、**KFP**（Kubeflow Pipelines）というライブラリで書きます。書く前に、KFPの書き方を、小さなファイルで試します。KFPは、`requirements-pipeline.txt`（H2で作るファイル。中身は、版を決めた1行）で版を決めて、別の仮想環境に入れます（「試してみよう」と同じ手順です）。
 
 ```bash title="一般形"
@@ -218,6 +230,8 @@ python3 -m venv .venv-kfp && .venv-kfp/bin/pip install -r requirements-pipeline.
 KFPの部品は、関数の**ソースコード**を読んで作られます。対話モードで打った関数にはソースのファイルがないので、ここでは、小さなファイルを作って動かします。
 
 ### 1. 関数を、パイプラインの部品にする
+
+**目的：** `evaluate`と`register`は、ふつうのPythonの関数として書き、パイプラインの部品にします。部品はクラウドの別々のコンテナで動くので、守ることがあります。
 
 ふつうの関数に`@dsl.component`（デコレーター。初級・中級で使いました）を付けると、**部品**（コンポーネント）になります。部品は、手元では動かず、クラウドのコンテナの中で、1つずつ別々に動きます。そのため、次の3つを守ります。
 
@@ -266,6 +280,8 @@ PythonComponent
 
 ### 2. いくつも返す・結果で分ける
 
+**目的：** `evaluate`は、合格かどうかと2つのWAPEを、名前を付けて返します。パイプラインは、`passed`を見て、合格のときだけ`register`へ進みます。
+
 部品が値をいくつも返すときは、返す値の型に`NamedTuple("名前", [("値の名前", 型), …])`（`typing`の、名前の付いたタプル）を書きます。受け取る側は`タスク.outputs["値の名前"]`で取り出します。
 
 `with dsl.If(条件, name=…):`の中の部品は、条件に合うときだけ動き、`with dsl.Else(name=…):`の中は、合わないときに動きます。Pythonの`if`と違い、**クラウドで動いたときに決まる値**で分けられます。
@@ -313,6 +329,8 @@ grep -n "name: passed\|name: failed\|condition: " try2.yaml
 `passed`と`failed`の2つの分かれ道ができ、`failed`の条件は、`passed`の条件の否定（`!`）になりました。
 
 ### 3. コンテナをそのまま動かす部品
+
+**目的：** 学習のイメージは、03で作ってあります。`train`は、Pythonの関数を書かずに、そのイメージのコマンドを動かす部品にします。
 
 `@dsl.container_component`を付けた関数は、`dsl.ContainerSpec(image=…, command=[…], args=[…])`を返します。Pythonの関数の代わりに、決めたイメージで、決めたコマンドを動かす部品です（03で作った学習のイメージを、そのまま使えます）。
 

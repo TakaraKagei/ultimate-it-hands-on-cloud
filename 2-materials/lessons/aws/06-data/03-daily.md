@@ -139,6 +139,17 @@ AthenaのIcebergの表では、`DELETE`してから`INSERT`します。文ごと
 
 ## 設計で使うPythonの書き方を小さく試そう
 
+**これから何をするか：** このあと`job/`の3つのファイルで、毎朝、前の日の売上を確かめてから集計するLambdaを作ります。
+
+- `checks.py`：お店から届いた件数・金額の控えと、実際のデータを比べて、問題を一覧にする
+- `engines.py`の`AthenaEngine`：Athenaにクエリを流して、結果を受け取る。前の日のデータを消してから入れ直す
+- `main.py`：問題がなければ集計し、あれば止めてログに出す
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | クエリを流して、終わるまで待つ | `AthenaEngine`の、どのクエリでも使う |
+| 2 | 結果を、辞書のリストにする | `AthenaEngine`の`read_control`・`stores`・`raw_stats` |
+
 `engines.py`では、PythonからAthenaにクエリを流します。書く前に、呼び出しの流れと、結果の形を、手元で小さく試します。Athenaは、04章と同じく**moto**（AWSのまね）を使います。
 
 ```bash
@@ -148,6 +159,8 @@ python
 ```
 
 ### 1. クエリを流して、終わるまで待つ
+
+**目的：** `AthenaEngine`は、クエリを流したら、終わるのを待ってから次へ進みます。Athenaは流した直後に番号だけを返すので、状態を見ながら待つ書き方を試します。
 
 Athenaのクエリは、すぐには終わりません。`start_query_execution`で流すと、クエリの番号（`QueryExecutionId`）だけがすぐに返ります。そのあと、`get_query_execution`で状態を見て、`SUCCEEDED`・`FAILED`・`CANCELLED`のどれかになるまで、少しずつ待ちます。
 
@@ -177,6 +190,8 @@ ath.get_query_execution(QueryExecutionId=番号)["QueryExecution"]["Status"]["St
 `ExecutionParameters`に値のリストを渡すと、SQLの`?`に順に入ります（値を文字列でSQLにつなげないので、安全です）。
 
 ### 2. 結果を、辞書のリストにする
+
+**目的：** `raw_stats`などは、クエリの結果を、お店ごとの辞書のリストにして返します。結果がいくつかに分かれて返るときも、全部を読みます。
 
 結果は`get_query_results`で読みます。結果が多いと、何回かに分けて返ります（**ページ**）。`ath.get_paginator("get_query_results").paginate(QueryExecutionId=q)`を使って、ページを1つずつ`for`で回します。
 

@@ -139,6 +139,18 @@ BigQueryでは、`BEGIN TRANSACTION`の中で、`DELETE`してから`INSERT`し�
 
 ## 設計で使うPythonの書き方を小さく試そう
 
+**これから何をするか：** このあと`job/`の3つのファイルで、毎朝、前の日の売上を確かめてから集計するCloud Runのジョブを作ります。
+
+- `checks.py`：お店から届いた件数・金額の控えと、実際のデータを比べて、問題を一覧にする
+- `engines.py`の`BigQueryEngine`：BigQueryにクエリを流して、結果を受け取る。前の日のデータを消してから入れ直す
+- `main.py`：問題がなければ集計し、あれば止めてログに出す
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | BigQueryのクエリを流し、結果を辞書で受け取る | `BigQueryEngine`の`read_control`・`stores`・`raw_stats`・`load_day` |
+
+**目的：** `BigQueryEngine`は、日付を入れたクエリを流し、結果をお店ごとの辞書のリストにして返します。読みすぎてお金がかからないように、1回に読む量の上限も付けます。
+
 `engines.py`では、PythonからBigQueryにクエリを流します。BigQueryのライブラリ（`google-cloud-bigquery`）は、関数の`requirements.txt`に書いてCloud Runの側で入れるので、手元では表で確かめます。
 
 | 書き方 | すること |

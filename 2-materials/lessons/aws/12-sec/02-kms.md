@@ -186,6 +186,19 @@ python check.py CA01-SEC-002-H1
 
 ## 設計で使うPythonの書き方を小さく試そう
 
+**これから何をするか：** このあと、病院の予約のアプリ`app.py`と、秘密の値を入れかえる`rotator.py`を書きます。データは自分で作ったKMSの鍵で暗号化します。
+
+- `app.py`の`handler`：予約を書く・写真を置く・写真を見る期限付きのURLを返す・秘密の値（SMSの鍵）の版を返す
+- `app.py`の`sms_key`：秘密の値を、5分のあいだ覚えておく
+- `rotator.py`：Secrets Managerから呼ばれ、新しい値を作り、確かめてから、いま使う版を新しい版に移す
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | 重ならない番号：uuid | `handler`の`reserve`で、予約のIDを作る |
+| 2 | 秘密の値を読む | `sms_key`で、いまの版の値を読む |
+| 3 | 版とラベル | `rotator.py`で、新しい版を作り、`AWSCURRENT`を移す |
+| 4 | 期限付きのURL：generate_presigned_url | `handler`の`photo_url` |
+
 `app.py`と`rotator.py`を書く前に、Secrets ManagerとS3の呼び出しを、手元で小さく試します。04章と同じく**moto**（AWSのまね）を使います。
 
 ```bash
@@ -195,6 +208,8 @@ python
 ```
 
 ### 1. 重ならない番号：uuid
+
+**目的：** 予約のIDは、同時にいくつ予約が入っても重なってはいけません。`reserve`は、ほぼ重ならないランダムな番号を使います。
 
 `uuid.uuid4()`は、ほぼ重ならない、ランダムな番号（UUID）を作ります。`str()`で、36文字の文字列にします。予約の番号のように、だれが同時に作っても重なってほしくないものに使います。
 
@@ -206,6 +221,8 @@ python
 ```
 
 ### 2. 秘密の値を読む
+
+**目的：** SMSの鍵は、コードへ書かずに、Secrets Managerへ置きます。`sms_key`は、いま使う版の値と、その版の番号を読みます。
 
 `get_secret_value(SecretId=…)`は、いまの版（`AWSCURRENT`）の値を返します。`"SecretString"`が値の文字列（ここではJSON）、`"VersionId"`が版の番号です。
 
@@ -229,6 +246,8 @@ sm.get_secret_value(SecretId=秘密のARN)["SecretString"]         # 今の版�
 ```
 
 ### 3. 版とラベル
+
+**目的：** `rotator.py`は、新しい値を「準備中」の版として置き、確かめてから「いま使う」に切りかえます。古い値もしばらく残るので、入れかえの途中でアプリが止まりません。
 
 1つの秘密の値は、いくつもの**版**を持ちます。版には`AWSCURRENT`（いま使う）・`AWSPENDING`（準備中）・`AWSPREVIOUS`（1つ前）の**ラベル**が付きます。`describe_secret`の`"VersionIdsToStages"`は、「版の番号 → ラベルのリスト」の辞書です。
 
@@ -270,6 +289,8 @@ True
 ```
 
 ### 4. 期限付きのURL：generate_presigned_url
+
+**目的：** 患者さんの写真は、バケットを公開せずに見せたいものです。`photo_url`は、5分だけ使えるURLを作って返します。
 
 `generate_presigned_url("get_object", Params={…}, ExpiresIn=秒)`は、その秒数だけ使える**署名付きURL**を作ります。`Params`には、`Bucket`と`Key`を渡します。URLの中に署名が入っているので、AWSの鍵を持たない人も、期限まではそのURLで読めます。URLを作るだけなら、AWSへの通信はありません。
 
