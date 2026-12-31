@@ -15,7 +15,7 @@ sources:
   - title: "Alerting on your burn rate"
     url: "https://cloud.google.com/stackdriver/docs/solutions/slo-monitoring/alerting-on-budget-burn-rate"
   - title: "Log-based metrics overview"
-    url: "https://cloud.google.com/logging/docs/logs-based-metrics"
+    url: "https://docs.cloud.google.com/logging/docs/logs-based-metrics"
   - title: "Cloud Run：Known issues（予約されたパス）"
     url: "https://cloud.google.com/run/docs/known-issues"
   - title: "Google Cloud Observability pricing"

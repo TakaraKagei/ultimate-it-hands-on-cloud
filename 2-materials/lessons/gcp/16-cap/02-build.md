@@ -11,7 +11,7 @@ env: [macOS, Linux, WSL2]
 checked: 2026-12-25
 sources:
   - title: "Transactions and batched writes（Firestore）"
-    url: "https://cloud.google.com/firestore/docs/manage-data/transactions"
+    url: "https://docs.cloud.google.com/firestore/native/docs/manage-data/transactions"
   - title: "Manage databases（named databases）"
     url: "https://cloud.google.com/firestore/docs/manage-databases"
   - title: "Firestore point-in-time recovery（PITR）"

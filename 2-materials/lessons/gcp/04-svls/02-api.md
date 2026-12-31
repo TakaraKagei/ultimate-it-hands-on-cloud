@@ -17,7 +17,7 @@ sources:
   - title: "Distributed counters（Firestore）"
     url: "https://cloud.google.com/firestore/docs/solutions/counters"
   - title: "Summarize data with aggregation queries（Firestore）"
-    url: "https://cloud.google.com/firestore/native/docs/aggregation-queries"
+    url: "https://docs.cloud.google.com/firestore/native/docs/query-data/aggregation-queries"
   - title: "Manage data retention with TTL policies（Firestore）"
     url: "https://cloud.google.com/firestore/native/docs/ttl"
   - title: "Verify ID tokens（Firebase Admin SDK）"

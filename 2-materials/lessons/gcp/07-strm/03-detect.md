@@ -13,7 +13,7 @@ sources:
   - title: "Push subscriptions（Pub/Sub）"
     url: "https://cloud.google.com/pubsub/docs/push"
   - title: "Log-based metrics overview（Cloud Logging）"
-    url: "https://cloud.google.com/logging/docs/logs-based-metrics"
+    url: "https://docs.cloud.google.com/logging/docs/logs-based-metrics"
   - title: "Behavior of metric-based alerting policies（Cloud Monitoring）"
     url: "https://cloud.google.com/monitoring/alerts/concepts-indepth"
 ---
