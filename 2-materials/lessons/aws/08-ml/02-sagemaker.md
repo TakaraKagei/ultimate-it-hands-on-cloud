@@ -174,6 +174,124 @@ Model Registryの**モデルパッケージグループ**に、学習のたび�
     - この意見の良いところと、困るところを挙げてください。毎週の学び直しを続ける場合も考えてください。
     - あなたなら、どうしますか。上限の引き上げを申請する場合、いつ・何を申請しますか。
 
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、特徴量を作るpandasの書き方と、モデルのファイルをまとめる書き方を、手元で小さく試します。pandasは、この講座の仮想環境には入っていません。中級で使った仮想環境（pandasが入っています）で試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
+python
+```
+
+### 1. ずらす（shift）と、移動平均（rolling）
+
+売上の予測では、「7日前の数」のように、**過去の数**を特徴量にします。`.shift(7)`は、値を7行うしろにずらします（最初の7行は、前がないので欠けた値`NaN`になる）。`.rolling(3).mean()`は、その行までの3行の平均（移動平均。中級で学びました）です。`min_periods=2`を付けると、2行あれば平均を出します。
+
+```pycon
+>>> import pandas as pd
+>>> s = pd.Series([10, 12, 11, 15, 14, 13, 16, 18])
+>>> s.shift(2).tolist()
+[nan, nan, 10.0, 12.0, 11.0, 15.0, 14.0, 13.0]
+>>> s.rolling(3).mean().tolist()
+[nan, nan, 11.0, 12.666666666666666, 13.333333333333334, 14.0, 14.333333333333334, 15.666666666666666]
+>>> s.rolling(3, min_periods=2).mean().tolist()
+[nan, 11.0, 11.0, 12.666666666666666, 13.333333333333334, 14.0, 14.333333333333334, 15.666666666666666]
+>>> s.shift(2).rolling(3, min_periods=2).mean().tolist()
+[nan, nan, nan, 11.0, 11.0, 12.666666666666666, 13.333333333333334, 14.0]
+```
+
+最後の行は、「2行前より古い数だけを使った、移動平均」です。予測する日の近くの数（まだ分からない数）を使わないために、先にずらしてから平均します。
+
+### 2. グループごとにずらす
+
+店や商品が違う行を、まとめてずらすと、別の店の数が混ざります。`groupby(列)["列"].shift(1)`は、グループの中だけでずらします。`.transform(関数)`は、グループごとに関数を当てて、元と同じ行数で返します。
+
+```pycon
+>>> df = pd.DataFrame({"store_id": ["S01", "S01", "S01", "S02", "S02"], "qty": [10, 12, 11, 30, 33]})
+>>> g = df.groupby("store_id")["qty"]
+>>> df["lag_1"] = g.shift(1)
+>>> df["mean_before"] = g.transform(lambda x: x.shift(1).rolling(2, min_periods=1).mean())
+>>> df
+  store_id  qty  lag_1  mean_before
+0      S01   10    NaN          NaN
+1      S01   12   10.0         10.0
+2      S01   11   12.0         11.0
+3      S02   30    NaN          NaN
+4      S02   33   30.0         30.0
+>>> df.dropna(subset=["lag_1"])
+  store_id  qty  lag_1  mean_before
+1      S01   12   10.0         10.0
+2      S01   11   12.0         11.0
+4      S02   33   30.0         30.0
+```
+
+`.dropna(subset=["列"])`は、その列が欠けた値の行を除きます。`lambda x: …`（初級で学んだ、名前のない小さな関数）で、グループの中身を受け取って計算します。
+
+### 3. 日付と、条件で選ぶ
+
+`pd.Timestamp("日付")`は日時、`pd.Timedelta(days=7)`は7日という長さです。足すと、7日後になります。`列.isin(リスト)`は、値がリストのどれかなら`True`です。`列.notna()`は、欠けていなければ`True`、`.all()`は全部が`True`かを調べます。
+
+```pycon
+>>> cutoff = pd.Timestamp("2026-11-30")
+>>> cutoff + pd.Timedelta(days=7)
+Timestamp('2026-12-07 00:00:00')
+>>> str((cutoff + pd.Timedelta(days=1)).date())
+'2026-12-01'
+>>> df["store_id"].isin(["S02"]).tolist()
+[False, False, False, True, True]
+>>> df["lag_1"].notna().all()
+np.False_
+```
+
+### 4. 1行ずつ取り出す・CSVに書く
+
+`.itertuples(index=False)`は、表を1行ずつ、タプルで取り出します（予測に渡す値の並びを作るときに使います）。`.to_csv(パス, index=False)`は、表をCSVのファイルに書きます（`index=False`は、行の番号を書かない指定）。
+
+```pycon
+>>> [list(r) for r in df[["store_id", "qty"]].itertuples(index=False)]
+[['S01', 10], ['S01', 12], ['S01', 11], ['S02', 30], ['S02', 33]]
+>>> df[["store_id", "qty"]].to_csv("keys.csv", index=False)
+>>> print(open("keys.csv").read())
+store_id,qty
+S01,10
+S01,12
+S01,11
+S02,30
+S02,33
+```
+
+### 5. モデルのファイルを、1つにまとめる
+
+学習したモデルは、`joblib.dump(モデル, パス)`でファイルにします（中身はPythonのオブジェクトを保存したもの）。それを`tarfile`で`model.tar.gz`にまとめます。`tarfile.open(パス, "w:gz")`で書き、`.add(ファイル, arcname="中での名前")`で入れます。読むときは`tarfile.open(パス)`の`.extractall(フォルダ, filter="data")`で取り出します（`filter="data"`は、危ない場所に書き出すファイルを止める指定）。`os.makedirs(フォルダ, exist_ok=True)`は、フォルダを作ります（すでにあってもエラーにしない）。`glob.glob("フォルダ/*.out")`は、形に合うファイルの名前のリストです。`os.remove(パス)`は、ファイルを消します（まとめたあと、元の`model.joblib`を消すのに使います）。
+
+```pycon
+>>> import glob, os, tarfile
+>>> os.makedirs("try_model", exist_ok=True)
+>>> with open("try_model/model.joblib", "w") as f:
+...     f.write("練習")
+...
+2
+>>> with tarfile.open("try_model/model.tar.gz", "w:gz") as t:
+...     t.add("try_model/model.joblib", arcname="model.joblib")
+...
+>>> with tarfile.open("try_model/model.tar.gz") as t:
+...     t.getnames()
+...
+['model.joblib']
+>>> with tarfile.open("try_model/model.tar.gz") as t:
+...     t.extractall("try_out", filter="data")
+...
+>>> glob.glob("try_out/*")
+['try_out/model.joblib']
+```
+
+試し終わったら、`exit()`で対話モードを終わり、`keys.csv`・`try_model`・`try_out`を消します（`rm -r keys.csv try_model try_out`）。
+
+### 6. 学習と予測（scikit-learn）
+
+モデルは、scikit-learnの`HistGradientBoostingRegressor`（数を予測する、決定木を何本も組み合わせたモデル）です。`m.fit(特徴量の表, 答えの列)`で学び、`m.predict(特徴量の表)`で予測します。特徴量の列の**順番**は、学習と予測でそろえます。
+
 ## 自分で書いてみよう　`CA01-ML-002-H1`
 
 **作るファイル：** `aws/08-ml/02-sagemaker/image/train.py`・`image/Dockerfile`・`image/requirements.txt`・`run.sh`

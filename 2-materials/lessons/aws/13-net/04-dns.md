@@ -124,6 +124,40 @@ DNSの答えには、TTL（覚えておいてよい秒数）があります。�
 | ☆CNAME | 名前を、別の名前に向けるレコード |
 | ☆Route 53 Resolver | VPCの中の名前解決をする仕組み。社内のDNSとつなぐ口（エンドポイント）も作れる |
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/13-net
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/13-net
+```
+
+何行もある文字列は、**ヒアドキュメント**で書きます。`<<-EOT`の次の行から、`EOT`だけの行までが、1つの文字列になります。`-`を付けると、行の頭の字下げをそろえて取り除くので、コードの字下げに合わせて書けます。中では`${ }`も使えます。
+
+```hcl title="aws/try/13-net/main.tf"
+locals {
+  name = "uitho"
+  script = <<-EOT
+    #!/bin/bash
+    echo "${local.name} の見張り役を起動します"
+  EOT
+}
+```
+
+```console
+$ terraform console
+> local.script
+<<EOT
+#!/bin/bash
+echo "uitho の見張り役を起動します"
+
+EOT
+> exit
+```
+
+設計の`user_data`は、ヒアドキュメントでスクリプトを書きます。スクリプトの中で、さらにシェルのヒアドキュメント（`<<'PY'`）を使っても、Terraformの`EOT`とは別の名前なので、ぶつかりません。
+
 ## 自分で書いてみよう　`CA01-NET-004-H1`
 
 **作るファイル：** `aws/13-net/04-dns/infra/`
@@ -150,6 +184,32 @@ DNSの答えには、TTL（覚えておいてよい秒数）があります。�
 cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CA01-NET-004-H1
 ```
+
+## 設計で使うPythonの書き方を小さく試そう
+
+`dnsprobe.py`を書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### やめるときのメッセージ：raise SystemExit
+
+`raise SystemExit(値)`は、プログラムを終わらせます。値が文字列なら、画面（エラーの出力）に出して、終了コード1で終わります。値が数なら、その数が終了コードになります（`raise SystemExit(main())`は、`main()`の返した数を終了コードにする書き方です）。`sys.exit(値)`と同じです。別のプログラムとして動かして、終了コードを確かめます。
+
+```pycon
+>>> import subprocess, sys
+>>> r = subprocess.run([sys.executable, "-c", "raise SystemExit('バックアップがない')"], capture_output=True, text=True)
+>>> r.returncode, r.stderr
+(1, 'バックアップがない\n')
+>>> r = subprocess.run([sys.executable, "-c", "raise SystemExit(2)"])
+>>> r.returncode
+2
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
 
 ## 名前を引くプログラム　`CA01-NET-004-H2`
 

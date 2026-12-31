@@ -152,6 +152,62 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CA01-DATA-004-H1
 ```
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/06-data
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/06-data
+```
+
+### 1. keys と values
+
+`keys(マップ)`はキーのリスト、`values(マップ)`は値のリストを返します（キーの順に並びます）。
+
+```hcl title="aws/try/06-data/main.tf"
+locals {
+  tables = {
+    sales  = "curated/sales/"
+    stores = "raw/stores/"
+  }
+}
+```
+
+```console
+$ terraform console
+> keys(local.tables)
+[
+  "sales",
+  "stores",
+]
+> values(local.tables)
+[
+  "curated/sales/",
+  "raw/stores/",
+]
+> exit
+```
+
+### 2. for式：リストの1つ1つを、別の値に変える
+
+`[for 名前 in リスト : 式]`は、リストの要素を1つずつ取り出して、式の値を並べたリストを作ります（Pythonのリスト内包表記`[式 for 名前 in リスト]`と同じ考え方です）。設計では、表の名前から、ポリシーに書くARNのリストを作ります。
+
+```console
+$ terraform console
+> [for t in keys(local.tables) : "arn:aws:glue:ap-northeast-1:111122223333:table/bookstore/${t}"]
+[
+  "arn:aws:glue:ap-northeast-1:111122223333:table/bookstore/sales",
+  "arn:aws:glue:ap-northeast-1:111122223333:table/bookstore/stores",
+]
+> [for p in values(local.tables) : "arn:aws:s3:::uitho-lake/${p}*"]
+[
+  "arn:aws:s3:::uitho-lake/curated/sales/*",
+  "arn:aws:s3:::uitho-lake/raw/stores/*",
+]
+> exit
+```
+
 ## 自分で書いてみよう　`CA01-DATA-004-H2`
 
 **作るファイル：** `aws/06-data/04-access/infra/`（`versions.tf`・`backend.tf`・`providers.tf`・`main.tf`）

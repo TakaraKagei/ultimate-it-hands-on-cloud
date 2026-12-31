@@ -129,6 +129,40 @@ AWSのエンドポイントのポリシーのように「この道ではこの�
 | ☆シリアルポートの出力 | サーバーの画面に出る文字。ネットワークがなくても、外から読める |
 | ☆VPC Service Controls | プロジェクトの周りに境界を作り、データの持ち出しを止める仕組み |
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/13-net
+cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/13-net
+```
+
+何行もある文字列は、**ヒアドキュメント**で書きます。`<<-EOT`の次の行から、`EOT`だけの行までが、1つの文字列になります。`-`を付けると、行の頭の字下げをそろえて取り除くので、コードの字下げに合わせて書けます。中では`${ }`も使えます。
+
+```hcl title="gcp/try/13-net/main.tf"
+locals {
+  name = "uitho"
+  script = <<-EOT
+    #!/bin/bash
+    echo "${local.name} の見張り役を起動します"
+  EOT
+}
+```
+
+```console
+$ terraform console
+> local.script
+<<EOT
+#!/bin/bash
+echo "uitho の見張り役を起動します"
+
+EOT
+> exit
+```
+
+設計の`startup-script`は、ヒアドキュメントでスクリプトを書きます。
+
 ## 自分で書いてみよう　`CG01-NET-002-H1`
 
 **作るファイル：** `gcp/13-net/02-private-access/infra/`

@@ -146,6 +146,81 @@ Converse APIは、モデルが違っても同じ形で呼べるAPIです。`syst
 | ☆Converse API | Bedrockのモデルを、モデルによらず同じ形で呼べるAPI |
 | ☆上位k件（top-k） | 近い順に取り出す件数。多いほど見落としは減るが、プロンプトが長くなる |
 
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、新しく使う書き方を確かめます。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. 別のフォルダのファイルを読み込む：sys.path
+
+`import chunk`と書くと、Pythonは、`sys.path`（モジュールを探すフォルダのリスト）の順に`chunk.py`を探します。01のフォルダは、そのリストに入っていません。`sys.path.insert(0, フォルダ)`で、リストの先頭（番号0）に足すと、そこから読み込めます。`リスト.insert(番号, 値)`は、その番号の場所に値を入れる書き方です。
+
+```pycon
+>>> nums = [10, 20, 30]
+>>> nums.insert(0, 5)
+>>> nums
+[5, 10, 20, 30]
+>>> import os
+>>> os.makedirs("try_mods", exist_ok=True)
+>>> with open("try_mods/hello.py", "w") as f:
+...     f.write("def greet():\n    return 'こんにちは'\n")
+...
+32
+>>> import sys
+>>> sys.path.insert(0, "try_mods")
+>>> import hello
+>>> hello.greet()
+'こんにちは'
+```
+
+プログラムの中では、`Path(__file__).resolve().parent.parent / "01-requirements"`と書きます。「このファイルの1つ上のフォルダの、`01-requirements`」という意味です。`__file__`は、動いているファイルの場所です（対話モードにはありません）。どこから動かしても、同じフォルダを指せます。
+
+`import`を、ファイルの途中（`sys.path`を足したあと）に書くので、`# noqa: E402`（「先頭にない`import`」という注意を出さない印）を付けています。
+
+### 2. BedrockとS3 Vectorsの呼び出し
+
+`boto3.client("bedrock-runtime")`と`boto3.client("s3vectors")`の、おもな呼び出しです。
+
+| 呼び出し | 渡すもの | 返ってくるもの |
+|---|---|---|
+| `invoke_model(modelId=…, body=JSON文字列)` | モデルごとの形の入力。Titanの埋め込みは`{"inputText", "dimensions", "normalize"}` | `res["body"].read()`がJSON。`json.loads`して`["embedding"]`が、数のリスト |
+| `put_vectors(vectorBucketName, indexName, vectors=[…])` | 1つは`{"key", "data": {"float32": 数のリスト}, "metadata": {…}}` | （入れるだけ） |
+| `list_vectors(vectorBucketName, indexName, nextToken=…)` | 2回目からは、前の返事の`nextToken` | `res["vectors"]`（1つずつ`"key"`を持つ）と、続きがあれば`res["nextToken"]` |
+| `query_vectors(…, queryVector={"float32": …}, topK=k, returnMetadata=True, returnDistance=True)` | 質問のベクトル | `res["vectors"]`。1つずつ`"key"`・`"distance"`・`"metadata"` |
+| `converse(modelId, system=[…], messages=[…], inferenceConfig={…})` | 上の「回答を作る」の表のとおり | `res["output"]["message"]["content"][0]["text"]`が答え、`res["usage"]`が使ったトークン数 |
+
+`invoke_model`は、モデルごとに入力と出力の形が違います（`converse`は同じ形）。埋め込みのモデルは`converse`で呼べないので、`invoke_model`を使います。
+
+### 3. 続きがあるかぎり読む
+
+`list_vectors`は、一度に全部を返さず、続きがあると`nextToken`を返します。`nextToken`がなくなるまで、渡しながら呼びます。返事の形をまねた関数で、流れを確かめます。
+
+```pycon
+>>> pages = {None: {"vectors": [{"key": "a#1"}, {"key": "a#2"}], "nextToken": "t2"}, "t2": {"vectors": [{"key": "b#1"}]}}
+>>> def fake_list(token):
+...     return pages[token]
+...
+>>> keys, token = set(), None
+>>> while True:
+...     res = fake_list(token)
+...     keys |= {v["key"] for v in res.get("vectors", [])}
+...     token = res.get("nextToken")
+...     if not token:
+...         break
+...
+>>> sorted(keys)
+['a#1', 'a#2', 'b#1']
+```
+
+`集合 |= 集合`は、集合に、別の集合の中身を足します。`res.get("nextToken")`は、キーがなければ`None`を返すので、最後のページで止まります。
+
+試し終わったら、`exit()`で対話モードを終わり、`try_mods`を消します（`rm -r try_mods`）。
+
 ## 自分で書いてみよう　`CA01-GENAI-002-H1`
 
 **作るファイル：** `aws/09-genai/02-bedrock/setup.sh`・`index.py`・`ask.py`

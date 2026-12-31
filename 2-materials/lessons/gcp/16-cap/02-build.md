@@ -130,6 +130,40 @@ Pythonのライブラリでは、`@firestore.transactional`を付けた関数の
 | ☆ログのバケット | ログを置く場所。保存する日数を決められる |
 | ☆指数バックオフ | やり直すたびに、待つ時間を長くするやり方 |
 
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 予約番号と、待ち時間のばらつき
+
+`secrets`は、推測されにくい乱数を作る標準ライブラリです（`random`は、パスワードや番号には使いません）。`secrets.token_hex(5)`は、5バイトの乱数を、16進数の10文字にします。`secrets.token_urlsafe(9)`は、URLで使える12文字を作ります。`.upper()`は、文字列の英字を大文字にします。
+
+`random.uniform(最小, 最大)`は、最小以上・最大以下の小数です。やり直す前に待つ時間を、`random.uniform(0, 上限)`でばらつかせると、ぶつかった人たちが同時にやり直して、また同時にぶつかるのを防げます。
+
+```pycon
+>>> import secrets, random
+>>> code = "R" + secrets.token_hex(5).upper()
+>>> len(code), code[0]
+(11, 'R')
+>>> len(secrets.token_urlsafe(9))
+12
+>>> "abc-12".upper()
+'ABC-12'
+>>> random.seed(1)
+>>> [round(random.uniform(0, 0.05 * 2 ** a), 3) for a in range(4)]
+[0.007, 0.085, 0.153, 0.102]
+```
+
+`0.05 * 2 ** a`は、やり直すたびに上限が2倍になる（0.05、0.1、0.2、0.4秒）待ち方です。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 予約のプログラム　`CG01-CAP-002-H1`
 
 **作るファイル：** `gcp/16-cap/02-build/src/main.py`と`requirements.txt`

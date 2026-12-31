@@ -126,6 +126,116 @@ TTLのドキュメントによると、`FORCE_CACHE_ALL`では、最大TTLは使
     - これで困るのは、どんな場面ですか。費用と速さの両方で考えてください。
     - CSSを長くキャッシュするには、どんな構成にすればよいですか（URLマップとバックエンドバケットを使って考えてください）。
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計では、00章で試した書き方に加えて、新しい書き方を5つ使います。先に、手元で小さく試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/01-web
+cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/01-web
+touch main.tf
+```
+
+### 1. 変数の決まり（validation）と、出力（output）
+
+`variable`には、`type`（値の種類）と`description`（何の値か）を書きます。`validation`のブロックを入れると、値が決まりに合わないとき、`plan`の前に止められます。`condition`には「正しいとき`true`になる式」を書き、`error_message`には止めたときの文を書きます。`&&`は「かつ」です。
+
+`output`は、作ったものの値を、外から取り出せるようにするブロックです。
+
+```hcl title="gcp/try/01-web/main.tf"
+variable "html_ttl" {
+  type        = number
+  description = "HTML のキャッシュの秒数"
+  default     = 60
+
+  validation {
+    condition     = var.html_ttl >= 0 && var.html_ttl <= 300
+    error_message = "0〜300秒にしてください。"
+  }
+}
+
+output "ttl" {
+  value = var.html_ttl
+}
+```
+
+`terraform init`のあと、`-var 名前=値`で、決まりに合わない値を渡してみます。
+
+```text
+$ terraform plan -var html_ttl=600
+Error: Invalid value for variable
+
+  on main.tf line 1:
+   1: variable "html_ttl" {
+    ├────────────────
+    │ var.html_ttl is 600
+
+0〜300秒にしてください。
+
+This was checked by the validation rule at main.tf:6,3-13.
+```
+
+決まりに合う値なら、`apply`で出力が記録され、`terraform output`で取り出せます。この`apply`は、手元に状態ファイルを作るだけです。
+
+```bash
+terraform apply
+```
+
+```bash
+terraform output -raw ttl
+```
+
+`-raw`は、`"`を付けずに値だけを出す指定です（`60`と表示されます）。シェルの変数へ入れるときに使います。
+
+### 2. 文字列に、ほかのリソースの値を埋め込む
+
+00章で試した`"${ }"`には、ほかのリソースの値も入れられます。バケットの名前は世界で1つでないといけないので、`random_id`（ランダムな値を作るリソース。`byte_length = 3`なら16進数で6文字）を末尾に付けます。
+
+```hcl
+name = "${var.name}-site-${random_id.suffix.hex}"   # 例：uitho-minato-site-3fa9c1
+```
+
+### 3. data：作らずに、読む
+
+`data "種類" "名前" { … }`は、クラウドに何も作らずに、情報を読むブロックです。値は`data.種類.名前.属性`で使います。
+
+この設計の`data "google_project" "this" {}`は、今のプロジェクトの情報を読みます。`data.google_project.this.number`で、プロジェクトの番号（IDとは別の、数字だけのもの）になります。これを使うと、ロードバランサーのサービスアカウントの名前（`service-番号@https-lb.iam.gserviceaccount.com`）を作れます。番号をファイルに書く必要はありません。
+
+```hcl
+member = "serviceAccount:service-${data.google_project.this.number}@https-lb.iam.gserviceaccount.com"
+```
+
+### 4. depends_on：参照がないときに、順番を決める
+
+Terraformは、参照（`google_storage_bucket.site.name`など）から作る順番を決めます。参照がないのに順番が要るときは、`depends_on = [リソースの種類.名前]`で「これのあとに作る」と書きます。この設計では、ロードバランサーのサービスアカウントは、最初のバックエンドバケットができてから使えるようになります。そのため、そのあとで読み取りを許します。
+
+```hcl
+depends_on = [google_compute_backend_bucket.site]
+```
+
+### 5. lifecycle：作り直しの順番を変える
+
+`lifecycle { … }`は、Terraformの作り方・消し方を変えるブロックです（`=`を付けません）。証明書は、使われている間は消せません。そこで`create_before_destroy = true`にすると、作り直すときに「新しいものを先に作り、付け替えてから、古いものを消す」順番になります。新しいものと古いものが同時にあるので、名前がぶつからないよう、`name`ではなく`name_prefix`（頭だけ決めて、後ろは自動で付ける）を使います。
+
+```hcl
+resource "google_compute_ssl_certificate" "site" {
+  name_prefix = "${var.name}-cert-"
+  ...
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+```
+
+### 6. 書く順番と、STEPごとの確かめ
+
+8つのファイルを、設計の順に書きます。STEPごとに、`terraform validate`で確かめます（00章のとおり、最初に`terraform init -backend=false`を1回）。
+
+1. **STEP 1**：`versions.tf`・`backend.tf`・`providers.tf`・`variables.tf`
+2. **STEP 2**：`storage.tf`。バックエンドバケットはまだないので、`validate`は「`google_compute_backend_bucket.site`がない」と言います（STEP 3で消えます）
+3. **STEP 3**：`lb.tf`
+4. **STEP 4**：`logging.tf`・`outputs.tf`
+
 ## 自分で書いてみよう　`CG01-WEB-003-H1`
 
 **作るファイル：** `gcp/01-web/03-terraform/infra/`の8つの`.tf`

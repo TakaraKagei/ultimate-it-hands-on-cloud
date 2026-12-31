@@ -137,6 +137,34 @@ Lambdaは、ロググループがなければ自分で作ります。そのと�
 | ☆X-Ray | 1件ごとの処理の流れと時間（トレース）を記録するサービス |
 | ☆スロットリング | 上限を超えた呼び出しを断ること。Lambdaでは同時実行数の上限で起きる |
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/11-ops
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/11-ops
+```
+
+`merge(マップ, マップ)`は、マップを1つにまとめる関数です。同じキーがあると、後ろのマップの値が勝ちます。設計では、APIの共通の次元（`ApiId`と`Stage`）に、メソッドとリソースを足して、アラームごとの次元を作ります。
+
+```console
+$ terraform console
+> merge({ ApiId = "abc123", Stage = "$default" }, { Method = "POST", Resource = "/checkout" })
+{
+  "ApiId" = "abc123"
+  "Method" = "POST"
+  "Resource" = "/checkout"
+  "Stage" = "$default"
+}
+> merge({ a = 1, b = 2 }, { b = 9 })
+{
+  "a" = 1
+  "b" = 9
+}
+> exit
+```
+
 ## 自分で書いてみよう　`CA01-OPS-002-H1`
 
 **作るファイル：** `aws/11-ops/02-cloudwatch/infra/`
@@ -183,6 +211,48 @@ curl $U/products
 ```
 
 作った直後の数十秒は、`{"message":"Not Found"}`の返ることがあります。少し待ってから、もう一度試します。
+
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 乱数で、本物らしい通信を作る：random
+
+`random`は、乱数（でたらめな値）を作る標準ライブラリです。`random.seed(数)`で始まりを決めると、毎回同じ並びになります（試すときに、結果を見比べやすくするため）。
+
+| 書き方 | 返すもの |
+|---|---|
+| `random.random()` | 0以上1未満の小数。`< 0.7`なら、70%の確率で`True` |
+| `random.choice(リスト)` | リストから1つ |
+| `random.randint(最小, 最大)` | 最小以上・最大以下の整数（最大も入る） |
+| `random.uniform(最小, 最大)` | 最小以上・最大以下の小数 |
+| `random.expovariate(rate)` | 平均が`1 / rate`になる、ばらばらな待ち時間。お客さんが来る間隔のように、ばらつく |
+
+```pycon
+>>> import random
+>>> random.seed(1)
+>>> random.random() < 0.7
+True
+>>> random.choice(["p001", "p002", "p003"])
+'p001'
+>>> random.randint(1, 3)
+2
+>>> waits = [random.expovariate(5) for _ in range(10000)]
+>>> round(sum(waits) / len(waits), 2)
+0.2
+>>> round(min(waits), 3), round(max(waits), 2)
+(0.0, 2.35)
+```
+
+`expovariate(5)`は、平均で0.2秒（1秒に5回）ですが、すぐ次が来ることも、長く空くこともあります。決まった間隔で送るより、本物の通信に近くなります。
+
+試し終わったら、`exit()`で対話モードを終わります。
 
 ## 通信を流して、障害を起こそう　`CA01-OPS-002-H2`
 

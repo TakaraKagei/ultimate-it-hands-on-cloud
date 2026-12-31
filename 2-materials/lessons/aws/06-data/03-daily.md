@@ -137,6 +137,66 @@ AthenaのIcebergの表では、`DELETE`してから`INSERT`します。文ごと
     - 39店分だけで、今朝の数字を出すべきですか。だれが、何をもとに決めますか。
     - 出すと決めたとき、仕組みのどこを変えますか。明日S017が届いたら、どうしますか。
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`engines.py`では、PythonからAthenaにクエリを流します。書く前に、呼び出しの流れと、結果の形を、手元で小さく試します。Athenaは、04章と同じく**moto**（AWSのまね）を使います。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. クエリを流して、終わるまで待つ
+
+Athenaのクエリは、すぐには終わりません。`start_query_execution`で流すと、クエリの番号（`QueryExecutionId`）だけがすぐに返ります。そのあと、`get_query_execution`で状態を見て、`SUCCEEDED`・`FAILED`・`CANCELLED`のどれかになるまで、少しずつ待ちます。
+
+```pycon
+>>> from moto import mock_aws
+>>> mock = mock_aws()
+>>> mock.start()
+>>> import boto3
+>>> ath = boto3.client("athena", region_name="ap-northeast-1")
+>>> r = ath.create_work_group(Name="uitho-wg", Configuration={"ResultConfiguration": {"OutputLocation": "s3://uitho-results/"}})
+>>> q = ath.start_query_execution(QueryString="SELECT store_id FROM stores", WorkGroup="uitho-wg", QueryExecutionContext={"Database": "bookstore"})["QueryExecutionId"]
+>>> st = ath.get_query_execution(QueryExecutionId=q)["QueryExecution"]["Status"]
+>>> st["State"]
+'SUCCEEDED'
+>>> mock.stop()
+```
+
+まねのAthenaは、すぐに`SUCCEEDED`になります。本物では、しばらく`QUEUED`・`RUNNING`が続くので、`while`で`time.sleep(1)`しながら待ちます。`FAILED`のときは、`st["StateChangeReason"]`に理由が入ります。
+
+`ExecutionParameters`に値のリストを渡すと、SQLの`?`に順に入ります（値を文字列でSQLにつなげないので、安全です）。
+
+### 2. 結果を、辞書のリストにする
+
+結果は`get_query_results`で読みます。結果が多いと、何回かに分けて返ります（**ページ**）。`ath.get_paginator("get_query_results").paginate(QueryExecutionId=q)`を使って、ページを1つずつ`for`で回します。
+
+1ページの形は、次のようになっています。**1行目は列の名前**で、値はどれも文字列（`VarCharValue`）です。この形を、扱いやすい辞書のリストに変えます。
+
+```pycon
+>>> page = {"ResultSet": {"Rows": [
+...     {"Data": [{"VarCharValue": "store_id"}, {"VarCharValue": "lines"}]},
+...     {"Data": [{"VarCharValue": "S01"}, {"VarCharValue": "120"}]},
+...     {"Data": [{"VarCharValue": "S02"}, {"VarCharValue": "98"}]},
+... ]}}
+>>> rows = [[c.get("VarCharValue") for c in r["Data"]] for r in page["ResultSet"]["Rows"]]
+>>> rows
+[['store_id', 'lines'], ['S01', '120'], ['S02', '98']]
+>>> head, *body = rows
+>>> head
+['store_id', 'lines']
+>>> body
+[['S01', '120'], ['S02', '98']]
+>>> [dict(zip(head, r)) for r in body]
+[{'store_id': 'S01', 'lines': '120'}, {'store_id': 'S02', 'lines': '98'}]
+```
+
+`head, *body = rows`は、1つ目を`head`へ、残り全部をリストにして`body`へ入れる書き方です。`zip(head, r)`は、列の名前と値を組にします。それを`dict`で辞書にします。数は文字列のままなので、比べる前に`int`で数へ直します。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 自分で書いてみよう　`CA01-DATA-003-H1`
 
 **作るファイル：** `aws/06-data/03-daily/job/checks.py`・`engines.py`・`main.py`

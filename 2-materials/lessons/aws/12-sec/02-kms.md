@@ -184,6 +184,98 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CA01-SEC-002-H1
 ```
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`app.py`と`rotator.py`を書く前に、Secrets ManagerとS3の呼び出しを、手元で小さく試します。04章と同じく**moto**（AWSのまね）を使います。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. 重ならない番号：uuid
+
+`uuid.uuid4()`は、ほぼ重ならない、ランダムな番号（UUID）を作ります。`str()`で、36文字の文字列にします。予約の番号のように、だれが同時に作っても重なってほしくないものに使います。
+
+```pycon
+>>> import uuid
+>>> rid = str(uuid.uuid4())
+>>> len(rid), rid.count("-")
+(36, 4)
+```
+
+### 2. 秘密の値を読む
+
+`get_secret_value(SecretId=…)`は、いまの版（`AWSCURRENT`）の値を返します。`"SecretString"`が値の文字列（ここではJSON）、`"VersionId"`が版の番号です。
+
+```pycon
+>>> from moto import mock_aws
+>>> mock = mock_aws()
+>>> mock.start()
+>>> import boto3, json
+>>> sm = boto3.client("secretsmanager", region_name="ap-northeast-1")
+>>> arn = sm.create_secret(Name="uitho-aoba/sms-api-key", SecretString=json.dumps({"api_key": "sk-first"}))["ARN"]
+>>> r = sm.get_secret_value(SecretId=arn)
+>>> json.loads(r["SecretString"])["api_key"]
+'sk-first'
+>>> first = r["VersionId"]
+```
+
+### 3. 版とラベル
+
+1つの秘密の値は、いくつもの**版**を持ちます。版には`AWSCURRENT`（いま使う）・`AWSPENDING`（準備中）・`AWSPREVIOUS`（1つ前）の**ラベル**が付きます。`describe_secret`の`"VersionIdsToStages"`は、「版の番号 → ラベルのリスト」の辞書です。
+
+`put_secret_value(…, ClientRequestToken=版の番号, VersionStages=["AWSPENDING"])`で、新しい版を準備中として置きます。`update_secret_version_stage`で、`AWSCURRENT`のラベルを新しい版に移します。
+
+```pycon
+>>> token = str(uuid.uuid4())
+>>> r = sm.put_secret_value(SecretId=arn, ClientRequestToken=token, SecretString=json.dumps({"api_key": "sk-second"}), VersionStages=["AWSPENDING"])
+>>> stages = sm.describe_secret(SecretId=arn)["VersionIdsToStages"]
+>>> stages[first], stages[token]
+(['AWSCURRENT'], ['AWSPENDING'])
+>>> current = next(v for v, s in stages.items() if "AWSCURRENT" in s)
+>>> current == first
+True
+>>> r = sm.update_secret_version_stage(SecretId=arn, VersionStage="AWSCURRENT", MoveToVersionId=token, RemoveFromVersionId=current)
+>>> json.loads(sm.get_secret_value(SecretId=arn, VersionStage="AWSCURRENT")["SecretString"])["api_key"]
+'sk-second'
+>>> sorted(sm.describe_secret(SecretId=arn)["VersionIdsToStages"][first])
+['AWSPREVIOUS']
+```
+
+`next(式 for … if 条件)`は、条件に合う最初の1つを取り出します（中のfor式を、最初の1つで止める書き方）。`AWSCURRENT`の値が新しくなり、前の版には`AWSPREVIOUS`が付きました（`VersionStage`を書かずに読んだときも、`AWSCURRENT`の版が返ります）。
+
+ないものを読むと、`sm.exceptions.ResourceNotFoundException`が起きます。クライアントは、そのサービスのエラーを`クライアント.exceptions.名前`で持っているので、`except`にそのまま書けます。
+
+```pycon
+>>> try:
+...     sm.get_secret_value(SecretId=arn, VersionId=str(uuid.uuid4()), VersionStage="AWSPENDING")
+... except sm.exceptions.ResourceNotFoundException:
+...     print("まだない")
+...
+まだない
+```
+
+### 4. 期限付きのURL：generate_presigned_url
+
+`generate_presigned_url("get_object", Params={…}, ExpiresIn=秒)`は、その秒数だけ使える**署名付きURL**を作ります。`Params`には、`Bucket`と`Key`を渡します。URLの中に署名が入っているので、AWSの鍵を持たない人も、期限まではそのURLで読めます。URLを作るだけなら、AWSへの通信はありません。
+
+`boto3.client(…, config=Config(…))`の`Config`（`botocore.config`）で、クライアントの細かい設定を渡します。`signature_version="s3v4"`は署名の方式、`s3={"addressing_style": "virtual"}`は、URLを`バケット名.s3.…`の形にする指定です。
+
+```pycon
+>>> from botocore.config import Config
+>>> s3 = boto3.client("s3", region_name="ap-northeast-1", endpoint_url="https://s3.ap-northeast-1.amazonaws.com", config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}))
+>>> url = s3.generate_presigned_url("get_object", Params={"Bucket": "uitho-aoba-photos", "Key": "photos/r1.txt"}, ExpiresIn=300)
+>>> url.split("?")[0]
+'https://uitho-aoba-photos.s3.ap-northeast-1.amazonaws.com/photos/r1.txt'
+>>> "X-Amz-Expires=300" in url
+True
+>>> mock.stop()
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 使って確かめよう　`CA01-SEC-002-H2`
 
 **作るファイル：** `aws/12-sec/02-kms/app/app.py`・`rotator.py`・`results.yml`

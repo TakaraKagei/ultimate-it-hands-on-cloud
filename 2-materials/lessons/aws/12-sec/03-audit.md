@@ -141,6 +141,29 @@ IAM Access Analyzerの**外部アクセスの分析**は、S3・SQS・KMS・IAM�
 | ☆ログファイルの検証 | 記録が書き換えられていないかを、ハッシュと署名で確かめる仕組み |
 | ☆EventBridge | 操作や出来事を受け取り、ルールに合えば知らせる仕組み |
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/12-sec
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/12-sec
+```
+
+`split(区切り, 文字列)`は、文字列を区切りで分けたリストにします。`element(リスト, 番号)`は、リストの番号（0から）の要素を返します。設計では、鍵のARNの`/`より後ろ（鍵のID）を取り出し、ARNとIDのどちらで記録されても見つけられるようにします。
+
+```console
+$ terraform console
+> split("/", "arn:aws:kms:ap-northeast-1:111122223333:key/1234abcd-12ab")
+tolist([
+  "arn:aws:kms:ap-northeast-1:111122223333:key",
+  "1234abcd-12ab",
+])
+> element(split("/", "arn:aws:kms:ap-northeast-1:111122223333:key/1234abcd-12ab"), 1)
+"1234abcd-12ab"
+> exit
+```
+
 ## 自分で書いてみよう　`CA01-SEC-003-H1`
 
 **作るファイル：** `aws/12-sec/03-audit/infra/`
@@ -176,6 +199,62 @@ terraform apply                      # 13個
 ```
 
 `terraform.tfvars`は、`.gitignore`でGitの管理から外してあります。
+
+## 設計で使うPythonの書き方を小さく試そう
+
+`who_viewed.py`を書く前に、記録のファイルの読み方を、手元で小さく試します。CloudTrailの記録は、S3に`.json.gz`（JSONを**gzip**で縮めたもの）で置かれます。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. 縮めたものを戻す：gzip
+
+`gzip.compress(バイト列)`で縮め、`gzip.decompress(バイト列)`で元に戻します。`json.loads`は、戻したバイト列をそのまま読めます。
+
+```pycon
+>>> import gzip, json
+>>> raw = json.dumps({"Records": [{"eventName": "GetObject"}] * 100}).encode()
+>>> packed = gzip.compress(raw)
+>>> len(raw), len(packed)
+(2813, 84)
+>>> json.loads(gzip.decompress(packed))["Records"][0]
+{'eventName': 'GetObject'}
+```
+
+同じ形のくり返しが多いJSONは、とても小さくなります。
+
+### 2. たくさんのファイルを順に読む
+
+`list_objects_v2`は、一度に最大1000個までしか返しません。`s3.get_paginator("list_objects_v2").paginate(Bucket=…, Prefix=…)`を使います。ページを`for`で回すと、全部を読めます（06章のAthenaと同じ形です）。1ページの`"Contents"`が、ファイルの一覧です（ないページでは`"Contents"`がないので、`page.get("Contents", [])`で読みます）。1つずつ`"Key"`（名前）と`"LastModified"`（置いた時刻）を持ちます。
+
+```pycon
+>>> from moto import mock_aws
+>>> mock = mock_aws()
+>>> mock.start()
+>>> import boto3
+>>> s3 = boto3.client("s3", region_name="ap-northeast-1")
+>>> r = s3.create_bucket(Bucket="uitho-trail", CreateBucketConfiguration={"LocationConstraint": "ap-northeast-1"})
+>>> for n in range(3):
+...     r = s3.put_object(Bucket="uitho-trail", Key=f"AWSLogs/log{n}.json.gz", Body=packed)
+...
+>>> keys = []
+>>> for page in s3.get_paginator("list_objects_v2").paginate(Bucket="uitho-trail", Prefix="AWSLogs/"):
+...     for o in page.get("Contents", []):
+...         keys.append(o["Key"])
+...
+>>> keys
+['AWSLogs/log0.json.gz', 'AWSLogs/log1.json.gz', 'AWSLogs/log2.json.gz']
+>>> type(o["LastModified"]).__name__, o["LastModified"].tzinfo is not None
+('datetime', True)
+>>> mock.stop()
+```
+
+`LastModified`は、時間帯の付いた日時です。比べる相手も、`datetime.now(timezone.utc)`のように時間帯を付けて作ります（時間帯のない日時と比べると、エラーになります）。
+
+試し終わったら、`exit()`で対話モードを終わります。
 
 ## 記録を読んで確かめよう　`CA01-SEC-003-H2`
 

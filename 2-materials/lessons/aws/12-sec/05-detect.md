@@ -221,6 +221,48 @@ terraform init -backend-config="bucket=状態を置くバケット"
 terraform apply                      # 19個。約1分
 ```
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`triage.py`の`--live`（自分のアカウントから読む）で使う書き方を、先に確かめます。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. 50個ずつに分ける
+
+`get_findings`は、一度に50個までしか受け取りません。`range(0, 長さ, 50)`で0・50・100…と進み、`ids[i:i + 50]`（スライス）で50個ずつ取り出します。最後は、残りの数だけになります。
+
+```pycon
+>>> ids = [f"f{n}" for n in range(120)]
+>>> [len(ids[i:i + 50]) for i in range(0, len(ids), 50)]
+[50, 50, 20]
+```
+
+ページを回して1つのリストにするときは、for式の中に`for`を2つ並べます（左の`for`が外側）。
+
+```pycon
+>>> pages = [{"FindingIds": ["f1", "f2"]}, {"FindingIds": ["f3"]}]
+>>> [i for page in pages for i in page["FindingIds"]]
+['f1', 'f2', 'f3']
+```
+
+### 2. GuardDutyとConfigの呼び出し
+
+| 呼び出し | 返ってくるもの |
+|---|---|
+| `guardduty.list_detectors()` | `["DetectorIds"]`：検出器の番号のリスト（リージョンに1つ） |
+| `guardduty.get_paginator("list_findings").paginate(DetectorId=…)` | ページごとに`["FindingIds"]`：検出の番号のリスト |
+| `guardduty.get_findings(DetectorId, FindingIds=[…50個まで])` | `["Findings"]`：検出の中身。`"Type"`・`"Severity"`・`"Resource"`など（`--findings`で読むファイルと同じ形） |
+| `config.get_paginator("describe_config_rules").paginate()` | ページごとに`["ConfigRules"]`：ルールの一覧。`"ConfigRuleName"` |
+| `config.get_compliance_details_by_config_rule(ConfigRuleName, ComplianceTypes=["NON_COMPLIANT"])` | `["EvaluationResults"]`：守れていないリソース。名前や種類は`["EvaluationResultIdentifier"]["EvaluationResultQualifier"]`の中 |
+
+Configの返事は、`--config`で読むファイルより深い形です。`live`の中で、ファイルと同じ形の辞書に直してから`triage`に渡すと、`triage`は1つの形だけを扱えば済みます。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 確かめて、並べよう　`CA01-SEC-005-H2`
 
 ### サンプルで、知らせを確かめる

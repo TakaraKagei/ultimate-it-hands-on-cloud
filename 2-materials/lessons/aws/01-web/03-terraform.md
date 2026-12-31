@@ -136,6 +136,153 @@ CloudFrontのドキュメントによると、CloudWatchのAPIで標準ログを
     - サイトのバケットに`force_destroy`を付けないのは、本番でどんな事故を防ぐためですか。
     - その代わり、練習の片付けで何が起きるでしょう（片付けの節で、実際に起きたことを確かめましょう）。
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計では、00章で試した書き方に加えて、新しい書き方を6つ使います。先に、手元で小さく試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/01-web
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/01-web
+touch main.tf
+```
+
+### 1. 変数の決まり（validation）と、出力（output）
+
+`variable`には、`type`（値の種類）と`description`（何の値か）を書きます。`validation`のブロックを入れると、値が決まりに合わないとき、`plan`の前に止められます。`condition`には「正しいとき`true`になる式」を書き、`error_message`には止めたときの文を書きます。`&&`は「かつ」です。
+
+`output`は、作ったものの値を、外から取り出せるようにするブロックです。
+
+```hcl title="aws/try/01-web/main.tf"
+variable "html_ttl" {
+  type        = number
+  description = "HTML のキャッシュの秒数"
+  default     = 60
+
+  validation {
+    condition     = var.html_ttl >= 0 && var.html_ttl <= 300
+    error_message = "0〜300秒にしてください。"
+  }
+}
+
+output "ttl" {
+  value = var.html_ttl
+}
+```
+
+`terraform init`のあと、`-var 名前=値`で、決まりに合わない値を渡してみます。
+
+```text
+$ terraform plan -var html_ttl=600
+Error: Invalid value for variable
+
+  on main.tf line 1:
+   1: variable "html_ttl" {
+    ├────────────────
+    │ var.html_ttl is 600
+
+0〜300秒にしてください。
+
+This was checked by the validation rule at main.tf:6,3-13.
+```
+
+決まりに合う値なら、`apply`で出力が記録され、`terraform output`で取り出せます。この`apply`は、手元に状態ファイルを作るだけです。
+
+```bash
+terraform apply
+```
+
+```bash
+terraform output -raw ttl
+```
+
+`-raw`は、`"`を付けずに値だけを出す指定です（`60`と表示されます）。シェルの変数へ入れるときに使います。
+
+### 2. 文字列に、ほかのリソースの値を埋め込む
+
+00章で試した`"${ }"`には、ほかのリソースの値も入れられます。バケットの名前は世界で1つでないといけないので、`random_id`（ランダムな値を作るリソース。`byte_length = 3`なら16進数で6文字）を末尾に付けます。
+
+```hcl
+bucket = "${var.name}-site-${random_id.suffix.hex}"   # 例：uitho-minato-site-3fa9c1
+```
+
+### 3. data：作らずに、読む・組み立てる
+
+`data "種類" "名前" { … }`は、クラウドに何も作らずに、情報を読んだり、値を組み立てたりするブロックです。値は`data.種類.名前.属性`で使います。
+
+| 書き方 | すること |
+|---|---|
+| `data "aws_caller_identity" "current" {}` | 今使っているアカウントの情報を読む。`data.aws_caller_identity.current.account_id`でアカウントIDになる（ファイルにIDを書かずにすむ） |
+| `data "aws_iam_policy_document" "site" { … }` | IAMのポリシーのJSONを、HCLで組み立てる。`data.aws_iam_policy_document.site.json`でJSONの文字列になる |
+| `data "aws_cloudfront_cache_policy" "optimized" { name = "Managed-CachingOptimized" }` | AWSが用意したキャッシュポリシーを、名前で探す |
+
+`aws_iam_policy_document`は、ブロックの書き方を、ポリシーのJSONに直します。次の左のHCLから、右のJSONができます（`plan`で確かめた形です）。
+
+```hcl
+data "aws_iam_policy_document" "read" {
+  statement {
+    actions   = ["s3:GetObject"]
+    resources = ["arn:aws:s3:::uitho-example-site/*"]
+    principals {
+      type        = "Service"
+      identifiers = ["cloudfront.amazonaws.com"]
+    }
+  }
+}
+```
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::uitho-example-site/*",
+      "Principal": { "Service": "cloudfront.amazonaws.com" }
+    }
+  ]
+}
+```
+
+`statement`の中に書く`condition`のブロックは、JSONの`"Condition"`になります。たとえば、次の2つは同じ意味です。
+
+- Terraform：`test = "StringEquals"`、`variable = "AWS:SourceArn"`、`values = [...]`
+- JSON：`{"StringEquals": {"AWS:SourceArn": [...]}}`
+
+### 4. depends_on：参照がないときに、順番を決める
+
+Terraformは、参照（`aws_s3_bucket.site.id`など）から作る順番を決めます。参照がないのに順番が要るときは、`depends_on = [リソースの種類.名前]`で「これのあとに作る」と書きます。この設計では、公開をふさぐ設定ができてから、バケットポリシーを付けます（同じバケットの設定を同時に変えると、失敗することがあるためです）。
+
+```hcl
+depends_on = [aws_s3_bucket_public_access_block.site]
+```
+
+### 5. 2つのプロバイダーで、同じ値を使う
+
+00章の`locals`を使うと、東京とus-east-1の2つのプロバイダーに、同じタグを書かずにすみます。
+
+```hcl
+locals {
+  tags = { project = "uitho-cloud", lesson = "01-web" }
+}
+
+provider "aws" {
+  region = "ap-northeast-1"
+  default_tags { tags = local.tags }
+}
+```
+
+`alias`を付けたプロバイダーを使うリソースには、`provider = aws.us_east_1`と書きます（`"`で囲みません）。
+
+### 6. 書く順番と、STEPごとの確かめ
+
+8つのファイルを、設計の順に書きます。STEPごとに、`terraform validate`で確かめます（00章のとおり、最初に`terraform init -backend=false`を1回）。
+
+1. **STEP 1**：`versions.tf`・`backend.tf`・`providers.tf`・`variables.tf`
+2. **STEP 2**：`s3.tf`。ディストリビューションはまだないので、`validate`は「`aws_cloudfront_distribution.site`がない」と言います（STEP 3で消えます）
+3. **STEP 3**：`cloudfront.tf`
+4. **STEP 4**：`logging.tf`・`outputs.tf`
+
 ## 自分で書いてみよう　`CA01-WEB-003-H1`
 
 **作るファイル：** `aws/01-web/03-terraform/infra/`の8つの`.tf`

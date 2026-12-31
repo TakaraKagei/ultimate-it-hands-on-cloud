@@ -185,6 +185,24 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CG01-SEC-004-H1
 ```
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/12-sec
+cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/12-sec
+```
+
+`trimsuffix(文字列, 後ろ)`は、文字列の後ろが決まった文字なら、それを取り除きます（11章の`trimprefix`の、後ろ版です）。設計では、サービスアカウントのメールアドレスから、後ろの`.gserviceaccount.com`を取り除いた名前を作ります。
+
+```console
+$ terraform console
+> trimsuffix("uitho-app@my-project.iam.gserviceaccount.com", ".gserviceaccount.com")
+"uitho-app@my-project.iam"
+> exit
+```
+
 ## 直して、もう一度確かめよう　`CG01-SEC-004-H2`
 
 **作るファイル：** `gcp/12-sec/04-review/after/main.tf`・`plan-after.json`

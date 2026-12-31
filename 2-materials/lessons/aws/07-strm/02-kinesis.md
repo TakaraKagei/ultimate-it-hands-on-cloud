@@ -145,6 +145,48 @@ Firehoseの受け取る量は、1件ごとに5KB単位へ切り上げて数え�
     - 1秒に何件・何KBになりますか。シャードはいくつ要りますか。
     - Firehoseの料金は、何倍になりますか。1件の大きさを変えずに、料金を抑える方法はありますか。
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/07-strm
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/07-strm
+```
+
+設計では、`H01`から`H12`までの家の番号を、カンマでつないだ1つの文字列にします。3つの関数と、06章のfor式を組み合わせます。
+
+| 関数 | すること |
+|---|---|
+| `range(始まり, 終わり)` | 始まりから、終わりの**1つ前**までの数のリスト |
+| `format("H%02d", 数)` | 数を、決まった形の文字列にする。`%02d`は「2桁、足りなければ前を0で埋める」 |
+| `join(",", リスト)` | リストの要素を、`,`でつないだ1つの文字列にする |
+
+1つずつ試してから、組み合わせます。
+
+```console
+$ terraform console
+> range(1, 4)
+tolist([
+  1,
+  2,
+  3,
+])
+> format("H%02d", 3)
+"H03"
+> [for i in range(1, 4) : format("H%02d", i)]
+[
+  "H01",
+  "H02",
+  "H03",
+]
+> join(",", [for i in range(1, 4) : format("H%02d", i)])
+"H01,H02,H03"
+> exit
+```
+
+設計の`range(1, 13)`は、1から12までです。
+
 ## 自分で書いてみよう　`CA01-STRM-002-H1`
 
 **作るファイル：** `aws/07-strm/02-kinesis/infra/`の`versions.tf`・`backend.tf`・`providers.tf`・`variables.tf`・`main.tf`

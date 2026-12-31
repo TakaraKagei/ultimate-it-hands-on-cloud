@@ -115,6 +115,63 @@ Deploymentは、前の版の設定を覚えています。`kubectl rollout undo`
 | ☆ロールバック | 前の版に戻すこと |
 | ☆p95 | 待ち時間を短い順に並べたとき、95%のところの値。遅いほうの利用者の体感に近い |
 
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. 同時に何本も送る：threading
+
+負荷をかけるには、リクエストを同時に何本も送ります。`threading.Thread(target=関数, args=(引数, …))`で、関数を別の流れ（**スレッド**）で動かす準備をし、`.start()`で動かし始め、`.join()`で終わるのを待ちます。
+
+いくつものスレッドが、同じリストに書きこむと、ぶつかって壊れることがあります。`threading.Lock()`（鍵）を作り、`with lock:`の中だけで書きこむと、1度に1つのスレッドしか入れません。
+
+```pycon
+>>> import threading, time
+>>> out, lock = [], threading.Lock()
+>>> def worker(name):
+...     for i in range(3):
+...         time.sleep(0.01)
+...         with lock:
+...             out.append(name)
+...
+>>> threads = [threading.Thread(target=worker, args=(f"w{n}",)) for n in range(4)]
+>>> for th in threads:
+...     th.start()
+...
+>>> for th in threads:
+...     th.join()
+...
+>>> len(out)
+12
+>>> sorted(set(out))
+['w0', 'w1', 'w2', 'w3']
+```
+
+4つのスレッドが3回ずつ書いたので、12件です。`args=(f"w{n}",)`の最後の`,`は、要素が1つのタプルの印です。
+
+### 2. 真ん中の値と、95%の値：statistics
+
+応答の時間は、平均より、**p50**（真ん中。半分はこれより速い）と**p95**（95%はこれより速い）で見ます。`statistics.median(リスト)`は真ん中の値です。`statistics.quantiles(リスト, n=20)`は、小さい順に並べたものを20等分する境目（19個）を返します。その19個目（番号は18）が、p95です。
+
+```pycon
+>>> import statistics
+>>> ms = list(range(1, 101))
+>>> statistics.median(ms)
+50.5
+>>> len(statistics.quantiles(ms, n=20))
+19
+>>> statistics.quantiles(ms, n=20)[18]
+95.95
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 自分で書いてみよう　`CA01-K8S-003-H1`
 
 **作るファイル：** `aws/10-k8s/03-ops/load.py`

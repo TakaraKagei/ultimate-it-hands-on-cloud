@@ -135,6 +135,170 @@ RDSのドキュメントによると、この秘密は**既定で7日ごとに�
     - この作りのよいところは何ですか。
     - データベースが30秒止まったとき、ALBとAuto Scalingは何をしますか。そのとき、困ることはありませんか（`health_check_type = "ELB"`であることに注意してください）。
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計では、新しい書き方を5つ使います。先に、手元で小さく試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/02-tier
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/02-tier
+touch main.tf hello.tftpl app.py
+```
+
+### 1. 値の種類を決める：list・object・bool
+
+`variable`の`type`には、`string`・`number`のほかに、次の種類を書けます。
+
+| `type` | 意味 | 値の例 |
+|---|---|---|
+| `bool` | `true`か`false` | `false` |
+| `list(string)` | 文字列のリスト | `["ap-northeast-1a", "ap-northeast-1c"]` |
+| `object({ min = number, max = number })` | 決まったキーを持つマップ | `{ min = 2, max = 6 }` |
+
+`object`の値は、`var.asg.min`のように`.キー`で取り出します。
+
+### 2. count：同じものを、数を決めて作る
+
+`count = 数`を書くと、同じリソースをその数だけ作ります。何番目かは`count.index`（0から）で分かります。作ったものは`種類.名前[番号]`で指し、`種類.名前[*].属性`と書くと、全部の属性のリストになります（`[*]`は「全部」）。
+
+`cidrsubnet(範囲, 足すビット数, 番号)`は、大きなIPアドレスの範囲を、小さく区切った何番目かを返す関数です。`/16`に8ビット足すと`/24`になり、番号の分だけずれます。
+
+`try/02-tier/main.tf`に、次のように書きます。`terraform_data`は、Terraformに最初からある、何も作らない練習用のリソースです（`input`に入れた値を覚えるだけ）。
+
+```hcl title="aws/try/02-tier/main.tf"
+variable "azs" {
+  type    = list(string)
+  default = ["ap-northeast-1a", "ap-northeast-1c"]
+}
+
+resource "terraform_data" "subnet" {
+  count = length(var.azs)
+  input = cidrsubnet("10.0.0.0/16", 8, count.index)
+}
+```
+
+`length(リスト)`は、要素の数です。`terraform init`のあと`plan`すると、番号の付いた2つができることが分かります。
+
+```text
+$ terraform plan
+Terraform will perform the following actions:
+
+  # terraform_data.subnet[0] will be created
+  + resource "terraform_data" "subnet" {
+      + id     = (known after apply)
+      + input  = "10.0.0.0/24"
+      + output = (known after apply)
+    }
+
+  # terraform_data.subnet[1] will be created
+  + resource "terraform_data" "subnet" {
+      + id     = (known after apply)
+      + input  = "10.0.1.0/24"
+      + output = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+```
+
+```bash
+terraform apply
+```
+
+`apply`（手元に状態ファイルを作るだけ）のあと、コンソールで確かめます。
+
+```console
+$ terraform console
+> length(var.azs)
+2
+> cidrsubnet("10.0.0.0/16", 8, 1)
+"10.0.1.0/24"
+> cidrsubnet("10.0.0.0/16", 8, 10)
+"10.0.10.0/24"
+> terraform_data.subnet[0].output
+"10.0.0.0/24"
+> terraform_data.subnet[*].output
+[
+  "10.0.0.0/24",
+  "10.0.1.0/24",
+]
+> exit
+```
+
+設計の「サブネット`app`は`10 + count.index`番から」は、`cidrsubnet(var.vpc_cidr, 8, 10 + count.index)`のように書きます。層ごとに番号の帯をずらすと、範囲が重なりません。
+
+### 3. 条件式と null
+
+`条件 ? Aのとき : Bのとき`は、条件が`true`ならA、`false`ならBになる式です（Pythonの`A if 条件 else B`）。`null`は「書かなかったのと同じ」という特別な値です。
+
+```console
+$ terraform console
+> true ? "uitho-final" : null
+"uitho-final"
+> false ? "uitho-final" : null
+tostring(null)
+> exit
+```
+
+`tostring(null)`は、「文字列の種類の`null`」という意味です。設計では、`deletion_protection`が`true`のときだけ最後のスナップショットの名前を付け、`false`のときは付けません。
+
+### 4. ファイルを読む：path.module・file・filebase64・templatefile
+
+| 書き方 | すること |
+|---|---|
+| `path.module` | この`.tf`があるフォルダ。ファイルの場所を、ここから書く |
+| `file(パス)` | ファイルの中身を、文字列として読む |
+| `filebase64(パス)` | ファイルの中身を、base64の文字列にする（どんなファイルも、1行の文字にできる） |
+| `templatefile(パス, { 名前 = 値 })` | ファイルの中の`${名前}`を、値に置きかえた文字列にする |
+| `base64encode(文字列)` | 文字列を、base64にする |
+
+`hello.tftpl`と`app.py`に、次のように書いて試します。
+
+```text title="aws/try/02-tier/hello.tftpl"
+echo "こんにちは、${name}さん"
+```
+
+```text title="aws/try/02-tier/app.py"
+print("hi")
+```
+
+```console
+$ terraform console
+> path.module
+"."
+> file("${path.module}/app.py")
+<<EOT
+print("hi")
+
+EOT
+> filebase64("${path.module}/app.py")
+"cHJpbnQoImhpIikK"
+> templatefile("${path.module}/hello.tftpl", { name = "佐藤" })
+<<EOT
+echo "こんにちは、佐藤さん"
+
+EOT
+> base64encode("hello")
+"aGVsbG8="
+> exit
+```
+
+`<<EOT`から`EOT`までは、何行もある文字列の表し方です。設計の`user_data`は、`templatefile`でスクリプトを作り、`base64encode`で起動テンプレートに渡します。アプリのファイルは`filebase64`で1行にして、テンプレートの中に埋め込みます。
+
+### 5. lifecycle の ignore_changes：あとから変わる値を、元に戻さない
+
+`lifecycle { ignore_changes = [引数の名前] }`と書くと、その引数がクラウドの側で変わっても、Terraformは元に戻そうとしません。Auto Scalingの台数（`desired_capacity`）は、スケーリングのポリシーが変えます。書かないと、`apply`のたびに、Terraformが台数を元に戻してしまいます。
+
+### 6. 書く順番と、STEPごとの確かめ
+
+ファイルが多いので、次の順に書き、STEPごとに`terraform validate`で確かめます。`alb.tf`（設計の8）を、`compute.tf`より先に書くと、どのSTEPでも`validate`が通ります。
+
+1. **STEP 1**：`versions.tf`・`backend.tf`・`providers.tf`・`variables.tf`
+2. **STEP 2**：`network.tf`・`security.tf`
+3. **STEP 3**：`database.tf`
+4. **STEP 4**：`alb.tf`
+5. **STEP 5**：`compute.tf`・`user_data.sh.tftpl`
+6. **STEP 6**：`outputs.tf`
+
 ## 自分で書いてみよう　`CA01-TIER-003-H1`
 
 **作るファイル：** `aws/02-tier/03-terraform/infra/`の11個

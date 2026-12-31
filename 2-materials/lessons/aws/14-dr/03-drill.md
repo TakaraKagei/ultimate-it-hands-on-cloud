@@ -137,6 +137,88 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CA01-DR-003-H1
 ```
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`drill.py`を書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. 辞書から、いらないキーを外す
+
+`{k: v for k, v in 辞書.items() if 条件}`（中級で学んだ、辞書を作るfor式）で、条件に合うキーだけを残します。`辞書.pop(キー, None)`は、そのキーを取り除きます（`None`を渡すと、ないキーでもエラーにならない）。
+
+```pycon
+>>> meta = {"InformationalOnly:Size": "20", "aws:backup:request-id": "x", "DBName": "journal", "Engine": "postgres", "MultiAZ": "false"}
+>>> out = {k: v for k, v in meta.items() if not k.startswith("InformationalOnly:") and not k.startswith("aws:backup:")}
+>>> out
+{'DBName': 'journal', 'Engine': 'postgres', 'MultiAZ': 'false'}
+>>> for key in ("DBSnapshotIdentifier", "DBName", "AvailabilityZone"):
+...     out.pop(key, None)
+...
+'journal'
+>>> out
+{'Engine': 'postgres', 'MultiAZ': 'false'}
+```
+
+`pop`は、取り除いた値を返すので、対話モードでは`'journal'`が表示されました。
+
+### 2. いちばん新しいものを選ぶ：max の key
+
+`max(リスト, key=関数)`は、関数の値がいちばん大きいものを、そのまま返します（関数の値ではなく、元の要素）。
+
+```pycon
+>>> points = [{"Arn": "a", "Status": "COMPLETED", "CreationDate": 1}, {"Arn": "b", "Status": "COMPLETED", "CreationDate": 3}, {"Arn": "c", "Status": "RUNNING", "CreationDate": 5}]
+>>> max((p for p in points if p["Status"] == "COMPLETED"), key=lambda p: p["CreationDate"])["Arn"]
+'b'
+```
+
+`(… for … if …)`は、リストを作らずに1つずつ渡す書き方（ジェネレーター式）です。`max`や`sum`に、そのまま渡せます。
+
+### 3. やめるときのメッセージ：raise SystemExit
+
+`raise SystemExit("メッセージ")`は、プログラムを終わらせます。メッセージは画面（エラーの出力）に出て、終了コードは1になります。`sys.exit("メッセージ")`と同じです。
+
+### 4. 何回か試して、だめなら：for … else
+
+`for`の後ろの`else`は、`break`せずに最後まで回り終わったときだけ動きます。「10回試して、一度もつながらなかったら」を書けます。
+
+```pycon
+>>> for n in range(3):
+...     if n == 1:
+...         print("つながった")
+...         break
+... else:
+...     print("つなげなかった")
+...
+つながった
+>>> for n in range(3):
+...     if n == 9:
+...         break
+... else:
+...     print("つなげなかった")
+...
+つなげなかった
+```
+
+### 5. AWS BackupとRDSの呼び出し
+
+| 呼び出し | すること・返ってくるもの |
+|---|---|
+| `backup.get_recovery_point_restore_metadata(BackupVaultName, RecoveryPointArn)` | `["RestoreMetadata"]`：戻すための情報の辞書（値はどれも文字列） |
+| `backup.start_restore_job(RecoveryPointArn, IamRoleArn, Metadata=辞書, ResourceType="RDS")` | 戻す作業を始める。`["RestoreJobId"]` |
+| `backup.describe_restore_job(RestoreJobId)` | `["Status"]`：`COMPLETED`・`FAILED`・`ABORTED`のどれかになるまで待つ。失敗の理由は`["StatusMessage"]` |
+| `rds.modify_db_instance(DBInstanceIdentifier, ManageMasterUserPassword=True, ApplyImmediately=True)` | パスワードを、RDSにSecrets Managerで作り直させる |
+| `rds.describe_db_instances(DBInstanceIdentifier)` | `["DBInstances"][0]`：`"DBInstanceStatus"`（`available`で使える）、`"MasterUserSecret"`（`"SecretArn"`・`"SecretStatus"`）、`"Endpoint"`の`"Address"` |
+| `rds.delete_db_instance(DBInstanceIdentifier, SkipFinalSnapshot=True, DeleteAutomatedBackups=True)` | 最後のスナップショットを取らずに消す（訓練のDBだけ） |
+
+待つところは、`wait(lambda: 条件)`のように、「調べる関数」を渡して、`True`になるまで呼び直します。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 訓練のプログラム　`CA01-DR-003-H2`
 
 **作るファイル：** `aws/14-dr/03-drill/drill/drill.py`

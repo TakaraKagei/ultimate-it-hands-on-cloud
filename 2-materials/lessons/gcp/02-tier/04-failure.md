@@ -127,6 +127,82 @@ Cloud SQLで時間を指定して戻すと、**別のインスタンスが新し
     - 自動修復が「TCPで8080番につながるか」だけを見ていると、どうなる可能性がありますか。
     - 自動修復用に、データベースを見ない「浅いHTTPのチェック」を作るとよい理由を説明してください。03で、深いチェックで自動修復して起きたことも思い出してください。
 
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、新しく使う2つの書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. コマンドの引数を受け取る：argparse
+
+`argparse`は、`python probe.py URL --interval 0.2`のような、コマンドの引数を読むための標準ライブラリです。`ArgumentParser()`を作り、`add_argument`で受け取る引数を1つずつ決め、`parse_args()`で読みます。
+
+| `add_argument`の書き方 | 意味 |
+|---|---|
+| `add_argument("url", nargs="?")` | `--`の付かない引数。`nargs="?"`は「なくてもよい」（なければ`None`） |
+| `add_argument("--interval", type=float, default=0.5)` | `--interval 値`の形。`type`で数にする。書かなければ`default`の値 |
+| `add_argument("--summarize")` | 書かなければ`None` |
+
+ふつうはコマンドの引数を読みますが、試すときは、`parse_args`にリストを渡せます。
+
+```pycon
+>>> import argparse
+>>> p = argparse.ArgumentParser()
+>>> p.add_argument("url", nargs="?")
+_StoreAction(option_strings=[], dest='url', nargs='?', const=None, default=None, type=None, choices=None, required=False, help=None, metavar=None, deprecated=False)
+>>> p.add_argument("--interval", type=float, default=0.5)
+_StoreAction(option_strings=['--interval'], dest='interval', nargs=None, const=None, default=0.5, type=<class 'float'>, choices=None, required=False, help=None, metavar=None, deprecated=False)
+>>> p.add_argument("--summarize")
+_StoreAction(option_strings=['--summarize'], dest='summarize', nargs=None, const=None, default=None, type=None, choices=None, required=False, help=None, metavar=None, deprecated=False)
+>>> a = p.parse_args(["http://example.com", "--interval", "0.2"])
+>>> a.url
+'http://example.com'
+>>> a.interval
+0.2
+>>> a.summarize is None
+True
+>>> a = p.parse_args(["--summarize", "probe.csv"])
+>>> a.url is None
+True
+>>> a.interval
+0.5
+```
+
+読んだ値は、`a.名前`で取り出します（`--interval`は`a.interval`）。
+
+### 2. 通信の失敗を、種類で分ける：urllib.error
+
+`urllib.request.urlopen`（中級で使いました）が失敗すると、`urllib.error`のエラーが起きます。
+
+| エラー | いつ起きるか |
+|---|---|
+| `urllib.error.HTTPError` | サーバーには届いたが、4xx・5xxが返った。`e.code`に状態コード |
+| `urllib.error.URLError` | サーバーに届かなかった（つながらない、名前が引けないなど） |
+| `TimeoutError` | `timeout=`の秒数までに返事がなかった |
+
+`HTTPError`は`URLError`の仲間なので、`except`では、`HTTPError`を先に書きます。だれも待っていないポートにつなぐと、`URLError`になります。
+
+```pycon
+>>> import urllib.error
+>>> import urllib.request
+>>> issubclass(urllib.error.HTTPError, urllib.error.URLError)
+True
+>>> try:
+...     urllib.request.urlopen("http://127.0.0.1:9/", timeout=2)
+... except urllib.error.HTTPError as e:
+...     print("HTTPError", e.code)
+... except urllib.error.URLError as e:
+...     print("URLError")
+...
+URLError
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 自分で書いてみよう　`CG01-TIER-004-H1`
 
 **作るファイル：** `gcp/02-tier/04-failure/probe.py`

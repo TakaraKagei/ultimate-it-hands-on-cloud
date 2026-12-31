@@ -198,6 +198,122 @@ python monitor.py ../data/predictions_2026_01.csv ../data/new_2026_01.csv
 
 2週目の終わり（1月14日）に、S03の偏りに気づけます。S02も3週目に+7.7%でしたが、4週目は−8.9%と向きが逆なので、知らせません。
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`pipeline.py`は、**KFP**（Kubeflow Pipelines）というライブラリで書きます。書く前に、KFPの書き方を、小さなファイルで試します。KFPは、`requirements-pipeline.txt`（H2で作るファイル。中身は、版を決めた1行）で版を決めて、別の仮想環境に入れます（「試してみよう」と同じ手順です）。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/08-ml/04-pipeline
+cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/08-ml/04-pipeline
+echo "kfp==2.18.3" > requirements-pipeline.txt
+python3 -m venv .venv-kfp && .venv-kfp/bin/pip install -r requirements-pipeline.txt
+```
+
+KFPの部品は、関数の**ソースコード**を読んで作られます。対話モードで打った関数にはソースのファイルがないので、ここでは、小さなファイルを作って動かします。
+
+### 1. 関数を、パイプラインの部品にする
+
+ふつうの関数に`@dsl.component`（デコレーター。初級・中級で使いました）を付けると、**部品**（コンポーネント）になります。部品は、手元では動かず、クラウドのコンテナの中で、1つずつ別々に動きます。そのため、次の3つを守ります。
+
+- 引数と返す値に、**型**（`str`・`float`など）を書く。部品の間で値を渡すために使われます
+- `import`は、関数の**中**に書く。関数の中身だけが、コンテナに送られるからです
+- `base_image`で、動かすコンテナのイメージを決める
+
+部品は、`@dsl.pipeline`を付けた関数の中で呼んで、つなぎます。部品を呼ぶと、計算の結果ではなく、**タスク**（あとで動く1つの作業）が返ります。`タスク.output`（返す値が1つのとき）を次の部品の引数に渡すと、「前の結果を使う」というつながりになります。部品を呼ぶときは、引数をすべて`名前=値`で渡します。
+
+`タスク.set_cpu_limit("4")`・`.set_memory_limit("16G")`は、その作業に使うCPUとメモリの上限です（どちらもタスク自身を返すので、続けて書けます）。`compiler.Compiler().compile(パイプライン, "ファイル名")`で、クラウドに渡すYAMLのファイルにします（**コンパイル**）。
+
+```python title="try_kfp.py"
+from kfp import compiler, dsl
+
+
+@dsl.component(base_image="python:3.10-slim")
+def add(a: float, b: float) -> float:
+    return a + b
+
+
+@dsl.pipeline(name="uitho-try")
+def try_pipeline(x: float = 1.0):
+    t1 = add(a=x, b=2.0).set_cpu_limit("1").set_memory_limit("1G")
+    add(a=t1.output, b=10.0)
+
+
+print(type(add).__name__)
+compiler.Compiler().compile(try_pipeline, "try.yaml")
+```
+
+```bash
+.venv-kfp/bin/python try_kfp.py
+grep -n -A1 "dependentTasks" try.yaml
+grep -n "resourceCpuLimit\|resourceMemoryLimit" try.yaml
+```
+
+```text
+PythonComponent
+117:        dependentTasks:
+118-        - add
+63:          resourceCpuLimit: '1'
+64:          resourceMemoryLimit: 1G
+```
+
+`add`は、関数ではなく部品（`PythonComponent`）になりました。2つ目の作業（YAMLの中の名前は`add-2`）は、1つ目（`add`）の結果を使うので、`dependentTasks`（先に終わっている作業）に`add`が入りました。YAMLの中には、`add`の関数のソースもそのまま入っています。
+
+### 2. いくつも返す・結果で分ける
+
+部品が値をいくつも返すときは、返す値の型に`NamedTuple("名前", [("値の名前", 型), …])`（`typing`の、名前の付いたタプル）を書きます。受け取る側は`タスク.outputs["値の名前"]`で取り出します。
+
+`with dsl.If(条件, name=…):`の中の部品は、条件に合うときだけ動き、`with dsl.Else(name=…):`の中は、合わないときに動きます。Pythonの`if`と違い、**クラウドで動いたときに決まる値**で分けられます。
+
+```python title="try_kfp2.py"
+from typing import NamedTuple
+
+from kfp import compiler, dsl
+
+
+@dsl.component(base_image="python:3.10-slim")
+def judge(score: float) -> NamedTuple("Result", [("passed", str), ("score", float)]):
+    return ("true" if score <= 16.8 else "false", score)
+
+
+@dsl.component(base_image="python:3.10-slim")
+def report(message: str):
+    print(message)
+
+
+@dsl.pipeline(name="uitho-try2")
+def try2(score: float = 15.0):
+    j = judge(score=score)
+    with dsl.If(j.outputs["passed"] == "true", name="passed"):
+        report(message="合格")
+    with dsl.Else(name="failed"):
+        report(message="不合格")
+
+
+compiler.Compiler().compile(try2, "try2.yaml")
+```
+
+```bash
+.venv-kfp/bin/python try_kfp2.py
+grep -n "name: passed\|name: failed\|condition: " try2.yaml
+```
+
+```text
+55:            name: passed
+57:            condition: inputs.parameter_values['pipelinechannel--judge-passed'] ==
+67:            name: failed
+69:            condition: '!(inputs.parameter_values[''pipelinechannel--judge-passed'']
+```
+
+`passed`と`failed`の2つの分かれ道ができ、`failed`の条件は、`passed`の条件の否定（`!`）になりました。
+
+### 3. コンテナをそのまま動かす部品
+
+`@dsl.container_component`を付けた関数は、`dsl.ContainerSpec(image=…, command=[…], args=[…])`を返します。Pythonの関数の代わりに、決めたイメージで、決めたコマンドを動かす部品です（03で作った学習のイメージを、そのまま使えます）。
+
+引数に`model: dsl.Output[dsl.Model]`と書くと、パイプラインがモデルを書く場所を用意し、`model.path`でその場所をコマンドに渡せます。受け取る側の部品では`dsl.Input[dsl.Model]`と書き、`model.path`（コンテナの中の場所）や`model.uri`（Cloud Storageの場所）で読みます。
+
+試し終わったら、`rm try_kfp.py try_kfp2.py try.yaml try2.yaml`で消します。
+
 ## 自分で書いてみよう　`CG01-ML-004-H2`
 
 **作るファイル：** `gcp/08-ml/04-pipeline/pipeline.py`・`run.sh`・`requirements-pipeline.txt`

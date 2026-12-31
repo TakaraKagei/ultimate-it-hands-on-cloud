@@ -153,6 +153,79 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CG01-DATA-004-H1
 ```
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`authorize_views.py`は、Pythonから`bq`コマンドを動かします。書く前に、その書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. コマンドを動かす：subprocess
+
+`subprocess`は、Pythonから別のコマンドを動かす標準ライブラリです。コマンドは、空白で分けた**リスト**にして渡します（`["bq", "show", …]`）。1つの文字列で渡すより、空白や記号の入った値を、そのまま安全に渡せます。
+
+| 書き方 | すること |
+|---|---|
+| `subprocess.check_output([…])` | コマンドを動かし、画面に出た文字をバイト列で返す |
+| `subprocess.check_call([…])` | コマンドを動かす。出た文字は、そのまま画面に出る |
+
+どちらも、コマンドが失敗する（終了コードが0でない）と、`subprocess.CalledProcessError`が起きて、そこで止まります。失敗したまま、気づかずに先へ進むことがありません。
+
+```pycon
+>>> import json, subprocess, sys
+>>> out = subprocess.check_output([sys.executable, "-c", "import json; print(json.dumps({'access': [{'role': 'READER'}]}))"])
+>>> out
+b'{"access": [{"role": "READER"}]}\n'
+>>> json.loads(out)["access"]
+[{'role': 'READER'}]
+>>> try:
+...     subprocess.check_call([sys.executable, "-c", "raise SystemExit(3)"])
+... except subprocess.CalledProcessError as e:
+...     print("失敗", e.returncode)
+...
+失敗 3
+```
+
+ここでは`bq`の代わりに、`sys.executable`（いま動いているPythonの場所）で、小さなPythonを動かしました。`json.loads`は、バイト列のままでも読めます。
+
+### 2. 一時的なファイル：tempfile
+
+`bq update --source ファイル`は、ファイルで設定を受け取ります。`tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)`は、名前の付いた一時的なファイルを作ります。置き場所は、OSの一時フォルダです。`.name`がファイルの場所です。`delete=False`は、閉じても消さない指定で、`with`を出たあと、別のコマンドに渡せます。`json.dump(値, ファイル)`は、値をJSONにしてファイルに書きます（`json.dumps`は文字列を返す、`json.dump`はファイルに書く）。
+
+```pycon
+>>> import tempfile, os
+>>> with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+...     json.dump({"access": [{"role": "READER"}]}, f)
+...
+>>> f.name.endswith(".json")
+True
+>>> open(f.name).read()
+'{"access": [{"role": "READER"}]}'
+>>> os.remove(f.name)
+```
+
+`os.remove(パス)`は、ファイルを消します。
+
+### 3. すでにあれば足さない
+
+辞書のリストでも、`in`で「同じ中身のものがあるか」を調べられます。2回動かしても、1回だけ入ります。
+
+```pycon
+>>> access = [{"role": "READER"}]
+>>> entry = {"view": {"datasetId": "shop_views", "tableId": "store_sales"}}
+>>> for _ in range(2):
+...     if entry not in access:
+...         access.append(entry)
+...
+>>> len(access)
+2
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 自分で書いてみよう　`CG01-DATA-004-H2`
 
 **作るファイル：** `gcp/06-data/04-access/grant.sh`・`authorize_views.py`・`cleanup.sh`

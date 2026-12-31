@@ -150,6 +150,28 @@ Secret Managerは、値を**自分では変えません**。決めた時期に�
 | ☆鍵の版 | 鍵の中身。新しい版を作っても、古い版で暗号化したデータは読める |
 | ☆公開アクセスの防止 | バケットを`allUsers`などに公開できないようにする設定 |
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/12-sec
+cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/12-sec
+```
+
+`plantimestamp()`は、`plan`したときの日時を返す関数です。`timeadd(日時, "長さ")`は、日時に長さ（`"600s"`は600秒、`"24h"`は24時間）を足します。設計では、秘密の最初のローテーションを「`plan`してから10分後」にします。
+
+```console
+$ terraform console
+> timeadd("2026-12-31T00:00:00Z", "600s")
+"2026-12-31T00:10:00Z"
+> timeadd("2026-12-31T00:00:00Z", "24h")
+"2027-01-01T00:00:00Z"
+> exit
+```
+
+`plantimestamp()`は、`plan`のたびに値が変わります。そのままだと、毎回「変わった」と出てしまいます。そこで設計では、`lifecycle { ignore_changes = [rotation[0].next_rotation_time] }`と書きます。最初に作ったあとは、この値を見なくなります（`ignore_changes`は11章で使いました）。
+
 ## 自分で書いてみよう　`CG01-SEC-002-H1`
 
 **作るファイル：** `gcp/12-sec/02-kms/infra/`
@@ -188,6 +210,50 @@ export GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)
 terraform init -backend-config="bucket=状態を置くバケット"
 terraform apply -var "project_id=$(gcloud config get-value project)"    # 22個
 ```
+
+## 設計で使うPythonの書き方を小さく試そう
+
+`rotator.py`を書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. gcloudの出力を、組のリストにする
+
+`gcloud … --format="value(…)"`は、値をタブ（`\t`）で区切って、1行ずつ出します。`文字列.splitlines()`で行のリストにし、`.split("\t")`で分けて、`tuple()`で組にします。`.upper()`は英字を大文字にします（`enabled`も`ENABLED`も同じに扱うため）。
+
+```pycon
+>>> rows = "3\tenabled\n2\tENABLED\n1\tDISABLED\n"
+>>> versions = [tuple(line.split("\t")) for line in rows.splitlines() if line]
+>>> versions
+[('3', 'enabled'), ('2', 'ENABLED'), ('1', 'DISABLED')]
+>>> enabled = sorted((int(n) for n, s in versions if s.upper() == "ENABLED"), reverse=True)
+>>> enabled
+[3, 2]
+>>> enabled[1:]
+[2]
+```
+
+`sorted(…, reverse=True)`は、大きい順に並べます。`enabled[1:]`は、1番目から最後まで（先頭の1つを除いたもの）です。
+
+### やめるときのメッセージ：raise SystemExit
+
+`raise SystemExit(値)`は、プログラムを終わらせます。値が文字列なら、画面（エラーの出力）に出して、終了コード1で終わります。値が数なら、その数が終了コードになります（`raise SystemExit(main())`は、`main()`の返した数を終了コードにする書き方です）。`sys.exit(値)`と同じです。別のプログラムとして動かして、終了コードを確かめます。
+
+```pycon
+>>> import subprocess, sys
+>>> r = subprocess.run([sys.executable, "-c", "raise SystemExit('バックアップがない')"], capture_output=True, text=True)
+>>> r.returncode, r.stderr
+(1, 'バックアップがない\n')
+>>> r = subprocess.run([sys.executable, "-c", "raise SystemExit(2)"])
+>>> r.returncode
+2
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
 
 ## 使って確かめよう　`CG01-SEC-002-H2`
 

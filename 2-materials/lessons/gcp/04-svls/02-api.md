@@ -127,6 +127,106 @@ flowchart LR
     - この違いで、偽のトークンが大量に送られてきたとき、何が変わりますか（費用と、ほかの利用者への影響）。
     - 関数の前で確かめるには、Google Cloudでは何を使えばよいですか。
 
+## 設計で使うPythonの書き方を小さく試そう
+
+この講座で初めて、PythonからGoogle Cloudを操作します。Firestoreのライブラリは`google-cloud-firestore`です（00章で入れた仮想環境に入っています）。書く前に、サーバーにつながなくても動く部分を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. クライアントと、ドキュメントの場所
+
+`firestore.Client()`で、Firestoreを操作する**クライアント**を作ります。本番では、引数なしで、Cloud Runの鍵とプロジェクトを自動で使います。ここでは、つながずに試すため、`AnonymousCredentials`（鍵なし）と、練習用の名前を渡します。
+
+`db.collection("名前")`でコレクション、`.document("ID")`でドキュメントの**場所**（参照）を作ります。場所を作るだけでは、通信しません。
+
+```pycon
+>>> from google.auth.credentials import AnonymousCredentials
+>>> from google.cloud import firestore
+>>> db = firestore.Client(project="demo-uitho", credentials=AnonymousCredentials())
+>>> race = db.collection("races").document("2027")
+>>> race.path
+'races/2027'
+>>> shard = race.collection("shards").document("half-03")
+>>> shard.path
+'races/2027/shards/half-03'
+>>> shard.id
+'half-03'
+```
+
+ドキュメントの下に、さらにコレクションを作れます（`races/2027/shards/half-03`）。
+
+### 2. 条件で探すクエリと、数を増やす印
+
+`.where(filter=FieldFilter("項目", "比べ方", 値))`で、条件に合うドキュメントを探す**クエリ**を作ります。`.where`をつなげると、両方の条件になります。`firestore.Increment(-1)`は、「今の値から1減らす」という印です。読まずに、サーバーの側で数を変えられます。
+
+```pycon
+>>> from google.cloud.firestore_v1.base_query import FieldFilter
+>>> q = race.collection("shards").where(filter=FieldFilter("category", "==", "half")).where(filter=FieldFilter("remaining", ">", 0))
+>>> type(q).__name__
+'Query'
+>>> type(firestore.Increment(-1)).__name__
+'Increment'
+```
+
+### 3. 通信する操作
+
+ここから先は、サーバーに通信する操作です。手元では試せないので、表で確かめます（使い方は、このあと本物で確かめます）。
+
+| 書き方 | すること | 返すもの |
+|---|---|---|
+| `場所.get()` | ドキュメントを読む | スナップショット。`.exists`（あるか）、`.to_dict()`（中身の辞書）、`.get("項目")`（1つの項目）、`.id` |
+| `クエリ.stream()` | 条件に合うドキュメントを、1つずつ読む | スナップショットを1つずつ（`for`で回す） |
+| `場所.set(辞書)` | ドキュメントを書く（あれば上書き） | |
+| `場所.create(辞書)` | ドキュメントを作る（**あれば失敗**） | |
+| `場所.update({"項目": 値})` | 一部の項目だけを変える | |
+| `場所.delete()` | ドキュメントを消す | |
+| `aggregation.AggregationQuery(クエリ).sum("項目", alias="名前").get()` | 条件に合うドキュメントの、項目の合計を数える（中身は読まない） | 結果のリスト。`[0][0].value`が合計 |
+| `batch = db.batch()`、`batch.create(場所, 辞書)`、`batch.commit()` | いくつもの書きこみをまとめて、`commit()`で一度に送る（全部が書かれるか、1つも書かれないか） | |
+
+`aggregation`は、`FieldFilter`と同じく、`firestore_v1`の中にあります。`from google.cloud.firestore_v1 import aggregation`で読み込みます。
+
+### 4. トランザクション
+
+`@firestore.transactional`を付けた関数は、1つ目の引数にトランザクション（`tx`）を受け取ります。中では、読むときに`場所.get(transaction=tx)`、書くときに`tx.update(場所, 辞書)`・`tx.create(場所, 辞書)`・`tx.delete(場所)`を使います。呼ぶときは`関数(db.transaction(), ほかの引数)`です。読んでから書くまでの間に、ほかの人が同じドキュメントを書きかえたら、ライブラリが関数を最初からやり直します。
+
+```python
+@firestore.transactional
+def take(tx, shard_ref):
+    snap = shard_ref.get(transaction=tx)                         # 読む
+    if snap.get("remaining") <= 0:
+        return False
+    tx.update(shard_ref, {"remaining": firestore.Increment(-1)})  # 書く
+    return True
+
+ok = take(db.transaction(), shard)
+```
+
+### 5. エラーの種類
+
+Google Cloudのライブラリのエラーは、`google.api_core.exceptions`にまとまっています。たとえば、すでにある（`create`の失敗）は`AlreadyExists`、取り消された（トランザクションがぶつかった）は`Aborted`です。どちらも`GoogleAPICallError`の仲間で、`.code`にHTTPの状態コードが入ります（どちらも409です）。
+
+```pycon
+>>> from google.api_core import exceptions as gexc
+>>> issubclass(gexc.AlreadyExists, gexc.GoogleAPICallError)
+True
+>>> gexc.AlreadyExists("すでにあります").code
+<HTTPStatus.CONFLICT: 409>
+>>> gexc.Aborted("取り消されました").code
+<HTTPStatus.CONFLICT: 409>
+```
+
+### 6. リクエストを受け取る
+
+`@functions_framework.http`を付けた関数は、HTTPのリクエスト（`request`）を受け取ります。`request.method`はメソッド、`request.path`はパスです。`request.headers.get("Authorization", "")`は見出しの値です。`request.get_json(silent=True)`は、本文のJSONを辞書にしたものです。`silent=True`は、JSONでないときも、エラーにせず`None`を返す指定です。
+
+`auth.verify_id_token(トークン)`（`firebase_admin`）は、Identity PlatformのIDトークンの署名と期限を確かめ、中身の辞書を返します。会員のIDは、その`["uid"]`です。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 自分で書いてみよう　`CG01-SVLS-002-H1`
 
 **作るファイル：** `gcp/04-svls/02-api/src/main.py`と`requirements.txt`

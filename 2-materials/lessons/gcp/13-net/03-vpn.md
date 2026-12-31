@@ -127,6 +127,65 @@ AWSのVPN接続は、1つで2本のトンネルを用意します。トンネル
 | ☆ルートの伝播 | BGPで教わった道を、AWSのルート表に自動で入れること |
 | ☆Cloud Router | Google CloudでBGPを話し、道を教え合う仕組み |
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/13-net
+cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/13-net
+```
+
+この演習は、AWSとGoogle Cloudの両方に作ります。そのため、AWSのプロバイダーも使います。
+
+### 1. AWSのプロバイダーの書き方
+
+AWSのプロバイダーでは、全部に付ける印を`default_tags`という**ブロック**に書きます（Google Cloudの`default_labels`は`=`を付ける引数でした）。
+
+```hcl
+provider "aws" {
+  region = "ap-northeast-1"
+  default_tags {             # ブロック（= を付けない）
+    tags = {                 # マップを入れる引数（= を付ける）
+      project = "uitho-cloud"
+    }
+  }
+}
+```
+
+### 2. cidrsubnet と cidrhost
+
+`cidrsubnet(範囲, 足すビット数, 番号)`は、大きなIPアドレスの範囲を、小さく区切った何番目かを返します。`cidrhost(範囲, 番号)`は、範囲の中の何番目のアドレスかを返します。
+
+```console
+$ terraform console
+> cidrsubnet("10.20.0.0/16", 8, 0)
+"10.20.0.0/24"
+> cidrsubnet("10.20.0.0/16", 8, 1)
+"10.20.1.0/24"
+> cidrhost("10.20.0.0/24", 10)
+"10.20.0.10"
+> exit
+```
+
+### 3. templatefile：ファイルの中の ${名前} を置きかえる
+
+`templatefile(パス, { 名前 = 値 })`は、ファイルの中の`${名前}`を値に置きかえた文字列を返します。`path.module`は、この`.tf`があるフォルダです。設計では、相手のアドレスを入れた起動スクリプトを、両方のクラウドのサーバーで使い回します。
+
+```text title="gcp/try/13-net/hello.tftpl"
+ping -c 3 ${peer_ip}
+```
+
+```console
+$ terraform console
+> templatefile("${path.module}/hello.tftpl", { peer_ip = "10.20.0.10" })
+<<EOT
+ping -c 3 10.20.0.10
+
+EOT
+> exit
+```
+
 ## 自分で書いてみよう　`CG01-NET-003-H1`
 
 **作るファイル：** `gcp/13-net/03-vpn/infra/`
@@ -161,6 +220,34 @@ AWSのVPN接続は、1つで2本のトンネルを用意します。トンネル
 cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CG01-NET-003-H1
 ```
+
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### ホストの名前と、今の時刻
+
+`socket.gethostname()`は、このコンピュータ（サーバー）の名前を返します。どのサーバーが答えたかを返事に入れると、相手の側で区別できます。`time.gmtime()`は今の世界標準時（UTC）、`time.strftime("%H:%M:%S", 時刻)`は、時刻を決まった形の文字列にします。
+
+```pycon
+>>> import socket, time
+>>> type(socket.gethostname()).__name__
+'str'
+>>> time.strftime("%H:%M:%S", time.gmtime(0))
+'00:00:00'
+>>> time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(1800000000))
+'2027-01-15 08:00:00'
+```
+
+`time.gmtime(秒)`に数を渡すと、1970年1月1日からその秒数たった時刻になります（渡さなければ今）。ここでは、結果が毎回同じになるように数を渡しています。
+
+試し終わったら、`exit()`で対話モードを終わります。
 
 ## 状態をまとめるプログラム　`CG01-NET-003-H2`
 

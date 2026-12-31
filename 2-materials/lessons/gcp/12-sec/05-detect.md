@@ -172,6 +172,43 @@ temporal_asset.asset.resource.data.sourceRanges.exists(r, r == "0.0.0.0/0")
 | ☆基本ロール | オーナー・編集者・閲覧者。広すぎるので、事前定義ロールに替える |
 | ☆受け入れ（リスクの受容） | 直さないと決めること。理由と、見直す期限を書いておく |
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/12-sec
+cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/12-sec
+```
+
+`variable`の`type = list(string)`は、「文字列のリスト」という種類です。
+
+`trimspace(文字列)`は、文字列の前後の空白と改行を取り除きます。ヒアドキュメント（`<<-EOT`から`EOT`まで。13章でも使います）で書いた条件の式は、最後に改行が付くので、取り除いてから渡します。
+
+```hcl title="gcp/try/12-sec/main.tf"
+locals {
+  expression = <<-EOT
+    temporal_asset.deleted == false
+  EOT
+}
+```
+
+```console
+$ terraform console
+> local.expression
+<<EOT
+temporal_asset.deleted == false
+
+EOT
+> trimspace(local.expression)
+"temporal_asset.deleted == false"
+> exit
+```
+
+`<<-EOT`の`-`は、行の頭の字下げをそろえて取り除く印です。
+
+条件の式の中の`has(…)`や`.exists(…)`は、Terraformの関数ではなく、Cloud Asset Inventoryの条件の書き方（CEL）です。Terraformは、ただの文字列として渡します。
+
 ## 自分で書いてみよう　`CG01-SEC-005-H1`
 
 **作るファイル：** `gcp/12-sec/05-detect/infra/`

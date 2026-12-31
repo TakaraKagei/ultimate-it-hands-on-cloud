@@ -161,6 +161,53 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CG01-COST-002-H1
 ```
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`waste.py`を書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### どちらか1つだけ：add_mutually_exclusive_group
+
+`--inventory ファイル`（一覧から読む）と`--project ID`（自分のプロジェクトから読む）は、どちらか1つだけを渡します。`ap.add_mutually_exclusive_group(required=True)`でグループを作り、その中に`add_argument`します。両方を渡したときと、どちらも渡さないときは、エラーで止まります。
+
+```pycon
+>>> import argparse
+>>> ap = argparse.ArgumentParser(prog="waste.py", exit_on_error=False)
+>>> g = ap.add_mutually_exclusive_group(required=True)
+>>> g.add_argument("--inventory")
+_StoreAction(option_strings=['--inventory'], dest='inventory', nargs=None, const=None, default=None, type=None, choices=None, required=False, help=None, metavar=None, deprecated=False)
+>>> g.add_argument("--project")
+_StoreAction(option_strings=['--project'], dest='project', nargs=None, const=None, default=None, type=None, choices=None, required=False, help=None, metavar=None, deprecated=False)
+>>> a = ap.parse_args(["--inventory", "inventory.json"])
+>>> a.inventory, a.project
+('inventory.json', None)
+>>> try:
+...     ap.parse_args(["--inventory", "x.json", "--project", "my-project"])
+... except argparse.ArgumentError as e:
+...     print(e)
+...
+argument --project: not allowed with argument --inventory
+```
+
+`exit_on_error=False`は、エラーでも対話モードごと終わらないようにする、試すための指定です（`waste.py`には書きません）。
+
+`gcloud_json`の`*args`は、受け取った引数をまとめたタプルです。`["gcloud", *args, "--format=json"]`のようにリストの中で`*`を付けると、その中身を広げて並べます。
+
+```pycon
+>>> def cmd(*args):
+...     return ["gcloud", *args, "--format=json"]
+...
+>>> cmd("compute", "disks", "list")
+['gcloud', 'compute', 'disks', 'list', '--format=json']
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 無駄を見つけるプログラム　`CG01-COST-002-H2`
 
 **作るファイル：** `gcp/15-cost/02-waste/waste.py`

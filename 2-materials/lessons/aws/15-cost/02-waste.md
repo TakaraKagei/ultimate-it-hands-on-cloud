@@ -164,6 +164,55 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CA01-COST-002-H1
 ```
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`waste.py`を書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. どちらか1つだけ：add_mutually_exclusive_group
+
+`--inventory ファイル`（一覧から読む）と`--region 名前`（自分のアカウントから読む）は、どちらか1つだけを渡します。`ap.add_mutually_exclusive_group(required=True)`でグループを作り、その中に`add_argument`します。両方を渡したときと、どちらも渡さないときは、エラーで止まります。
+
+```pycon
+>>> import argparse
+>>> ap = argparse.ArgumentParser(prog="waste.py", exit_on_error=False)
+>>> g = ap.add_mutually_exclusive_group(required=True)
+>>> g.add_argument("--inventory")
+_StoreAction(option_strings=['--inventory'], dest='inventory', nargs=None, const=None, default=None, type=None, choices=None, required=False, help=None, metavar=None, deprecated=False)
+>>> g.add_argument("--region")
+_StoreAction(option_strings=['--region'], dest='region', nargs=None, const=None, default=None, type=None, choices=None, required=False, help=None, metavar=None, deprecated=False)
+>>> a = ap.parse_args(["--inventory", "inventory.json"])
+>>> a.inventory, a.region
+('inventory.json', None)
+>>> try:
+...     ap.parse_args(["--inventory", "x.json", "--region", "ap-northeast-1"])
+... except argparse.ArgumentError as e:
+...     print(e)
+...
+argument --region: not allowed with argument --inventory
+```
+
+`exit_on_error=False`は、エラーでも対話モードごと終わらないようにする、試すための指定です（`waste.py`には書きません）。
+
+### 2. タグで絞って読む
+
+EC2の`describe_…`は、`Filters=[{"Name": "tag:キー", "Values": [値]}]`で、タグの合うものだけを返します。
+
+| 呼び出し | 返ってくるもの |
+|---|---|
+| `ec2.describe_volumes(Filters=…)` | `["Volumes"]`：1つずつ`"VolumeId"`・`"State"`（`available`はつながっていない）・`"Size"`・`"VolumeType"` |
+| `ec2.describe_snapshots(OwnerIds=["self"], Filters=…)` | `["Snapshots"]`：自分のスナップショット。`"VolumeId"`（元のボリューム）・`"StartTime"` |
+| `ec2.describe_addresses(Filters=…)` | `["Addresses"]`：Elastic IP。つながっていなければ`"AssociationId"`がない |
+
+どれも、読むだけで、何も変えません。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 無駄を見つけるプログラム　`CA01-COST-002-H2`
 
 **作るファイル：** `aws/15-cost/02-waste/waste.py`

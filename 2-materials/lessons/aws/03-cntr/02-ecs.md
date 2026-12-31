@@ -137,6 +137,28 @@ terraform apply -var image_tag=$TAG
     - これで防げることは何ですか。
     - アプリが一時ファイルを書く必要があるときは、どうすればよいですか。
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/03-cntr
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/03-cntr
+```
+
+`substr(文字列, 始まり, 長さ)`は、文字列の一部を取り出す関数です。始まりにマイナスの数を書くと、後ろから数えます。設計では、ゾーンの名前の最後の1文字（`a`や`c`）を、サブネットの名前に使います。`terraform console`で試します。
+
+```console
+$ terraform console
+> substr("ap-northeast-1c", -1, 1)
+"c"
+> substr("ap-northeast-1c", 0, 2)
+"ap"
+> "uitho-public-${substr("ap-northeast-1a", -1, 1)}"
+"uitho-public-a"
+> exit
+```
+
 ## 自分で書いてみよう　`CA01-CNTR-002-H1`
 
 **作るファイル：** `aws/03-cntr/02-ecs/infra/`の12個

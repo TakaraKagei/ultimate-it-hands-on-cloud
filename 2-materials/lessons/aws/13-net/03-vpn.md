@@ -127,6 +127,40 @@ AWSのVPN接続は、1つで2本のトンネルを用意します。トンネル
 | ☆ルートの伝播 | BGPで教わった道を、AWSのルート表に自動で入れること |
 | ☆Cloud Router | Google CloudでBGPを話し、道を教え合う仕組み |
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この演習は、AWSとGoogle Cloudの両方に作ります。そのため、Google Cloudのプロバイダーも使います。
+
+Google Cloudのプロバイダーでは、作る場所を`project`（プロジェクトのID）と`region`で決めます。全部に付ける印は`default_labels`という**引数**に書きます（AWSの`default_tags`は、`=`を付けないブロックでした）。
+
+```hcl
+provider "google" {
+  project = var.gcp_project_id
+  region  = "asia-northeast1"
+  default_labels = {         # マップを入れる引数（= を付ける）
+    project = "uitho-cloud"
+  }
+}
+```
+
+プロジェクトのIDは、ファイルには書きません。01章で試した`-var 名前=値`の形で渡します。`$(gcloud config get-value project)`は、gcloudに設定してあるプロジェクトのIDに置きかわります。Terraformが使うGoogle Cloudの鍵は、先に`gcloud auth application-default login`（ブラウザでログインして、鍵を手元に置くコマンド）で用意します。
+
+```bash
+gcloud auth application-default login
+terraform plan -var gcp_project_id=$(gcloud config get-value project)
+```
+
+IPアドレスの計算には、02章の`cidrsubnet`と、`cidrhost(範囲, 番号)`（範囲の中の何番目のアドレスか）を使います。
+
+```console
+$ terraform console
+> cidrhost("10.16.0.0/24", 10)
+"10.16.0.10"
+> cidrhost("10.21.0.0/22", 10)
+"10.21.0.10"
+> exit
+```
+
 ## 自分で書いてみよう　`CA01-NET-003-H1`
 
 **作るファイル：** `aws/13-net/03-vpn/infra/`
@@ -161,6 +195,34 @@ AWSのVPN接続は、1つで2本のトンネルを用意します。トンネル
 cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CA01-NET-003-H1
 ```
+
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### ホストの名前と、今の時刻
+
+`socket.gethostname()`は、このコンピュータ（サーバー）の名前を返します。どのサーバーが答えたかを返事に入れると、相手の側で区別できます。`time.gmtime()`は今の世界標準時（UTC）、`time.strftime("%H:%M:%S", 時刻)`は、時刻を決まった形の文字列にします。
+
+```pycon
+>>> import socket, time
+>>> type(socket.gethostname()).__name__
+'str'
+>>> time.strftime("%H:%M:%S", time.gmtime(0))
+'00:00:00'
+>>> time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(1800000000))
+'2027-01-15 08:00:00'
+```
+
+`time.gmtime(秒)`に数を渡すと、1970年1月1日からその秒数たった時刻になります（渡さなければ今）。ここでは、結果が毎回同じになるように数を渡しています。
+
+試し終わったら、`exit()`で対話モードを終わります。
 
 ## 状態をまとめるプログラム　`CA01-NET-003-H2`
 

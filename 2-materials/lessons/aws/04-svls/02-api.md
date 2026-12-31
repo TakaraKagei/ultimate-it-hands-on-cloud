@@ -124,6 +124,122 @@ flowchart LR
     - 「読む」と「取引」の間に、同じ人が別の端末で取り消しを押したら、どうなりますか。`entered`が2回減ることはありますか。
     - 模範解答の取引の条件（`category = :cat`と`entered > :zero`）は、それぞれ何を守っていますか。
 
+## 設計で使うPythonの書き方を小さく試そう
+
+この講座で初めて、PythonからAWSを操作します。AWSのPythonのライブラリは**boto3**です。書く前に、DynamoDBの操作を、手元で小さく試します。
+
+本物のDynamoDBは使いません。**moto**（AWSのまねをするライブラリ。用語の表を参照）を使うと、boto3の呼び出しが、手元の作り物のDynamoDBに届きます。クラウドに何も作らず、費用もかかりません。どちらも、00章で入れた仮想環境に入っています。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. クライアントを作る
+
+`mock_aws()`の`start()`から`stop()`までの間は、boto3の呼び出しが、まね（moto）に届きます。`boto3.client("サービス名")`で、そのサービスを操作する**クライアント**を作ります。練習用に、表を1つ作ります（本番では、表はTerraformで作ります）。
+
+```pycon
+>>> from moto import mock_aws
+>>> mock = mock_aws()
+>>> mock.start()
+>>> import boto3
+>>> ddb = boto3.client("dynamodb", region_name="ap-northeast-1")
+>>> keys = [{"AttributeName": "pk", "KeyType": "HASH"}, {"AttributeName": "sk", "KeyType": "RANGE"}]
+>>> attrs = [{"AttributeName": "pk", "AttributeType": "S"}, {"AttributeName": "sk", "AttributeType": "S"}]
+>>> r = ddb.create_table(TableName="entry", KeySchema=keys, AttributeDefinitions=attrs, BillingMode="PAY_PER_REQUEST")
+>>> r["TableDescription"]["TableStatus"]
+'ACTIVE'
+```
+
+boto3の呼び出しは、キーワード引数でリクエストを渡し、返事を辞書で返します。
+
+### 2. 項目を書く・読む
+
+`client("dynamodb")`では、値を`{"S": 文字列}`（文字列）や`{"N": "数"}`（数。**数も文字列で渡す**）の形で書きます。`put_item`で書き、`get_item`でキーを指定して読みます。読んだ項目は、返事の`"Item"`に入っています。
+
+```pycon
+>>> key = {"pk": {"S": "RACE#2027"}, "sk": {"S": "CAT#half"}}
+>>> item = {**key, "capacity": {"N": "2"}, "entered": {"N": "0"}}
+>>> r = ddb.put_item(TableName="entry", Item=item)
+>>> r["ResponseMetadata"]["HTTPStatusCode"]
+200
+>>> r = ddb.get_item(TableName="entry", Key=key)
+>>> r["Item"]["entered"]
+{'N': '0'}
+>>> int(r["Item"]["entered"]["N"])
+0
+```
+
+`{**key, …}`は、辞書`key`の中身を広げて、新しい辞書に入れる書き方です。項目がないとき、返事に`"Item"`はありません。`r.get("Item")`で`None`になるかを確かめます。
+
+### 3. 条件を付けて書く・失敗を受け止める
+
+`ConditionExpression`に条件を書くと、条件が成り立つときだけ書きます。`attribute_not_exists(pk)`は「まだこのキーの項目がない」という条件です。成り立たないと、boto3は`ClientError`というエラーを起こします。どんな失敗かは、`e.response["Error"]["Code"]`で分かります。
+
+```pycon
+>>> from botocore.exceptions import ClientError
+>>> try:
+...     ddb.put_item(TableName="entry", Item=item, ConditionExpression="attribute_not_exists(pk)")
+... except ClientError as e:
+...     print(e.response["Error"]["Code"])
+...
+ConditionalCheckFailedException
+```
+
+### 4. 2つの書き込みを、1つの取引にする
+
+`transact_write_items`は、いくつかの書き込みを1つの**取引**にします。どれか1つの条件でも外れたら、全部を取り消します。`TransactItems`に、`{"Put": {…}}`（書く）や`{"Update": {…}}`（変える）を並べます。
+
+`Update`の`UpdateExpression`は、どう変えるかの式です。式の中の`:one`は値の置き場所で、`ExpressionAttributeValues`に中身を書きます。`#cap`は名前の置き場所で、`ExpressionAttributeNames`に本当の名前（予約語の`capacity`）を書きます。
+
+```pycon
+>>> def enter(member):
+...     put = {"TableName": "entry", "Item": {"pk": {"S": "ENTRY#" + member}, "sk": {"S": "RACE#2027"}}, "ConditionExpression": "attribute_not_exists(pk)"}
+...     update = {"TableName": "entry", "Key": key, "UpdateExpression": "SET entered = entered + :one", "ConditionExpression": "entered < #cap", "ExpressionAttributeNames": {"#cap": "capacity"}, "ExpressionAttributeValues": {":one": {"N": "1"}}}
+...     ddb.transact_write_items(TransactItems=[{"Put": put}, {"Update": update}])
+...
+>>> enter("u1")
+>>> enter("u2")
+>>> try:
+...     enter("u3")
+... except ClientError as e:
+...     print(e.response["Error"]["Code"])
+...     print([x["Code"] for x in e.response["CancellationReasons"]])
+...
+TransactionCanceledException
+['None', 'ConditionalCheckFailed']
+```
+
+定員2人なので、3人目は取り消されました。`CancellationReasons`には、並べた順に理由が入ります。1つ目（申し込み）は`None`（問題なし）、2つ目（数え上げ）が`ConditionalCheckFailed`（条件が外れた）なので、「定員に達した」と分かります。
+
+### 5. いくつかの項目を、まとめて読む
+
+`batch_get_item`は、キーをいくつも渡して、まとめて読みます。返事の`"Responses"`の、表の名前のところに、項目のリストが入っています。
+
+```pycon
+>>> r = ddb.batch_get_item(RequestItems={"entry": {"Keys": [key]}})
+>>> r["Responses"]["entry"][0]["entered"]
+{'N': '2'}
+>>> mock.stop()
+```
+
+### 6. 日時を、数（UNIX時間）にする
+
+DynamoDBの有効期限（TTL）には、1970年1月1日からの秒数（**UNIX時間**）を、数で入れます。`datetime`の`.timestamp()`で、その秒数になります。
+
+```pycon
+>>> import datetime
+>>> d = datetime.datetime(2027, 6, 12, tzinfo=datetime.timezone.utc)
+>>> d.timestamp()
+1812758400.0
+>>> str(int(d.timestamp()))
+'1812758400'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 自分で書いてみよう　`CA01-SVLS-002-H1`
 
 **作るファイル：** `aws/04-svls/02-api/src/entry.py`
@@ -154,6 +270,94 @@ python check.py CA01-SVLS-002-H1
 !!! tip "motoが見つけてくれた間違い"
 
     模範解答を作ったとき、はじめは`entered < capacity`と書いていました。motoのテストで`Attribute name is a reserved keyword; reserved keyword: capacity`が出て、本物に載せる前に気づけました。
+
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/04-svls
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/04-svls
+```
+
+### 1. for_each：キーを決めて、同じものを作る
+
+02章の`count`は「番号」で同じものを作りました。`for_each`は、マップか集合の**キー**ごとに作ります。中では、`each.key`（キー）と`each.value`（値）を使えます。作ったものは`種類.名前["キー"]`で指します。
+
+番号ではなくキーで区別するので、途中の1つを消しても、ほかのものの名前がずれません（`count`だと、番号がずれて作り直しになることがあります）。
+
+`map(number)`は「値が数のマップ」という種類です。`main.tf`に次のように書きます。
+
+```hcl title="aws/try/04-svls/main.tf"
+variable "capacity" {
+  type    = map(number)
+  default = { half = 2000, "10k" = 1000 }
+}
+
+resource "terraform_data" "counter" {
+  for_each = var.capacity
+  input    = "CAT#${each.key} の定員は ${each.value}"
+}
+```
+
+`10k`のように数字で始まるキーは、`"`で囲みます。`terraform init`のあと、`plan`で確かめます。
+
+```text
+$ terraform plan
+Terraform will perform the following actions:
+
+  # terraform_data.counter["10k"] will be created
+  + resource "terraform_data" "counter" {
+      + id     = (known after apply)
+      + input  = "CAT#10k の定員は 1000"
+      + output = (known after apply)
+    }
+
+  # terraform_data.counter["half"] will be created
+  + resource "terraform_data" "counter" {
+      + id     = (known after apply)
+      + input  = "CAT#half の定員は 2000"
+      + output = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+```
+
+### 2. toset：リストを、集合にする
+
+`for_each`には、リストをそのまま渡せません。`toset(リスト)`で**集合**（同じものを2つ持たない、順番のないまとまり）にします。集合のときは、`each.key`と`each.value`は同じ値です。
+
+```console
+$ terraform console
+> toset(["POST /entries", "GET /entries/me", "POST /entries"])
+toset([
+  "GET /entries/me",
+  "POST /entries",
+])
+> exit
+```
+
+同じ`"POST /entries"`は、1つになりました。
+
+### 3. concat と tostring
+
+`concat(リスト, リスト)`は、リストをつないで1つにします。条件式と組み合わせると、「条件が成り立つときだけ、要素を足す」ができます。`tostring(値)`は、値を文字列にします（DynamoDBの項目では、数も文字列で渡すためです）。
+
+```console
+$ terraform console
+> concat(["ALLOW_USER_SRP_AUTH"], ["ALLOW_REFRESH_TOKEN_AUTH"])
+[
+  "ALLOW_USER_SRP_AUTH",
+  "ALLOW_REFRESH_TOKEN_AUTH",
+]
+> concat(["ALLOW_USER_SRP_AUTH"], false ? ["ALLOW_ADMIN_USER_PASSWORD_AUTH"] : [])
+[
+  "ALLOW_USER_SRP_AUTH",
+]
+> tostring(2000)
+"2000"
+> exit
+```
 
 ## 自分で書いてみよう　`CA01-SVLS-002-H2`
 

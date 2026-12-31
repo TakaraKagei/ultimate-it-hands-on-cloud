@@ -137,6 +137,29 @@ BigQueryでは、`BEGIN TRANSACTION`の中で、`DELETE`してから`INSERT`し�
     - 39店分だけで、今朝の数字を出すべきですか。だれが、何をもとに決めますか。
     - 出すと決めたとき、仕組みのどこを変えますか。明日S017が届いたら、どうしますか。
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`engines.py`では、PythonからBigQueryにクエリを流します。BigQueryのライブラリ（`google-cloud-bigquery`）は、関数の`requirements.txt`に書いてCloud Runの側で入れるので、手元では表で確かめます。
+
+| 書き方 | すること |
+|---|---|
+| `bigquery.Client(project=…)` | BigQueryのクライアントを作る |
+| `bq.query(SQL, job_config=cfg)` | クエリを流す。ジョブが返る |
+| `ジョブ.result()` | 終わるまで待って、行を1つずつ返す（`for`で回せる）。1行は、`r["列の名前"]`で値を取り出せ、`dict(r)`で辞書になる |
+| `bigquery.QueryJobConfig(query_parameters=[…], maximum_bytes_billed=…)` | クエリの設定。`maximum_bytes_billed`を超えて読むクエリは、課金なしで止まる |
+| `bigquery.ScalarQueryParameter("d", "DATE", day)` | SQLの`@d`に入れる値（名前・種類・値）。値を文字列でSQLにつなげないので、安全 |
+| `gcs.bucket(…).blob(…).download_as_text()` | Cloud Storageのオブジェクトを、文字列で読む（05章の`download_as_bytes`の文字列版） |
+
+`result()`が、クエリが終わるまで待ってくれます。自分で`while`を書いて待つ必要はありません。行は、列の名前で値を取り出せます。
+
+```python
+cfg = bigquery.QueryJobConfig(query_parameters=[bigquery.ScalarQueryParameter("d", "DATE", "2026-03-01")])
+rows = [dict(r) for r in bq.query("SELECT store_id, COUNT(*) AS lines FROM ds.raw_sales WHERE dt = @d GROUP BY store_id", job_config=cfg).result()]
+# rows → [{"store_id": "S01", "lines": 120}, {"store_id": "S02", "lines": 98}]
+```
+
+BigQueryの結果は、列の種類のまま（数は`int`）返ります。
+
 ## 自分で書いてみよう　`CG01-DATA-003-H1`
 
 **作るファイル：** `gcp/06-data/03-daily/job/checks.py`・`engines.py`・`main.py`

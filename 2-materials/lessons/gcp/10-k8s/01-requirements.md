@@ -218,6 +218,33 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CG01-K8S-001-H1
 ```
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`render.py`を書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 右から分ける：rsplit
+
+`文字列.rsplit("-", 1)`は、**右から**1回だけ区切ります（`split`は左から）。プロジェクトIDの最後の部分を取り出すのに使います。`[-1]`は最後の要素、`[-6:]`は最後の6文字です。
+
+```pycon
+>>> "uitho-demo-7c2e10".split("-", 1)
+['uitho', 'demo-7c2e10']
+>>> "uitho-demo-7c2e10".rsplit("-", 1)
+['uitho-demo', '7c2e10']
+>>> "uitho-demo-7c2e10".rsplit("-", 1)[-1][-6:]
+'7c2e10'
+>>> "my-long-project-1234567".rsplit("-", 1)[-1][-6:]
+'234567'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 自分で書いてみよう　`CG01-K8S-001-H2`
 
 **作るファイル：** `gcp/10-k8s/01-requirements/render.py`

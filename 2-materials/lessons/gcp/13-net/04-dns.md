@@ -123,6 +123,55 @@ TTLは「最大でこのくらい古い答えが残る」時間です。名前�
 | ☆CNAME | 名前を、別の名前に向けるレコード |
 | ☆メタデータサーバー | サーバーの設定や認証情報を返し、名前解決もするGoogle Cloudの仕組み（`169.254.169.254`） |
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/13-net
+cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/13-net
+```
+
+`count = 数`を書くと、同じリソースをその数だけ作ります。`0`にすると、作りません。`条件 ? Aのとき : Bのとき`（条件式。Pythonの`A if 条件 else B`）と組み合わせると、「変数が空でなければ作る」ができます。
+
+```hcl title="gcp/try/13-net/main.tf"
+variable "shadow_zone" {
+  type    = string
+  default = ""
+}
+
+resource "terraform_data" "shadow" {
+  count = var.shadow_zone == "" ? 0 : 1
+  input = "${var.shadow_zone} のゾーンを作る"
+}
+```
+
+`terraform init`のあと、変数を渡さないときと、渡したときで比べます。
+
+```text
+$ terraform plan
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+```
+
+```text
+$ terraform plan -var shadow_zone=example.com
+Terraform will perform the following actions:
+
+  # terraform_data.shadow[0] will be created
+  + resource "terraform_data" "shadow" {
+      + id     = (known after apply)
+      + input  = "example.com のゾーンを作る"
+      + output = (known after apply)
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+```
+
+`count`で作ったものは、`種類.名前[0]`のように、番号を付けて指します。
+
 ## 自分で書いてみよう　`CG01-NET-004-H1`
 
 **作るファイル：** `gcp/13-net/04-dns/infra/`

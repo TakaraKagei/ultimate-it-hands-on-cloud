@@ -149,6 +149,61 @@ Pub/Subに送るのは、Cloud Monitoringの通知用のサービスアカウン
 | ☆稼働時間チェック | 外の何か所かから、URLを定期的に呼んで、届くかを確かめる仕組み |
 | ☆通知チャネル | アラートの送り先（Pub/Sub・メールなど） |
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/11-ops
+cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/11-ops
+```
+
+### 1. join と trimprefix
+
+`join(区切り, リスト)`は、リストの要素を区切りでつないだ1つの文字列にします。ログの絞り込みの条件を、1行ずつ読みやすく書いてから、`" AND "`でつなぎます。`trimprefix(文字列, 頭)`は、文字列の頭が決まった文字なら、それを取り除きます。
+
+```console
+$ terraform console
+> join(" AND ", ["resource.type=\"cloud_run_revision\"", "severity>=ERROR"])
+"resource.type=\"cloud_run_revision\" AND severity>=ERROR"
+> trimprefix("https://uitho-api-xxxx.a.run.app", "https://")
+"uitho-api-xxxx.a.run.app"
+> exit
+```
+
+### 2. for式：リストの1つ1つを、別の値に変える
+
+`[for 名前 in リスト : 式]`は、リストの要素を1つずつ取り出して、式の値を並べたリストを作ります（Pythonのリスト内包表記と同じ考え方です）。式には、マップも書けます。ダッシュボードのJSONでは、2つの指標から、グラフの線を2本作ります。
+
+```console
+$ terraform console
+> [for m in ["checkout_total", "checkout_bad"] : "logging.googleapis.com/user/${m}"]
+[
+  "logging.googleapis.com/user/checkout_total",
+  "logging.googleapis.com/user/checkout_bad",
+]
+> [for m in ["checkout_total", "checkout_bad"] : { metric = m, plotType = "LINE" }]
+[
+  {
+    "metric" = "checkout_total"
+    "plotType" = "LINE"
+  },
+  {
+    "metric" = "checkout_bad"
+    "plotType" = "LINE"
+  },
+]
+> exit
+```
+
+これを`jsonencode`（00章）に渡すと、ダッシュボードのJSONになります。
+
+### 3. lifecycle の ignore_changes：あとから変わる値を、元に戻さない
+
+`lifecycle { ignore_changes = [引数] }`と書くと、その引数がクラウドの側で変わっても、Terraformは元に戻そうとしません。演習では、環境変数を`gcloud`で切り替えて、遅い状態を作ります。書かないと、`apply`のたびにTerraformが元に戻します。
+
+中のブロックは、`template[0].containers[0].env`のように、番号を付けて指します（ブロックはリストとして扱われ、1つ目が`[0]`です）。
+
 ## 自分で書いてみよう　`CG01-OPS-002-H1`
 
 **作るファイル：** `gcp/11-ops/02-monitoring/infra/`
@@ -203,6 +258,48 @@ curl $U/products
 ```
 
 初めての`apply`で、SLOやアラートの作成が「メトリクスが見つからない」で失敗することがあります。そのときは、下の`traffic.py`を数分流してから、もう一度`setup.sh`を動かします。
+
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 乱数で、本物らしい通信を作る：random
+
+`random`は、乱数（でたらめな値）を作る標準ライブラリです。`random.seed(数)`で始まりを決めると、毎回同じ並びになります（試すときに、結果を見比べやすくするため）。
+
+| 書き方 | 返すもの |
+|---|---|
+| `random.random()` | 0以上1未満の小数。`< 0.7`なら、70%の確率で`True` |
+| `random.choice(リスト)` | リストから1つ |
+| `random.randint(最小, 最大)` | 最小以上・最大以下の整数（最大も入る） |
+| `random.uniform(最小, 最大)` | 最小以上・最大以下の小数 |
+| `random.expovariate(rate)` | 平均が`1 / rate`になる、ばらばらな待ち時間。お客さんが来る間隔のように、ばらつく |
+
+```pycon
+>>> import random
+>>> random.seed(1)
+>>> random.random() < 0.7
+True
+>>> random.choice(["p001", "p002", "p003"])
+'p001'
+>>> random.randint(1, 3)
+2
+>>> waits = [random.expovariate(5) for _ in range(10000)]
+>>> round(sum(waits) / len(waits), 2)
+0.2
+>>> round(min(waits), 3), round(max(waits), 2)
+(0.0, 2.35)
+```
+
+`expovariate(5)`は、平均で0.2秒（1秒に5回）ですが、すぐ次が来ることも、長く空くこともあります。決まった間隔で送るより、本物の通信に近くなります。
+
+試し終わったら、`exit()`で対話モードを終わります。
 
 ## 通信を流して、障害を起こそう　`CG01-OPS-002-H2`
 

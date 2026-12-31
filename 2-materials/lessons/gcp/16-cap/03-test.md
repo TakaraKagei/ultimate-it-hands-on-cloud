@@ -159,6 +159,53 @@ gcloud firestore databases clone --source-database=projects/$PJ/databases/uitho-
 | ☆通知チャネル | アラートの知らせを送る先（メール・Pub/Subなど） |
 | ☆手順書（ランブック） | アラートが鳴ったときに、見ること・することをまとめたもの |
 
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 同時に何本も送る：concurrent.futures
+
+`ThreadPoolExecutor(max_workers=数)`は、スレッド（別の流れ）をいくつか用意しておき、関数を渡すと、空いているスレッドで動かしてくれる仕組みです。
+
+| 書き方 | すること |
+|---|---|
+| `ex.map(関数, リスト)` | リストの1つずつに関数を当てる。結果は、リストの順に返る |
+| `ex.submit(関数, 引数)` | 関数を1つ渡す。すぐに**フューチャー**（あとで結果が入る箱）が返る。`.result()`で結果を待つ |
+
+`with`で使うと、ブロックを出るときに、全部が終わるまで待ちます。
+
+```pycon
+>>> import time
+>>> from concurrent.futures import ThreadPoolExecutor
+>>> def call(n):
+...     time.sleep(0.2)
+...     return n * 10
+...
+>>> start = time.time()
+>>> with ThreadPoolExecutor(max_workers=5) as ex:
+...     results = list(ex.map(call, range(5)))
+...
+>>> results
+[0, 10, 20, 30, 40]
+>>> round(time.time() - start, 1)
+0.2
+>>> with ThreadPoolExecutor(max_workers=2) as ex:
+...     futures = [ex.submit(call, n) for n in range(3)]
+...
+>>> [f.result() for f in futures]
+[0, 10, 20]
+```
+
+0.2秒かかる呼び出しを5つ、同時に動かしたので、全部で約0.2秒で終わりました（1つずつなら1秒）。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 負荷試験のプログラム　`CG01-CAP-003-H1`
 
 **作るファイル：** `gcp/16-cap/03-test/loadtest.py`

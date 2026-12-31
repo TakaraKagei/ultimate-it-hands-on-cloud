@@ -141,6 +141,90 @@ Google Cloudのサービスは、裏で動く専用のアカウント（サー�
     - 壊れた画像のときに例外を出してしまうと、何が起きますか。費用と、ほかの写真への影響を考えてください。
     - 逆に、一時的な失敗まで正常に終えてしまうと、何が起きますか。
 
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、画像の扱いと、Cloud Storageの読み書きを確かめます。画像の扱いは、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. 画像を、バイト列のまま扱う
+
+**Pillow**（`PIL`）は、画像を読み書きするライブラリです。クラウドのストレージから読んだ画像は、ファイルではなく**バイト列**（`bytes`）です。`io.BytesIO(バイト列)`は、バイト列を「ファイルのように読み書きできるもの」にします。`Image.open`に渡すと、ファイルを開いたように読めます。
+
+練習用に、撮影日時のExif（写真に付く情報）を入れた、4000×3000の画像を作ります。`Image.new`は、1色の新しい画像を作ります。
+
+```pycon
+>>> import io
+>>> from PIL import Image
+>>> img = Image.new("RGB", (4000, 3000), "skyblue")
+>>> exif = Image.Exif()
+>>> exif.get_ifd(0x8769)[36867] = "2026:05:03 10:15:00"
+>>> buf = io.BytesIO()
+>>> img.save(buf, "JPEG", exif=exif)
+>>> data = buf.getvalue()
+>>> type(data).__name__
+'bytes'
+```
+
+`buf.getvalue()`で、書きこんだ中身をバイト列として取り出します。
+
+### 2. 開いて、撮影日時を読む
+
+`.format`は画像の形式、`.size`は（幅, 高さ）です。撮影日時は、Exifの中の`0x8769`（撮影の情報のまとまり）の、`36867`番（DateTimeOriginal）にあります。`datetime.datetime.strptime(文字列, 形)`は、決まった形の文字列を、日時にします（`%Y`は年、`%m`は月、`%d`は日、`%H:%M:%S`は時刻）。
+
+```pycon
+>>> photo = Image.open(io.BytesIO(data))
+>>> photo.format
+'JPEG'
+>>> photo.size
+(4000, 3000)
+>>> raw = photo.getexif().get_ifd(0x8769).get(36867)
+>>> raw
+'2026:05:03 10:15:00'
+>>> import datetime
+>>> datetime.datetime.strptime(raw, "%Y:%m:%d %H:%M:%S").isoformat()
+'2026-05-03T10:15:00'
+```
+
+### 3. 小さくして、Exifを付けずに保存する
+
+`.convert("RGB")`は、色の形をRGBにそろえます（PNGの透明などを外して、JPEGで保存できるようにする）。`.copy()`は、画像の複製です。`.thumbnail((幅, 高さ))`は、縦横の比を保ったまま、その大きさに収まるように**その画像自体を**小さくします（新しい画像は返しません）。そのため、元の画像を残したいときは、`.copy()`してから小さくします。
+
+```pycon
+>>> small = photo.convert("RGB").copy()
+>>> small.thumbnail((320, 320))
+>>> small.size
+(320, 240)
+>>> photo.size
+(4000, 3000)
+>>> out = io.BytesIO()
+>>> small.save(out, "JPEG", quality=85)
+>>> Image.open(io.BytesIO(out.getvalue())).getexif().get_ifd(0x8769).get(36867) is None
+True
+```
+
+`save`に`exif=`を渡さなかったので、保存した画像には、撮影日時（位置などの個人の情報も）が付いていません。
+
+### 4. Cloud Storageを読み書きする
+
+`storage.Client()`で、Cloud Storageのクライアントを作ります。`gcs.bucket("バケット").blob("名前")`で、オブジェクトの**場所**を作ります（04章のFirestoreと同じく、場所を作るだけでは通信しません）。このライブラリ（`google-cloud-storage`）は、関数の`requirements.txt`に書いて、Cloud Runの側で入れます。手元の仮想環境には入っていないので、表で確かめます。
+
+おもな操作は、次のとおりです。
+
+| 書き方 | すること |
+|---|---|
+| `blob.download_as_bytes()` | 中身を、バイト列で読む。ないときは`google.api_core.exceptions.NotFound` |
+| `blob.cache_control = "…"` | 書くときに付ける、キャッシュの指示（`upload`の前に設定する） |
+| `blob.upload_from_string(バイト列, content_type="image/jpeg")` | 中身を書く（同じ名前なら上書き） |
+
+Firestoreの`場所.create(辞書)`は、04章のとおり、すでにあると`AlreadyExists`で失敗します。`firestore.SERVER_TIMESTAMP`は、「書いたときの、サーバーの時刻を入れる」という印です。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 自分で書いてみよう　`CG01-EVNT-002-H1`
 
 **作るファイル：** `gcp/05-evnt/02-pipeline/src/main.py`と`requirements.txt`

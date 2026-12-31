@@ -162,6 +162,44 @@ Gemini 3.5 Flashは、答える前に考える（thinking）モデルです。�
 | ☆thinking（考える） | モデルが答える前に考えること。考えた分のトークンも課金される |
 | ☆上位k件（top-k） | 近い順に取り出す件数。多いほど見落としは減るが、プロンプトが長くなる |
 
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、新しく使う書き方を確かめます。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. 別のフォルダのファイルを読み込む：sys.path
+
+`import chunk`と書くと、Pythonは、`sys.path`（モジュールを探すフォルダのリスト）の順に`chunk.py`を探します。01のフォルダは、そのリストに入っていません。`sys.path.insert(0, フォルダ)`で、リストの先頭（番号0）に足すと、そこから読み込めます。`リスト.insert(番号, 値)`は、その番号の場所に値を入れる書き方です。
+
+```pycon
+>>> nums = [10, 20, 30]
+>>> nums.insert(0, 5)
+>>> nums
+[5, 10, 20, 30]
+>>> import os
+>>> os.makedirs("try_mods", exist_ok=True)
+>>> with open("try_mods/hello.py", "w") as f:
+...     f.write("def greet():\n    return 'こんにちは'\n")
+...
+32
+>>> import sys
+>>> sys.path.insert(0, "try_mods")
+>>> import hello
+>>> hello.greet()
+'こんにちは'
+```
+
+プログラムの中では、`Path(__file__).resolve().parent.parent / "01-requirements"`と書きます。「このファイルの1つ上のフォルダの、`01-requirements`」という意味です。`__file__`は、動いているファイルの場所です（対話モードにはありません）。どこから動かしても、同じフォルダを指せます。
+
+`import`を、ファイルの途中（`sys.path`を足したあと）に書くので、`# noqa: E402`（「先頭にない`import`」という注意を出さない印）を付けています。
+
+試し終わったら、`exit()`で対話モードを終わり、`try_mods`を消します（`rm -r try_mods`）。
+
 ## 自分で書いてみよう　`CG01-GENAI-002-H1`
 
 **作るファイル：** `gcp/09-genai/02-vertex/setup.sh`・`gcp.py`・`index.py`・`ask.py`

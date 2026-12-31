@@ -145,6 +145,169 @@ aws s3api put-bucket-tagging --bucket uitho-tfstate-xxxxxx --tagging 'TagSet=[{K
     - これが危ない理由を、2つ挙げてください（1つは「秘密」、もう1つは「チームで使うとき」の観点で）。
     - 状態ファイルのバケットを、Terraformの同じ`main.tf`の中で作らないのはなぜですか。
 
+## Terraformの書き方を小さく試そう
+
+中級では、Terraformのコードを読んで動かしました。この講座では、自分で書きます。書く前に、Terraformの言葉（HCL）の決まりを、手元で小さく試します。ここは、クラウドには何も作らないので、費用はかかりません。
+
+### ブロックと引数
+
+Terraformのファイルは、**ブロック**の集まりです。ブロックは`種類 "ラベル" { … }`の形をしていて、`{ }`の中に`名前 = 値`（**引数**）を並べます。
+
+試すためのフォルダとファイルを作ります。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try
+touch main.tf
+```
+
+`main.tf`に、次の2つのブロックを打ち込みます。
+
+```hcl title="aws/try/main.tf"
+locals {
+  regions = ["ap-northeast-1", "us-east-1"]
+  tags = {
+    project = "uitho-cloud"
+    lesson  = "00-start"
+  }
+}
+
+variable "name" {
+  type    = string
+  default = "uitho"
+}
+```
+
+| ブロック | 意味 |
+|---|---|
+| `locals { … }` | 名前を付けた値をまとめる。ファイルの中で、何度も使う値に使う |
+| `variable "name" { … }` | 外から変えられる値（入力）。`type`は値の種類、`default`は何も渡さなかったときの値 |
+
+`terraform console`は、Pythonの対話モードのように、式を1行ずつ打って結果を見られる画面です。`try`フォルダで`terraform console`と打ち、`>`の後ろに式を打ちます。終わるときは`exit`と打ちます。
+
+まず、値の種類です。`"`で囲んだ文字列、数、`true`・`false`があります。
+
+```console
+$ terraform console
+> "uitho-cloud"
+"uitho-cloud"
+> 90
+90
+> true
+true
+> exit
+```
+
+次に、`locals`に書いた値を、`local.名前`で取り出します。`[ ]`で並べたものは**リスト**で、`[0]`のように番号（0から）で取り出します。`{ }`で`キー = 値`を並べたものは**マップ**（Pythonの辞書）で、`["キー"]`か`.キー`で取り出します。
+
+```console
+$ terraform console
+> local.regions
+[
+  "ap-northeast-1",
+  "us-east-1",
+]
+> local.regions[0]
+"ap-northeast-1"
+> local.tags
+{
+  "lesson" = "00-start"
+  "project" = "uitho-cloud"
+}
+> local.tags["project"]
+"uitho-cloud"
+> local.tags.lesson
+"00-start"
+> exit
+```
+
+`variable`の値は、`var.名前`で取り出します。文字列の中に`${ }`を書くと、式の値を埋め込めます（Pythonの`f"…{式}…"`と同じ考え方です）。
+
+```console
+$ terraform console
+> var.name
+"uitho"
+> "${var.name}-site"
+"uitho-site"
+> exit
+```
+
+`名前(引数)`の形は、**関数**です。Terraformには、決まった関数が用意されています（自分で関数は作れません）。`jsonencode`は、マップやリストを、JSONの文字列にします。クラウドの設定の中に、JSONの文字列を渡したいときに使います。
+
+```console
+$ terraform console
+> jsonencode({ project = "uitho-cloud", days = 90 })
+"{\"days\":90,\"project\":\"uitho-cloud\"}"
+> exit
+```
+
+### 作るもの（resource）と、それを指す書き方
+
+クラウドに作るものは、`resource "リソースの種類" "自分で付ける名前" { … }`のブロックで書きます。リソースの種類（``aws_s3_bucket``など）は、プロバイダーのドキュメントで調べます。中に書ける引数も、ドキュメントに載っています。
+
+ほかのブロックから、作ったものの値を使うときは、`リソースの種類.名前.属性`と書きます。たとえば、`S3のバケットのARN（バケットを指す名前）は、`aws_s3_bucket.site.arn``です。この書き方は、01章から使います。
+
+### ブロックの中のブロックと、`=`の有無
+
+ブロックの中に、さらにブロックを書くことがあります。ブロックには`=`を付けず、マップの値を入れる引数には`=`を付けます。どちらなのかは、ドキュメントに「Block」か「Argument（Map）」かで書いてあります。
+
+```hcl
+provider "aws" {
+  region = "ap-northeast-1"
+
+  default_tags {            # ブロック（= を付けない）
+    tags = {                # マップを入れる引数（= を付ける）
+      project = "uitho-cloud"
+    }
+  }
+}
+```
+
+### Terraform自身の設定：terraform ブロック
+
+`terraform { … }`は、作るものではなく、Terraform自身の設定を書くブロックです。
+
+```hcl
+terraform {
+  required_version = ">= 1.10"            # 使うTerraformのバージョン
+  required_providers {                    # 使うプロバイダーの一覧（ブロック）
+    aws = {                            # 名前 = マップ（source と version）
+      source  = "hashicorp/aws"         # どこから取ってくるか
+      version = "~> 6.0"
+    }
+  }
+}
+```
+
+`required_providers`の中は、プロバイダーの名前ごとに`=`でマップを入れます。状態ファイルの置き場所（`backend "s3" { … }`）も、`terraform`ブロックの中に書きます。この講座では、`backend.tf`という別のファイルに、もう1つの`terraform`ブロックとして書きます。
+
+### 書いたら、すぐに確かめる
+
+ファイルを1つ書くたびに、次の3つで確かめます。どれも、クラウドにはつなぎません（`init`だけは、プロバイダーをダウンロードするため、インターネットにつなぎます）。
+
+| コマンド | すること |
+|---|---|
+| `terraform fmt` | 字下げと`=`の位置を、決まった形にそろえる |
+| `terraform init -backend=false` | プロバイダーをダウンロードする。`-backend=false`は、状態ファイルのバケットにはまだつながない、という指定 |
+| `terraform validate` | 書き方のまちがい（ブロックと引数の取り違え、書けない引数、ない名前の参照）を見つける |
+
+`init -backend=false`は、`versions.tf`を書いたあとに1回だけ実行します。`validate`は、何度実行してもかまいません。たとえば、`=`を付け忘れると、次のように教えてくれます。
+
+```text
+$ terraform validate
+Error: Unsupported block type
+
+  on providers.tf line 6, in provider "aws":
+   6:     tags {
+
+Blocks of type "tags" are not expected here. Did you mean to define argument
+"tags"? If so, use the equals sign to assign it a value.
+```
+
+`tags`は引数なので`=`が要る、と教えてくれています。プロバイダーの中の書き方は、そのプロバイダーを使う`resource`を1つ書いたあとで確かめられます。
+
+`try`フォルダは、消さずに残しておきます。このあとの章でも、新しい書き方が出てきたら、`try`の中に章ごとのフォルダ（たとえば`aws/try/01-web`）を作って試します。
+
 ## 自分で書いてみよう　`CA01-START-003-H1`
 
 状態ファイルをS3のバケットに置き、作るものすべてに印が付くTerraformを書きます。作るものは、費用のかからないリソースグループ1つにします。
@@ -168,6 +331,18 @@ flowchart LR
     `resource_query`の`query`は、`jsonencode`で書く。
 5. どのファイルにも、アカウントIDを書かない。
 <!-- /design -->
+
+上から順に書き、STEPごとに確かめます（`infra`フォルダで実行します）。
+
+1. **STEP 1**：`versions.tf`を書き、`terraform init -backend=false`と`terraform validate`を実行する
+2. **STEP 2**：`backend.tf`と`providers.tf`を書き、`terraform validate`を実行する
+3. **STEP 3**：`main.tf`を書き、`terraform fmt`と`terraform validate`を実行する
+
+`main.tf`のヒントです。
+
+- `resource_query`は`=`を付けないブロックで、`query`はその中の引数です
+- `query`に入れるJSONは、`ResourceTypeFilters`と`TagFilters`の2つを持つ形です（AWSのドキュメントの形）。`ResourceTypeFilters`は`["AWS::AllSupported"]`、`TagFilters`はキー`project`・値`uitho-cloud`
+- `TagFilters`は、`Key`と`Values`（値のリスト）を持つマップの、リストです
 
 書けたら、まずファイルの中身を確かめます。
 

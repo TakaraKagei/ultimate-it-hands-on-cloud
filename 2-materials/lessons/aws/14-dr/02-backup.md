@@ -146,6 +146,66 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CA01-DR-002-H1
 ```
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`backup_audit.py`を書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. いちばん新しい時刻と、どれだけ前か
+
+`max(リスト)`は、日時のリストなら、いちばん新しい日時を返します。空のリストに`max`を使うとエラーになるので、`if done else None`で先に分けます。日時どうしの引き算は`timedelta`（長さ）になり、`timedelta(minutes=1440)`のような長さと比べられます。`.total_seconds()`で秒の数にできます。
+
+```pycon
+>>> from datetime import datetime, timedelta, timezone
+>>> points = [
+...     {"Status": "COMPLETED", "CreationDate": datetime(2026, 5, 1, 3, 0, tzinfo=timezone.utc)},
+...     {"Status": "COMPLETED", "CreationDate": datetime(2026, 5, 2, 3, 0, tzinfo=timezone.utc)},
+...     {"Status": "RUNNING", "CreationDate": datetime(2026, 5, 3, 3, 0, tzinfo=timezone.utc)},
+... ]
+>>> done = [p["CreationDate"] for p in points if p.get("Status") == "COMPLETED"]
+>>> last = max(done) if done else None
+>>> last
+datetime.datetime(2026, 5, 2, 3, 0, tzinfo=datetime.timezone.utc)
+>>> now = datetime(2026, 5, 3, 5, 0, tzinfo=timezone.utc)
+>>> now - last
+datetime.timedelta(days=1, seconds=7200)
+>>> now - last > timedelta(minutes=1440)
+True
+>>> int((now - last).total_seconds() // 60)
+1560
+```
+
+### 2. 深い場所の値を、なくても安全に読む
+
+返事の辞書は、設定がないとき、途中のキーがありません。`辞書.get(キー, {})`のように「なければ空の辞書」を返すと、続けて`.get`できます。`(lock or {})`は、`lock`が`None`なら空の辞書にします。
+
+```pycon
+>>> lock = {"ObjectLockConfiguration": {"ObjectLockEnabled": "Enabled", "Rule": {"DefaultRetention": {"Mode": "GOVERNANCE", "Days": 30}}}}
+>>> ((lock or {}).get("ObjectLockConfiguration") or {}).get("Rule", {}).get("DefaultRetention")
+{'Mode': 'GOVERNANCE', 'Days': 30}
+>>> lock = None
+>>> ((lock or {}).get("ObjectLockConfiguration") or {}).get("Rule", {}).get("DefaultRetention")
+```
+
+2つ目は、エラーにならず、`None`（何も表示されない）が返りました。
+
+### 3. AWS Backupの呼び出し
+
+| 呼び出し | 返ってくるもの |
+|---|---|
+| `boto3.client("backup").list_recovery_points_by_backup_vault(BackupVaultName=…, ByResourceArn=DBのARN)` | `["RecoveryPoints"]`：復旧ポイントのリスト。1つずつ`"Status"`（`COMPLETED`など）と`"CreationDate"`（時間帯つきの日時） |
+| `describe_backup_vault(BackupVaultName=…)` | ボールトの情報。`"Locked"`が`True`なら、ロックがかかっている |
+| `boto3.client("s3").get_object_lock_configuration(Bucket=…)` | `{"ObjectLockConfiguration": {"Rule": {"DefaultRetention": {…}}}}`。Object Lockのないバケットでは、`ClientError`になる |
+
+東京と大阪で、`region_name`の違うクライアントを2つ作ります。クライアントは、作ったときのリージョンにだけ話しかけます。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## バックアップを確かめるプログラム　`CA01-DR-002-H2`
 
 **作るファイル：** `aws/14-dr/02-backup/backup/backup_audit.py`

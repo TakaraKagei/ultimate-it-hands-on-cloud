@@ -161,6 +161,128 @@ ALBは、PodのIPに直接送ります（ipターゲット、既定）。その�
 | ☆Ingress | Kubernetesで、外からの入口の道（ホスト名・パス）を表すもの。EKSではALBになる |
 | ☆アドオン | EKSに足せる部品。metrics-serverなど |
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/10-k8s
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/10-k8s
+```
+
+### 1. yamldecode：YAMLのファイルを、値にする
+
+`yamldecode(文字列)`は、YAMLの文字列を、Terraformのマップやリストにします。`file`と組み合わせると、YAMLのファイルを読めます。
+
+```text title="aws/try/10-k8s/tenants.yml"
+tenants:
+  - id: himawari
+    plan: standard
+  - id: kamome
+    plan: premium
+```
+
+```console
+$ terraform console
+> yamldecode(file("${path.module}/tenants.yml")).tenants
+[
+  {
+    "id" = "himawari"
+    "plan" = "standard"
+  },
+  {
+    "id" = "kamome"
+    "plan" = "premium"
+  },
+]
+> yamldecode(file("${path.module}/tenants.yml")).tenants[0].id
+"himawari"
+> exit
+```
+
+### 2. マップを作るfor式
+
+`{ for 名前 in リスト : キーの式 => 値の式 }`は、リストから**マップ**を作るfor式です（06章の`[for …]`はリストを作りました）。テナントの一覧から、`id`をキーとするマップを作ると、`for_each`へ渡せます。
+
+```console
+$ terraform console
+> { for t in yamldecode(file("${path.module}/tenants.yml")).tenants : t.id => t.plan }
+{
+  "himawari" = "standard"
+  "kamome" = "premium"
+}
+> exit
+```
+
+### 3. module：まとまりを部品にして、くり返し使う
+
+テナントごとに、バケット・ロール・関連付けの3つを作ります。この「3つのまとまり」を、**モジュール**という部品にします。モジュールは、`.tf`の入ったフォルダです。
+
+- 部品の側（`modules/tenant/`）：`variable`で入力を受け取り、`resource`を作り、`output`で値を返す
+- 使う側：`module "名前" { source = "フォルダ"  入力の名前 = 値 }`。`for_each`も使える
+- 部品の`output`は、`module.名前["キー"].出力の名前`で使う
+
+小さなモジュールを作って試します。
+
+```bash
+mkdir -p modules/greet
+```
+
+```hcl title="aws/try/10-k8s/modules/greet/main.tf"
+variable "id" {
+  type = string
+}
+
+resource "terraform_data" "bucket" {
+  input = "uitho-${var.id}-shifts"
+}
+
+output "bucket" {
+  value = terraform_data.bucket.output
+}
+```
+
+```hcl title="aws/try/10-k8s/main.tf"
+module "tenant" {
+  source   = "./modules/greet"
+  for_each = toset(["himawari", "kamome"])
+  id       = each.key
+}
+
+output "buckets" {
+  value = { for k, m in module.tenant : k => m.bucket }
+}
+```
+
+モジュールを足したり変えたりしたら、`terraform init`をやり直します。`plan`すると、モジュールの中のリソースに、`module.tenant["キー"]`の印が付いています。
+
+```text
+$ terraform plan
+Terraform will perform the following actions:
+
+  # module.tenant["himawari"].terraform_data.bucket will be created
+  + resource "terraform_data" "bucket" {
+      + id     = (known after apply)
+      + input  = "uitho-himawari-shifts"
+      + output = (known after apply)
+    }
+
+  # module.tenant["kamome"].terraform_data.bucket will be created
+  + resource "terraform_data" "bucket" {
+      + id     = (known after apply)
+      + input  = "uitho-kamome-shifts"
+      + output = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+```
+
+`{ for k, m in マップ : … }`のように名前を2つ書くと、マップのキーと値を両方取り出せます。
+
+### 4. filemd5
+
+`filemd5(パス)`は、ファイルの中身から指紋（MD5）を作ります。S3のオブジェクトの`etag`に入れると、ファイルの中身が変わったときだけ、Terraformがアップロードし直します（05章の`filebase64sha256`と同じ考え方です）。
+
 ## 自分で書いてみよう　`CA01-K8S-002-H1`
 
 **作るファイル：** `aws/10-k8s/02-eks/infra/`（Terraform）・`ingress-class.yaml`・`ingress.py`・`setup.sh`・`teardown.sh`

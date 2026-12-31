@@ -156,6 +156,129 @@ S3の通知を作る前に、キューのポリシーができていないと、
     - もし例外を外に投げたら、同じまとまりのほかの9枚はどうなりますか。
     - `ReportBatchItemFailures`を設定し忘れたまま`batchItemFailures`を返すと、何が起きますか。
 
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、画像の扱いと、S3の読み書きを、手元で小さく試します。S3は、04章と同じく**moto**（AWSのまね）を使うので、クラウドには何も作りません。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. 画像を、バイト列のまま扱う
+
+**Pillow**（`PIL`）は、画像を読み書きするライブラリです。クラウドのストレージから読んだ画像は、ファイルではなく**バイト列**（`bytes`）です。`io.BytesIO(バイト列)`は、バイト列を「ファイルのように読み書きできるもの」にします。`Image.open`に渡すと、ファイルを開いたように読めます。
+
+練習用に、撮影日時のExif（写真に付く情報）を入れた、4000×3000の画像を作ります。`Image.new`は、1色の新しい画像を作ります。
+
+```pycon
+>>> import io
+>>> from PIL import Image
+>>> img = Image.new("RGB", (4000, 3000), "skyblue")
+>>> exif = Image.Exif()
+>>> exif.get_ifd(0x8769)[36867] = "2026:05:03 10:15:00"
+>>> buf = io.BytesIO()
+>>> img.save(buf, "JPEG", exif=exif)
+>>> data = buf.getvalue()
+>>> type(data).__name__
+'bytes'
+```
+
+`buf.getvalue()`で、書きこんだ中身をバイト列として取り出します。
+
+### 2. 開いて、撮影日時を読む
+
+`.format`は画像の形式、`.size`は（幅, 高さ）です。撮影日時は、Exifの中の`0x8769`（撮影の情報のまとまり）の、`36867`番（DateTimeOriginal）にあります。`datetime.datetime.strptime(文字列, 形)`は、決まった形の文字列を、日時にします（`%Y`は年、`%m`は月、`%d`は日、`%H:%M:%S`は時刻）。
+
+```pycon
+>>> photo = Image.open(io.BytesIO(data))
+>>> photo.format
+'JPEG'
+>>> photo.size
+(4000, 3000)
+>>> raw = photo.getexif().get_ifd(0x8769).get(36867)
+>>> raw
+'2026:05:03 10:15:00'
+>>> import datetime
+>>> datetime.datetime.strptime(raw, "%Y:%m:%d %H:%M:%S").isoformat()
+'2026-05-03T10:15:00'
+```
+
+### 3. 小さくして、Exifを付けずに保存する
+
+`.convert("RGB")`は、色の形をRGBにそろえます（PNGの透明などを外して、JPEGで保存できるようにする）。`.copy()`は、画像の複製です。`.thumbnail((幅, 高さ))`は、縦横の比を保ったまま、その大きさに収まるように**その画像自体を**小さくします（新しい画像は返しません）。そのため、元の画像を残したいときは、`.copy()`してから小さくします。
+
+```pycon
+>>> small = photo.convert("RGB").copy()
+>>> small.thumbnail((320, 320))
+>>> small.size
+(320, 240)
+>>> photo.size
+(4000, 3000)
+>>> out = io.BytesIO()
+>>> small.save(out, "JPEG", quality=85)
+>>> Image.open(io.BytesIO(out.getvalue())).getexif().get_ifd(0x8769).get(36867) is None
+True
+```
+
+`save`に`exif=`を渡さなかったので、保存した画像には、撮影日時（位置などの個人の情報も）が付いていません。
+
+### 4. S3を読み書きする
+
+`boto3.client("s3")`のおもな呼び出しです。`put_object`で書き、`head_object`で中身を読まずに大きさなどを確かめ、`get_object`で読みます。`get_object`の返事の`"Body"`は、`.read()`でバイト列になります。
+
+```pycon
+>>> from moto import mock_aws
+>>> mock = mock_aws()
+>>> mock.start()
+>>> import boto3
+>>> s3 = boto3.client("s3", region_name="ap-northeast-1")
+>>> r = s3.create_bucket(Bucket="uitho-photo-raw", CreateBucketConfiguration={"LocationConstraint": "ap-northeast-1"})
+>>> r = s3.put_object(Bucket="uitho-photo-raw", Key="uploads/a1.jpg", Body=b"hello", ContentType="image/jpeg")
+>>> head = s3.head_object(Bucket="uitho-photo-raw", Key="uploads/a1.jpg")
+>>> head["ContentLength"]
+5
+>>> s3.get_object(Bucket="uitho-photo-raw", Key="uploads/a1.jpg")["Body"].read()
+b'hello'
+```
+
+ないものを`head_object`すると、`ClientError`の`Code`が`"404"`になります（`get_object`では`"NoSuchKey"`）。
+
+```pycon
+>>> from botocore.exceptions import ClientError
+>>> try:
+...     s3.head_object(Bucket="uitho-photo-raw", Key="uploads/none.jpg")
+... except ClientError as e:
+...     print(e.response["Error"]["Code"])
+...
+404
+```
+
+### 5. DynamoDBを、ふつうの値で読み書きする
+
+04章の`boto3.client("dynamodb")`は、値を`{"S": …}`の形で書きました。`boto3.resource("dynamodb").Table("表の名前")`を使うと、ふつうのPythonの値のまま読み書きできます。`put_item`の`ConditionExpression`と、失敗したときの`ClientError`は、04章と同じです。
+
+```pycon
+>>> ddb = boto3.client("dynamodb", region_name="ap-northeast-1")
+>>> r = ddb.create_table(TableName="state", KeySchema=[{"AttributeName": "photo_id", "KeyType": "HASH"}], AttributeDefinitions=[{"AttributeName": "photo_id", "AttributeType": "S"}], BillingMode="PAY_PER_REQUEST")
+>>> table = boto3.resource("dynamodb", region_name="ap-northeast-1").Table("state")
+>>> r = table.put_item(Item={"photo_id": "a1", "status": "done"})
+>>> table.get_item(Key={"photo_id": "a1"})["Item"]
+{'photo_id': 'a1', 'status': 'done'}
+>>> ddb.get_item(TableName="state", Key={"photo_id": {"S": "a1"}})["Item"]
+{'photo_id': {'S': 'a1'}, 'status': {'S': 'done'}}
+>>> mock.stop()
+```
+
+同じ項目を、`Table`はふつうの辞書で、`client`は`{"S": …}`の形で返しました。
+
+### 6. エラーの詳しい情報をログに出す
+
+`logging`の`log.exception("メッセージ")`は、`except`の中で使うと、メッセージと一緒に、エラーの詳しい情報（どこで起きたか。トレースバック）もログに出します。`log.warning`は、メッセージだけです。思っていなかったエラーは`log.exception`で、理由の分かっている失敗（壊れた画像など）は`log.warning`で出すと、ログを読む人が区別できます。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 自分で書いてみよう　`CA01-EVNT-002-H1`
 
 **作るファイル：** `aws/05-evnt/02-pipeline/src/handler.py`
@@ -182,6 +305,32 @@ S3の通知を作る前に、キューのポリシーができていないと、
 cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CA01-EVNT-002-H1
 ```
+
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/05-evnt
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/05-evnt
+```
+
+`filebase64sha256(パス)`は、ファイルの中身から、指紋（SHA-256のハッシュ）を作る関数です。中身が1文字でも変わると、別の値になります。Lambdaのレイヤーの`source_code_hash`にこれを入れると、zipの中身が変わったときだけ、Terraformが新しい版を作ります（名前が同じでも、中身の変化に気づけます）。
+
+`app.py`を作って、次の1行を書きます。
+
+```text title="aws/try/05-evnt/app.py"
+print("v1")
+```
+
+```console
+$ terraform console
+> filebase64sha256("${path.module}/app.py")
+"4qglVn7fYBcxbxNRKzXr15VFlFEGXxHtx97QX2vIqQ8="
+> exit
+```
+
+`app.py`を書きかえてから、もう一度試すと、値が変わります。
 
 ## 自分で書いてみよう　`CA01-EVNT-002-H2`
 

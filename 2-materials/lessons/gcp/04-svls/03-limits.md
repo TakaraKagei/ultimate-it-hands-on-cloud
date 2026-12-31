@@ -148,6 +148,60 @@ flowchart LR
     - なぜ、差が出なかったのでしょう。Firestoreのライブラリが、中で何をしているかも考えてください。
     - ジッターが大きく効くのは、どんな場面ですか。
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`retry.py`を書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. 関数を、引数で受け取る
+
+`send_with_retry`は、送る関数（`send`）・待つ関数（`sleep`）・時計（`clock`）・乱数（`rng`）を、**引数で受け取ります**。本番では、ふつうの`time.sleep`などが使われます。試すときは、「待った秒数を覚えるだけ」の関数を渡せます。本当には待たないので、何秒もかけずに確かめられます。
+
+`time.monotonic()`は、時刻あわせで戻ったりしない時計です（経った時間を測るのに使います）。
+
+```pycon
+>>> import random
+>>> answers = iter([(503, ""), (503, ""), (201, "ok")])
+>>> def fake_send():
+...     return next(answers)
+...
+>>> waited = []
+>>> def fake_sleep(sec):
+...     waited.append(sec)
+...
+>>> for attempt in range(5):
+...     status, body = fake_send()
+...     if status != 503:
+...         break
+...     fake_sleep(round(random.random() * 0.2 * 2 ** attempt, 2))
+...
+>>> status, attempt + 1, len(waited)
+(201, 3, 2)
+```
+
+`iter(リスト)`と`next(…)`で、呼ぶたびに次の答えを返す、まねの`send`を作りました。2回503が返り、3回目で201になりました。待つのは2回でした。
+
+### 2. 変わらない集合：frozenset
+
+`frozenset({…})`は、あとから足したり消したりできない集合です。送り直してよい状態コードのように、プログラムの中で変えない決まりに使います。`in`で、入っているかを調べます。
+
+```pycon
+>>> RETRYABLE = frozenset({0, 429, 502, 503, 504})
+>>> 503 in RETRYABLE, 404 in RETRYABLE
+(True, False)
+```
+
+### 3. ここには来ない：raise AssertionError
+
+`for`の中で必ず`return`するので、`for`のあとの行には来ないはずです。それでも、来てしまったとき（考えちがいがあったとき）、すぐ気づけるように`raise AssertionError("ここには来ない")`と書いておきます。何も書かないと、関数は黙って`None`を返し、別の場所でおかしなエラーになります。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 自分で書いてみよう　`CG01-SVLS-003-H1`
 
 **作るファイル：** `gcp/04-svls/03-limits/retry.py`

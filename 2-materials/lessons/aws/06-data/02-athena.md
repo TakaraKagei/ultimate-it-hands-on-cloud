@@ -149,6 +149,64 @@ property to an Athena Workgroup that enforces a centralized output location for 
 | ☆Iceberg | 表の中身の一覧を自分で持つ、開かれた表の形式。行の削除や更新ができる |
 | ☆ワークグループ | Athenaのクエリをまとめる単位。結果の置き場所や、読む量の上限を決める |
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/06-data
+cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/06-data
+```
+
+### 1. replace：文字を置きかえる
+
+`replace(文字列, さがす文字, 置きかえる文字)`は、文字を置きかえる関数です。Glueのデータベースの名前には`-`を使えないので、`_`に置きかえます。
+
+```console
+$ terraform console
+> replace("uitho-bookstore", "-", "_")
+"uitho_bookstore"
+> exit
+```
+
+### 2. dynamic：ブロックを、くり返して作る
+
+`for_each`は、リソースを丸ごとくり返しました。`dynamic "ブロックの名前" { … }`は、リソースの**中のブロック**を、リストの数だけくり返して作ります。`content { … }`の中に1つ分を書き、`ブロックの名前.value`で、今の要素を使います。
+
+次の2つは、同じ意味です。列が多いときに、表（`locals`のリスト）から作れます。
+
+```hcl
+# 1つずつ書く
+columns {
+  name = "sale_id"
+  type = "string"
+}
+columns {
+  name = "store_id"
+  type = "string"
+}
+```
+
+```hcl
+# dynamic で、リストから作る
+locals {
+  sales_columns = [
+    { name = "sale_id", type = "string" },
+    { name = "store_id", type = "string" },
+  ]
+}
+
+dynamic "columns" {
+  for_each = local.sales_columns
+  content {
+    name = columns.value.name
+    type = columns.value.type
+  }
+}
+```
+
+要素がリスト（`["sale_id", "string"]`）なら、`columns.value[0]`・`columns.value[1]`のように、番号で取り出します。
+
 ## 自分で書いてみよう　`CA01-DATA-002-H1`
 
 **作るファイル：** `aws/06-data/02-athena/infra/`（`versions.tf`・`backend.tf`・`providers.tf`・`variables.tf`・`lake.tf`）

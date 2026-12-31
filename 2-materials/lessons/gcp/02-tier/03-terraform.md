@@ -151,6 +151,98 @@ MIGの自動修復は、ヘルスチェックに落ちたVMを**作り直しま�
     - 練習でdb-f1-microを使ったのはなぜですか。本番のまるやまスーパーでは、どう提案しますか。
     - ゾーンの構成と高可用性構成の費用を比べるとき、気をつけることは何ですか（インスタンスの時間の料金だけを見てよいですか）。
 
+## 設計で使うTerraformの書き方を小さく試そう
+
+この設計で初めて使う書き方を、先に手元で試します。クラウドには何も作りません。
+
+```bash
+mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/02-tier
+cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/02-tier
+```
+
+### 1. 値の種類を決める：object
+
+`variable`の`type`に`object({ min = number, max = number })`と書くと、「決まったキーを持つマップ」になります。値は`{ min = 2, max = 4 }`のように書き、`var.mig.min`のように`.キー`で取り出します。`validation`の`condition`でも、`var.mig.min >= 2 && var.mig.min <= var.mig.max`のように使えます。
+
+### 2. for_each と toset：同じものを、キーごとに作る
+
+`for_each`を書くと、同じリソースを、マップか集合の**キー**ごとに作ります。中では、`each.key`（キー）と`each.value`（値）を使えます。リストは、`toset(リスト)`で**集合**（同じものを2つ持たない、順番のないまとまり）にしてから渡します。集合のときは、`each.key`と`each.value`は同じ値です。
+
+設計では、サーバーのサービスアカウントに、2つの役割を付けます。`main.tf`に次のように書きます。`terraform_data`は、Terraformに最初からある、何も作らない練習用のリソースです（`input`に入れた値を覚えるだけ）。
+
+```hcl title="gcp/try/02-tier/main.tf"
+resource "terraform_data" "app_logs" {
+  for_each = toset(["roles/logging.logWriter", "roles/monitoring.metricWriter"])
+  input    = "サービスアカウントに ${each.value} を付ける"
+}
+```
+
+`terraform init`のあと、`plan`で確かめます。作ったものは`種類.名前["キー"]`で指します。
+
+```text
+$ terraform plan
+Terraform will perform the following actions:
+
+  # terraform_data.app_logs["roles/logging.logWriter"] will be created
+  + resource "terraform_data" "app_logs" {
+      + id     = (known after apply)
+      + input  = "サービスアカウントに roles/logging.logWriter を付ける"
+      + output = (known after apply)
+    }
+
+  # terraform_data.app_logs["roles/monitoring.metricWriter"] will be created
+  + resource "terraform_data" "app_logs" {
+      + id     = (known after apply)
+      + input  = "サービスアカウントに roles/monitoring.metricWriter を付ける"
+      + output = (known after apply)
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+```
+
+```console
+$ terraform console
+> toset(["b", "a", "b"])
+toset([
+  "a",
+  "b",
+])
+> exit
+```
+
+### 3. ファイルを読む：path.module と file
+
+`path.module`は、この`.tf`があるフォルダです。`file(パス)`は、ファイルの中身を文字列として読みます。設計では、アプリと起動スクリプトを、インスタンステンプレートの`metadata`に入れます。
+
+```text title="gcp/try/02-tier/app.py"
+print("hi")
+```
+
+```console
+$ terraform console
+> path.module
+"."
+> file("${path.module}/app.py")
+<<EOT
+print("hi")
+
+EOT
+> exit
+```
+
+`<<EOT`から`EOT`までは、何行もある文字列の表し方です。
+
+### 4. 書く順番と、STEPごとの確かめ
+
+ファイルが多いので、設計の順に書き、STEPごとに`terraform validate`で確かめます（01章のとおり、最初に`terraform init -backend=false`を1回）。
+
+1. **STEP 1**：`versions.tf`・`backend.tf`・`providers.tf`・`variables.tf`
+2. **STEP 2**：`network.tf`
+3. **STEP 3**：`database.tf`
+4. **STEP 4**：`compute.tf`・`startup.sh`
+5. **STEP 5**：`lb.tf`
+6. **STEP 6**：`outputs.tf`
+
 ## 自分で書いてみよう　`CG01-TIER-003-H1`
 
 **作るファイル：** `gcp/02-tier/03-terraform/infra/`の10個

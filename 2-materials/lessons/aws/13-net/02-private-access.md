@@ -160,6 +160,45 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CA01-NET-002-H1
 ```
 
+## 設計で使うPythonの書き方を小さく試そう
+
+書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 時間を区切って試す：concurrent.futures
+
+`ThreadPoolExecutor(max_workers=数)`は、スレッド（別の流れ）をいくつか用意しておき、関数を渡すと、空いているスレッドで動かしてくれる仕組みです。`.submit(関数, 引数)`で渡すと、すぐに**フューチャー**（あとで結果が入る箱）が返ります。`.result(timeout=秒)`で結果を待ち、その秒数までに終わらなければ`TimeoutError`になります。
+
+つながらない相手を試すとき、何十秒も待たずに「時間切れ」と分かるように使います。
+
+```pycon
+>>> import time
+>>> from concurrent.futures import ThreadPoolExecutor
+>>> from concurrent.futures import TimeoutError as FutureTimeout
+>>> pool = ThreadPoolExecutor(max_workers=2)
+>>> def slow(sec):
+...     time.sleep(sec)
+...     return f"{sec}秒で終わった"
+...
+>>> pool.submit(slow, 0.1).result(timeout=1)
+'0.1秒で終わった'
+>>> try:
+...     pool.submit(slow, 3).result(timeout=0.5)
+... except FutureTimeout:
+...     print("時間切れ")
+...
+時間切れ
+```
+
+`import … as 名前`で、別の名前を付けて読み込みます（組み込みの`TimeoutError`と区別しやすくするため）。時間切れになっても、スレッドの中の関数は動き続けます（待つのをやめるだけです）。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 中から試すプログラム　`CA01-NET-002-H2`
 
 **作るファイル：** `aws/13-net/02-private-access/probe/probe.py`

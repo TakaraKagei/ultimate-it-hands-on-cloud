@@ -123,6 +123,47 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CG01-DR-003-H1
 ```
 
+## 設計で使うPythonの書き方を小さく試そう
+
+`drill.py`を書く前に、新しく使う書き方を、手元で小さく試します。
+
+```bash
+cd ~/ultimate-it-hands-on-cloud
+source .venv/bin/activate
+python
+```
+
+### 1. 条件に合う最初の1つ：next
+
+`next(式 for … if 条件)`は、条件に合う最初の1つを取り出します。`ipAddresses`のように、種類の違うものが並んだリストから、1つを選ぶときに使います。
+
+```pycon
+>>> inst = {"ipAddresses": [{"type": "OUTGOING", "ipAddress": "203.0.113.9"}, {"type": "PRIMARY", "ipAddress": "203.0.113.5"}]}
+>>> next(a["ipAddress"] for a in inst["ipAddresses"] if a["type"] == "PRIMARY")
+'203.0.113.5'
+>>> msg = "ERROR: (gcloud.sql.backups.restore) The instance is not ready."
+>>> msg[-10:]
+'not ready.'
+```
+
+`文字列[-10:]`は、最後の10文字です。プログラムでは`[-300:]`で、最後の300文字を出します。エラーの説明は長いことがあるので、最後の大事な部分だけを出します。
+
+### やめるときのメッセージ：raise SystemExit
+
+`raise SystemExit(値)`は、プログラムを終わらせます。値が文字列なら、画面（エラーの出力）に出して、終了コード1で終わります。値が数なら、その数が終了コードになります（`raise SystemExit(main())`は、`main()`の返した数を終了コードにする書き方です）。`sys.exit(値)`と同じです。別のプログラムとして動かして、終了コードを確かめます。
+
+```pycon
+>>> import subprocess, sys
+>>> r = subprocess.run([sys.executable, "-c", "raise SystemExit('バックアップがない')"], capture_output=True, text=True)
+>>> r.returncode, r.stderr
+(1, 'バックアップがない\n')
+>>> r = subprocess.run([sys.executable, "-c", "raise SystemExit(2)"])
+>>> r.returncode
+2
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
 ## 訓練のプログラム　`CG01-DR-003-H2`
 
 **作るファイル：** `gcp/14-dr/03-drill/drill/drill.py`
