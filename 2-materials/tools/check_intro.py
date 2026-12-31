@@ -31,7 +31,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-COURSE = "aws gcp"   # 中級では "intermediate"、クラウド編では "aws gcp"（このファイルは、どのコースでもこの1行だけが違う）
+COURSE = "aws gcp"   # 中級では "intermediate"、クラウド編では "aws gcp"、上級では "advanced"（このファイルは、どのコースでもこの1行だけが違う）
 # 前のコースで、すでに試した書き方・説明した名前・示した一般形（*_known.json）。前のコースの --dump-known で作る。
 # 初級にはない。中級には beginner_known.json、クラウド編には intermediate_known.json（初級の分も入っている）を置く
 KNOWN = sorted(Path(__file__).resolve().parent.glob("*_known.json"))
@@ -54,7 +54,7 @@ SYNTAX = {
     "Set": "集合 {a, b}", "Tuple": "タプル (a, b)", "Dict": "辞書 {キー: 値}", "List": "リスト [a, b]",
     "JoinedStr": "f文字列 f\"...{値}...\"", "Match": "match（パターンで分ける）", "Subscript": "添え字 [番号] [キー]",
 }
-OPS = {"Add": "+", "Sub": "-", "Mult": "*", "Div": "/", "FloorDiv": "//", "Mod": "%", "Pow": "**",
+OPS = {"Add": "+", "Sub": "-", "Mult": "*", "MatMult": "@（行列の積）", "Div": "/", "FloorDiv": "//", "Mod": "%", "Pow": "**",
        "LShift": "<<", "RShift": ">>", "BitAnd": "&（ビットのAND）", "BitOr": "|（ビットのOR）", "BitXor": "^",
        "Eq": "==", "NotEq": "!=", "Lt": "<", "LtE": "<=", "Gt": ">", "GtE": ">=", "In": "in", "NotIn": "not in",
        "Is": "is", "IsNot": "is not", "And": "and", "Or": "or", "Not": "not"}
