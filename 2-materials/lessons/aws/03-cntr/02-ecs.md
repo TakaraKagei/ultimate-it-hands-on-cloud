@@ -190,6 +190,12 @@ python check.py CA01-CNTR-002-H1
 
 ### 作って確かめる
 
+```bash title="一般形"
+git rev-parse --short=けた数 HEAD                     # 今のコミットの番号（短い形）
+aws ecr get-login-password | docker login --username AWS --password-stdin レジストリ   # ECR にログインする
+docker push リポジトリ:タグ                           # イメージをレジストリに送る
+```
+
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/03-cntr/02-ecs/infra
 TAG=$(git rev-parse --short=12 HEAD)
@@ -293,6 +299,10 @@ infra/ の Terraform を見て、実行ロールとタスクロールの権限�
 | ターゲットが`unhealthy` | ヘルスチェックのパスが`/health`か。タスクのセキュリティグループが、ALBからの8080を許しているか |
 
 ## 片付け
+
+```bash title="一般形"
+aws secretsmanager list-secrets [--query '取り出す式']   # 秘密の一覧
+```
 
 ```bash
 terraform destroy -var image_tag=$TAG

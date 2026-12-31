@@ -168,6 +168,12 @@ python
 
 売上の予測では、「7日前の数」のように、**過去の数**を特徴量にします。`.shift(7)`は、値を7行うしろにずらします（最初の7行は、前がないので欠けた値`NaN`になる）。`.rolling(3).mean()`は、その行までの3行の平均（移動平均。中級で学びました）です。`min_periods=2`を付けると、2行あれば平均を出します。
 
+```python title="一般形"
+列.shift(行数)                              # 値を、その行数だけうしろにずらす
+列.rolling(行数, min_periods=最低の数).mean()   # その行までの、行数ぶんの平均（移動平均）
+列.tolist()                                 # 列を、ふつうのリストにする
+```
+
 ```pycon
 >>> import pandas as pd
 >>> s = pd.Series([10, 12, 11, 15, 14, 13, 16, 18])
@@ -186,6 +192,12 @@ python
 ### 2. グループごとにずらす
 
 店や商品が違う行を、まとめてずらすと、別の店の数が混ざります。`groupby(列)["列"].shift(1)`は、グループの中だけでずらします。`.transform(関数)`は、グループごとに関数を当てて、元と同じ行数で返します。
+
+```python title="一般形"
+表.groupby("列")["列"].shift(行数)   # グループの中だけでずらす
+表.groupby("列")["列"].transform(関数)   # グループごとに関数を当て、元と同じ行数で返す
+表.dropna(subset=["列名"])           # その列が欠けている行を消す
+```
 
 ```pycon
 >>> df = pd.DataFrame({"store_id": ["S01", "S01", "S01", "S02", "S02"], "qty": [10, 12, 11, 30, 33]})
@@ -212,6 +224,13 @@ python
 
 `pd.Timestamp("日付")`は日時、`pd.Timedelta(days=7)`は7日という長さです。足すと、7日後になります。`列.isin(リスト)`は、値がリストのどれかなら`True`です。`列.notna()`は、欠けていなければ`True`、`.all()`は全部が`True`かを調べます。
 
+```python title="一般形"
+pd.Timestamp("日付")          # 日時
+pd.Timedelta(days=日数)       # 日数ぶんの長さ（日時に足せる）
+列.isin(リスト)               # 値がリストのどれかなら True
+列.notna()                    # 欠けていなければ True
+```
+
 ```pycon
 >>> cutoff = pd.Timestamp("2026-11-30")
 >>> cutoff + pd.Timedelta(days=7)
@@ -227,6 +246,11 @@ np.False_
 ### 4. 1行ずつ取り出す・CSVに書く
 
 `.itertuples(index=False)`は、表を1行ずつ、タプルで取り出します（予測に渡す値の並びを作るときに使います）。`.to_csv(パス, index=False)`は、表をCSVのファイルに書きます（`index=False`は、行の番号を書かない指定）。
+
+```python title="一般形"
+表.itertuples(index=False)      # 1行ずつ、タプルで取り出す
+表.to_csv(パス, index=False)    # 表を CSV のファイルに書く
+```
 
 ```pycon
 >>> [list(r) for r in df[["store_id", "qty"]].itertuples(index=False)]
@@ -244,6 +268,14 @@ S02,33
 ### 5. モデルのファイルを、1つにまとめる
 
 学習したモデルは、`joblib.dump(モデル, パス)`でファイルにします（中身はPythonのオブジェクトを保存したもの）。それを`tarfile`で`model.tar.gz`にまとめます。`tarfile.open(パス, "w:gz")`で書き、`.add(ファイル, arcname="中での名前")`で入れます。読むときは`tarfile.open(パス)`の`.extractall(フォルダ, filter="data")`で取り出します（`filter="data"`は、危ない場所に書き出すファイルを止める指定）。`os.makedirs(フォルダ, exist_ok=True)`は、フォルダを作ります（すでにあってもエラーにしない）。`glob.glob("フォルダ/*.out")`は、形に合うファイルの名前のリストです。`os.remove(パス)`は、ファイルを消します（まとめたあと、元の`model.joblib`を消すのに使います）。
+
+```python title="一般形"
+joblib.dump(モデル, パス)                       # モデルをファイルに保存する
+with tarfile.open(パス, "w:gz") as t:           # tar.gz のファイルを書く（読むときは "r:gz"）
+    t.add(ファイル, arcname="中での名前")
+with tarfile.open(パス, "r:gz") as t:
+    t.getnames()                               # 中のファイルの名前のリスト
+```
 
 ```pycon
 >>> import glob, os, tarfile
@@ -270,7 +302,7 @@ S02,33
 
 ### 6. 学習と予測（scikit-learn）
 
-モデルは、scikit-learnの`HistGradientBoostingRegressor`（数を予測する、決定木を何本も組み合わせたモデル）です。`m.fit(特徴量の表, 答えの列)`で学び、`m.predict(特徴量の表)`で予測します。特徴量の列の**順番**は、学習と予測でそろえます。
+モデルは、scikit-learnの`HistGradientBoostingRegressor`（数を予測する、決定木を何本も組み合わせたモデル）です。読み込むときは`from sklearn.ensemble import HistGradientBoostingRegressor`と書きます。`sklearn.ensemble`は、いくつものモデルを組み合わせる仲間のまとまりです。`m.fit(特徴量の表, 答えの列)`で学び、`m.predict(特徴量の表)`で予測します。特徴量の列の**順番**は、学習と予測でそろえます。
 
 ## 自分で書いてみよう　`CG01-ML-003-H1`
 
@@ -347,6 +379,11 @@ bash run.sh
 1月は、モデルを作ったあとの日なので、本番に一番近い確かめ方です。01で決めた合格の線（16.8%以下）を満たしました。BigQuery MLのARIMA_PLUS_XREG（1〜7日先で15.7%）とほぼ同じですが、こちらは毎朝学び直さなくても、7日前の数を入れれば予測できます。ただし、天気は**実際の値**を予報の代わりに使っています。
 
 登録した版は、次のように見られます。
+
+```bash title="一般形"
+gcloud ai models list --region=リージョン [--filter=条件] [--format='value(項目)']   # モデルの一覧
+gcloud ai models list-version モデルの名前 --region=リージョン   # モデルの版の一覧
+```
 
 ```bash
 ID=$(gcloud ai models list --region=asia-northeast1 --filter=displayName=uitho-komorebi-demand --format='value(name)')

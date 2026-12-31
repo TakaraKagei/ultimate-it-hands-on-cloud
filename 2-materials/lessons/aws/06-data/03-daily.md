@@ -151,6 +151,13 @@ python
 
 Athenaのクエリは、すぐには終わりません。`start_query_execution`で流すと、クエリの番号（`QueryExecutionId`）だけがすぐに返ります。そのあと、`get_query_execution`で状態を見て、`SUCCEEDED`・`FAILED`・`CANCELLED`のどれかになるまで、少しずつ待ちます。
 
+```python title="一般形"
+ath = boto3.client("athena")
+ath.create_work_group(Name="名前", Configuration={"ResultConfiguration": {"OutputLocation": "s3://結果を置く場所/"}})
+ath.start_query_execution(QueryString="SQL", WorkGroup="名前", QueryExecutionContext={"Database": "データベース名"})["QueryExecutionId"]
+ath.get_query_execution(QueryExecutionId=番号)["QueryExecution"]["Status"]["State"]   # 状態を見る
+```
+
 ```pycon
 >>> from moto import mock_aws
 >>> mock = mock_aws()

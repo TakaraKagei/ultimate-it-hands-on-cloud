@@ -170,6 +170,21 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try
 touch main.tf
 ```
 
+```hcl title="一般形"
+種類 "ラベル" {
+  名前 = 値          # 引数
+}
+
+locals {
+  名前 = 値          # local.名前 で取り出す
+}
+
+variable "名前" {
+  type    = 種類      # string・number・bool など
+  default = 値        # 何も渡さなかったときの値（var.名前 で取り出す）
+}
+```
+
 `main.tf`に、次の2つのブロックを打ち込みます。
 
 ```hcl title="gcp/try/main.tf"
@@ -195,6 +210,10 @@ variable "name" {
 `terraform console`は、Pythonの対話モードのように、式を1行ずつ打って結果を見られる画面です。`try`フォルダで`terraform console`と打ち、`>`の後ろに式を打ちます。終わるときは`exit`と打ちます。
 
 まず、値の種類です。`"`で囲んだ文字列、数、`true`・`false`があります。
+
+```bash title="一般形"
+terraform console     # 式を打って、結果を確かめる対話モード（exit で終わる）
+```
 
 ```console
 $ terraform console
@@ -260,6 +279,17 @@ $ terraform console
 
 ブロックの中に、さらにブロックを書くことがあります。ブロックには`=`を付けず、マップの値を入れる引数には`=`を付けます。どちらなのかは、ドキュメントに「Block」か「Argument（Map）」かで書いてあります。
 
+```hcl title="一般形"
+provider "プロバイダー名" {
+  引数 = 値
+  ブロックの名前 {              # 中のブロック（= を付けない）
+    マップの引数 = {            # マップを入れる引数（= を付ける）
+      キー = 値
+    }
+  }
+}
+```
+
 ```hcl
 provider "google" {
   region = "asia-northeast1"
@@ -275,6 +305,18 @@ provider "google" {
 ### Terraform自身の設定：terraform ブロック
 
 `terraform { … }`は、作るものではなく、Terraform自身の設定を書くブロックです。
+
+```hcl title="一般形"
+terraform {
+  required_version = ">= 版"
+  required_providers {
+    プロバイダー名 = {
+      source  = "持ち主/名前"
+      version = "~> 版"
+    }
+  }
+}
+```
 
 ```hcl
 terraform {
@@ -355,6 +397,11 @@ python check.py CG01-START-003-H1
 ```
 
 合格したら、本物で作って、確かめて、消します。
+
+```bash title="一般形"
+gcloud auth application-default login            # Terraform などのプログラムが使う鍵をもらう
+gcloud pubsub topics describe トピック名 [--format="形"]   # Pub/Sub のトピックの設定を表示する
+```
 
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/00-start/03-tools/infra

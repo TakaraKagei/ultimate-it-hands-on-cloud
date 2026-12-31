@@ -311,6 +311,10 @@ postmortem.md を読んで、責める書き方になっていないか、次に
 
 02と合わせて、すべて消します。
 
+```bash title="一般形"
+gcloud monitoring uptime list-configs [--filter="条件"]   # 稼働時間チェックの一覧
+```
+
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/11-ops/02-monitoring
 bash teardown.sh

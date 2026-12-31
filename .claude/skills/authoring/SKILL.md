@@ -30,6 +30,7 @@ argument-hint: "[作業内容（例：NET章を制作）]"
 9. 用語辞典と学習時間を作り直す（`python 2-materials/tools/build_glossary.py`、`python 2-materials/tools/sync_times.py`。直接編集しない）。
 10. コマンドとコードは実際に実行し、出力例は実行結果を使う。実行していないものは「未検証」と書く。
 11. クラウドのリソースは、本物で作って確かめ、その日のうちに消す。名前の頭に `uitho-`、タグ・ラベル `project=uitho-cloud` を付け、それ以外のリソースには触れない。消したあと、AWSは `aws ce get-cost-and-usage`、Google Cloudは予算の画面で費用を確かめる。出力例のアカウントID・プロジェクトID・ユーザー名は伏せる（例：`111122223333`、`uitho-cloud-xxxxxx`）。
+12. 新しい書き方を初めて使う前に、**一般形**（その書き方の決まった形）を示す（DECISIONS No.14）。```言語 title="一般形"```のブロックに、英語や記号の所はそのまま、置きかえる所は日本語（`バケット名`・`リージョン`・`種類`など）で書き、コメントで意味を添える。Pythonでは`[ ]`を「省略できる」の印に使わない（リストと紛れるため）。コマンドでは`[オプション]`の形を使ってよい。関数・メソッドは、本文の`` `cidrsubnet(範囲, 足すビット数, 番号)` ``・`` `s3.put_object(Bucket="バケット名", Key="キー", Body=バイト列)` ``のような形でもよい。一般形の後に、具体的な例を置く。`check_intro.py`は、Pythonの書き方、コマンド（字下げした場所も。console のブロックでは $ の行だけ）、SQLのキーワードについて、一般形が先にあるかを、aws と gcp のそれぞれで確かめる。初級・中級で示した一般形は`intermediate_known.json`から読む（中級の`check_intro.py --dump-known`で作り直す）。Terraformのブロック（`variable`・`count`・`for_each`・`dynamic`・`module`・`lifecycle`など）は検査しないので、手で確かめる。
 
 ## 品質チェック（すべて通してから報告する）
 

@@ -219,6 +219,10 @@ python load.py $IP himawari.shift.example 480 8 200 > himawari.txt
 
 負荷をかけたまま、かもめ物流（4台）を入れ替えます。ここでは、環境変数を変えて入れ替えを起こします。
 
+```bash title="一般形"
+kubectl set env deploy/名前 -n 名前空間 変数=値   # 環境変数を変える（Pod が入れ替わる）
+```
+
 ```bash
 python load.py $IP kamome.shift.example 150 8 200 > roll.txt &
 sleep 20
@@ -256,6 +260,10 @@ kubectl rollout undo deploy/api -n tenant-kamome
 
 ひまわり保育園の名前空間に、`requests`を書かないDeploymentを足してみます。
 
+```bash title="一般形"
+kubectl create deployment 名前 -n 名前空間 --image=イメージ --replicas=台数 [-- コマンド]   # Deployment を手で作る
+```
+
 ```bash
 kubectl create deployment hog -n tenant-himawari \
   --image=asia-northeast1-docker.pkg.dev/${P}/uitho-shift/api:v1 --replicas=4 -- sleep 3600
@@ -273,6 +281,10 @@ Podは1つも作られませんでした。ResourceQuotaが、ひまわり保育
 ここで、メッセージの`requests.memory=2Gi`に気づきます。01ではLimitRangeで、既定の値を256Miにしました。けれど、Autopilotが先に、書いていない`requests`に自分の既定の値を付けていました。**requestsは必ず書きます。** 書かないと、思ったより大きな値が付き、費用が増えたり、上限に当たったりします。
 
 ### ログを見る
+
+```bash title="一般形"
+gcloud logging read '条件' [--limit=件数] [--format=形]   # ログを検索して読む
+```
 
 ```bash
 gcloud logging read 'resource.type="k8s_container" AND resource.labels.namespace_name="tenant-kamome" AND jsonPayload.tenant="kamome"' \
@@ -336,6 +348,10 @@ results.yml を見て、シフトくんの更新と障害対応の手順書に�
 ## 片付け
 
 10章をここで終えるときは、02の`teardown.sh`で、すべて消します。
+
+```bash title="一般形"
+gcloud container clusters list   # GKE のクラスターの一覧
+```
 
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/10-k8s/02-gke

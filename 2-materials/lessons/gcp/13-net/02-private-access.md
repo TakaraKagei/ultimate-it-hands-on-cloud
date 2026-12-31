@@ -140,6 +140,13 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/13-net
 
 何行もある文字列は、**ヒアドキュメント**で書きます。`<<-EOT`の次の行から、`EOT`だけの行までが、1つの文字列になります。`-`を付けると、行の頭の字下げをそろえて取り除くので、コードの字下げに合わせて書けます。中では`${ }`も使えます。
 
+```hcl title="一般形"
+名前 = <<-EOT
+  1行目
+  2行目（${式} も使える）
+EOT
+```
+
 ```hcl title="gcp/try/13-net/main.tf"
 locals {
   name = "uitho"

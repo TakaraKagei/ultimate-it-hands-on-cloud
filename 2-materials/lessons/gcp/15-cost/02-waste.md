@@ -175,6 +175,11 @@ python
 
 `--inventory ファイル`（一覧から読む）と`--project ID`（自分のプロジェクトから読む）は、どちらか1つだけを渡します。`ap.add_mutually_exclusive_group(required=True)`でグループを作り、その中に`add_argument`します。両方を渡したときと、どちらも渡さないときは、エラーで止まります。
 
+```python title="一般形"
+グループ = 引数の解析.add_mutually_exclusive_group(required=True)   # どれか1つだけを渡す引数のまとまり
+グループ.add_argument("--名前")
+```
+
 ```pycon
 >>> import argparse
 >>> ap = argparse.ArgumentParser(prog="waste.py", exit_on_error=False)

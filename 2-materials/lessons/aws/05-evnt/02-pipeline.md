@@ -172,6 +172,13 @@ python
 
 練習用に、撮影日時のExif（写真に付く情報）を入れた、4000×3000の画像を作ります。`Image.new`は、1色の新しい画像を作ります。
 
+```python title="一般形"
+画像 = Image.new("RGB", (幅, 高さ), 色)   # 1色の新しい画像
+exif = Image.Exif()                       # 空の Exif（写真に付く情報）
+exif.get_ifd(まとまりの番号)[番号] = 値    # Exif の、まとまりの中の番号に値を入れる
+画像.save(保存先, "形式", exif=exif)       # 画像を保存する（形式は "JPEG" など）
+```
+
 ```pycon
 >>> import io
 >>> from PIL import Image
@@ -191,6 +198,10 @@ python
 
 `.format`は画像の形式、`.size`は（幅, 高さ）です。撮影日時は、Exifの中の`0x8769`（撮影の情報のまとまり）の、`36867`番（DateTimeOriginal）にあります。`datetime.datetime.strptime(文字列, 形)`は、決まった形の文字列を、日時にします（`%Y`は年、`%m`は月、`%d`は日、`%H:%M:%S`は時刻）。
 
+```python title="一般形"
+画像.getexif().get_ifd(まとまりの番号).get(番号)   # 画像の Exif から、値を1つ読む（なければ None）
+```
+
 ```pycon
 >>> photo = Image.open(io.BytesIO(data))
 >>> photo.format
@@ -208,6 +219,12 @@ python
 ### 3. 小さくして、Exifを付けずに保存する
 
 `.convert("RGB")`は、色の形をRGBにそろえます（PNGの透明などを外して、JPEGで保存できるようにする）。`.copy()`は、画像の複製です。`.thumbnail((幅, 高さ))`は、縦横の比を保ったまま、その大きさに収まるように**その画像自体を**小さくします（新しい画像は返しません）。そのため、元の画像を残したいときは、`.copy()`してから小さくします。
+
+```python title="一般形"
+画像.convert("RGB")           # 色の形を RGB にそろえた、新しい画像
+画像.copy()                   # 画像の複製
+画像.thumbnail((幅, 高さ))    # 縦横の比を保って、その大きさに収まるまで小さくする（その画像自体が変わる）
+```
 
 ```pycon
 >>> small = photo.convert("RGB").copy()
@@ -227,6 +244,14 @@ True
 ### 4. S3を読み書きする
 
 `boto3.client("s3")`のおもな呼び出しです。`put_object`で書き、`head_object`で中身を読まずに大きさなどを確かめ、`get_object`で読みます。`get_object`の返事の`"Body"`は、`.read()`でバイト列になります。
+
+```python title="一般形"
+s3 = boto3.client("s3")
+s3.create_bucket(Bucket="バケット名", CreateBucketConfiguration={"LocationConstraint": "リージョン"})
+s3.put_object(Bucket="バケット名", Key="キー", Body=バイト列, ContentType="形式")   # 書く
+s3.head_object(Bucket="バケット名", Key="キー")                                   # 中身を読まずに、大きさなどを見る
+s3.get_object(Bucket="バケット名", Key="キー")["Body"].read()                      # 読む
+```
 
 ```pycon
 >>> from moto import mock_aws

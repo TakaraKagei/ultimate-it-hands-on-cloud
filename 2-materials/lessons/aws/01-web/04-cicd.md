@@ -205,6 +205,11 @@ python check.py CA01-WEB-004-H2
 1. 03を`apply`し直し、`terraform output`を控える。
 2. GitHubに**非公開**のリポジトリを作り、番号を調べる。
 
+    ```bash title="一般形"
+    gh repo create リポジトリ名 --private        # 非公開のリポジトリを作る
+    gh api APIのパス --jq '取り出す式'           # GitHub の API を呼んで、結果から取り出す
+    ```
+
     ```bash
     gh repo create uitho-bousai-site --private
     gh api repos/自分の名前/uitho-bousai-site --jq '"\(.owner.id) \(.id)"'
@@ -212,6 +217,10 @@ python check.py CA01-WEB-004-H2
 
 3. `oidc/`を`init`・`apply`する（変数は`TF_VAR_...`で渡す）。
 4. リポジトリ変数を入れる（秘密ではないので、Secretsではなく変数）。
+
+    ```bash title="一般形"
+    gh variable set 変数名 -R 持ち主/リポジトリ -b "値"   # GitHub Actions の変数を登録する
+    ```
 
     ```bash
     R=自分の名前/uitho-bousai-site

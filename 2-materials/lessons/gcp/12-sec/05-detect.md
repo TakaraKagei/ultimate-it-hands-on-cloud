@@ -185,6 +185,13 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/12-sec
 
 `trimspace(文字列)`は、文字列の前後の空白と改行を取り除きます。ヒアドキュメント（`<<-EOT`から`EOT`まで。13章でも使います）で書いた条件の式は、最後に改行が付くので、取り除いてから渡します。
 
+```hcl title="一般形"
+名前 = <<-EOT
+  1行目
+  2行目（${式} も使える）
+EOT
+```
+
 ```hcl title="gcp/try/12-sec/main.tf"
 locals {
   expression = <<-EOT
@@ -325,6 +332,11 @@ python read_findings.py $SUB 60
 **`results.yml`：** Security Command Centerを使わなかった理由、作った数とかかった秒数、消した数。フィードが届くまでの秒数（SSHと基本ロール）、絞ったときに届かなかったこと、`scan.py`で見つかったものも書く。
 
 検索は、`gcloud`で次のように呼びます。
+
+```bash title="一般形"
+gcloud asset search-all-resources --scope=projects/プロジェクトID [--query="条件"]      # リソースを探す
+gcloud asset search-all-iam-policies --scope=projects/プロジェクトID [--query="条件"]   # 権限の設定を探す
+```
 
 ```bash
 gcloud asset search-all-resources --scope=projects/$P \

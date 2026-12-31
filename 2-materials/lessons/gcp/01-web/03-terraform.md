@@ -142,6 +142,23 @@ touch main.tf
 
 `output`は、作ったものの値を、外から取り出せるようにするブロックです。
 
+```hcl title="一般形"
+variable "名前" {
+  type        = 種類
+  description = "何の値か"
+  default     = 値
+
+  validation {
+    condition     = 正しいときに true になる式
+    error_message = "止めたときの文。"
+  }
+}
+
+output "名前" {
+  value = 外へ出す値            # terraform output 名前 で取り出す
+}
+```
+
 ```hcl title="gcp/try/01-web/main.tf"
 variable "html_ttl" {
   type        = number
@@ -181,6 +198,10 @@ This was checked by the validation rule at main.tf:6,3-13.
 terraform apply
 ```
 
+```bash title="一般形"
+terraform output [-raw] 出力の名前   # output の値を表示する（-raw は、引用符なしの値だけ）
+```
+
 ```bash
 terraform output -raw ttl
 ```
@@ -216,6 +237,16 @@ depends_on = [google_compute_backend_bucket.site]
 ### 5. lifecycle：作り直しの順番を変える
 
 `lifecycle { … }`は、Terraformの作り方・消し方を変えるブロックです（`=`を付けません）。証明書は、使われている間は消せません。そこで`create_before_destroy = true`にすると、作り直すときに「新しいものを先に作り、付け替えてから、古いものを消す」順番になります。新しいものと古いものが同時にあるので、名前がぶつからないよう、`name`ではなく`name_prefix`（頭だけ決めて、後ろは自動で付ける）を使います。
+
+```hcl title="一般形"
+resource "種類" "名前" {
+  引数 = 値
+  lifecycle {                       # 作り方・消し方を変える（= を付けない）
+    create_before_destroy = true    # 新しいものを先に作ってから、古いものを消す
+    ignore_changes        = [引数]  # クラウドの側で変わっても、元に戻さない
+  }
+}
+```
 
 ```hcl
 resource "google_compute_ssl_certificate" "site" {

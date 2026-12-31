@@ -168,6 +168,14 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/02-tier
 
 `for_each`を書くと、同じリソースを、マップか集合の**キー**ごとに作ります。中では、`each.key`（キー）と`each.value`（値）を使えます。リストは、`toset(リスト)`で**集合**（同じものを2つ持たない、順番のないまとまり）にしてから渡します。集合のときは、`each.key`と`each.value`は同じ値です。
 
+```hcl title="一般形"
+resource "種類" "名前" {
+  for_each = マップか集合        # キーごとに作る
+  引数     = each.key や each.value を使った式
+}
+# 指すとき：種類.名前["キー"]
+```
+
 設計では、サーバーのサービスアカウントに、2つの役割を付けます。`main.tf`に次のように書きます。`terraform_data`は、Terraformに最初からある、何も作らない練習用のリソースです（`input`に入れた値を覚えるだけ）。
 
 ```hcl title="gcp/try/02-tier/main.tf"
@@ -308,6 +316,10 @@ VMにも外部IPはありません（`gcloud compute instances list`で、`NAT_I
 ### 実際に起きたこと：データベースの切り替えで、全台が作り直された
 
 最初は、ロードバランサーと自動修復の**両方に**、データベースまで確かめるヘルスチェック（`/health`）を使っていました。この状態で、`probe.py`（05で作る）を動かしながら、Cloud SQLを切り替えました。
+
+```bash title="一般形"
+gcloud sql instances failover インスタンス名   # 予備のゾーンに切り替える
+```
 
 ```bash
 gcloud sql instances failover uitho-maruyama-xxxx

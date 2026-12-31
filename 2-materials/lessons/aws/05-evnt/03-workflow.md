@@ -185,6 +185,10 @@ python check.py CA01-EVNT-003-H1
 3. `output "state_machine_arn"`。
 <!-- /design -->
 
+```bash title="一般形"
+aws stepfunctions start-execution --state-machine-arn ステートマシンのARN --input '入力のJSON'   # ワークフローを1回動かす
+```
+
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CA01-EVNT-003-H2

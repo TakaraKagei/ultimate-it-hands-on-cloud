@@ -30,6 +30,8 @@ jobs:
         run: python 2-materials/tools/check_content.py
       - name: 演習のチェック（模範解答が合格し、雛形が不合格になるか）
         run: python 2-materials/tools/check_exercises.py
+      - name: 新しい書き方の一般形を、使う前に示しているか
+        run: python 2-materials/tools/check_intro.py
       - name: サイトのビルド（内部リンク切れも検出）
         run: zensical build --strict --clean
       - name: 表示の崩れのチェック（太字・箇条書きが画面に出ていないか）

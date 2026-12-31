@@ -190,6 +190,10 @@ python check.py CG01-K8S-002-H1
 
 ## 作って確かめよう
 
+```bash title="一般形"
+kubectl wait --for=condition=状態 種類/名前 -n 名前空間 --timeout=時間   # その状態になるまで待つ
+```
+
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/10-k8s/02-gke
 bash setup.sh                       # 約5分
@@ -216,6 +220,10 @@ Google Cloudコンソールの「Kubernetes Engine」→「ワークロード」
 3. `main`：`/app`の`app.read_object`で、自分のバケットと、ほかのテナントのバケットを読む。ほかのテナントのAPI（`http://api.<名前空間>.svc.cluster.local/healthz`）に届くかを試す。結果を1行のJSONで出す。
 <!-- /design -->
 
+```bash title="一般形"
+kubectl exec -n 名前空間 deploy/名前 -i -- コマンド   # 動いているコンテナの中で、コマンドを実行する
+```
+
 ```bash
 SUF=${P##*-}
 kubectl exec -n tenant-himawari deploy/api -i -- \
@@ -231,6 +239,10 @@ kubectl exec -n tenant-himawari deploy/api -i -- \
 !!! note "自分の名前空間のAPIに届くかを確かめるとき"
 
     この教材では、APIのPodから、自分の名前空間のService（`http://api`）を呼ぶと届きませんでした。同じ名前空間に別のPodを置いて呼ぶと、200が返りました。確かめるときは、確かめるためのPodを別に置きます。
+
+    ```bash title="一般形"
+    kubectl run 名前 -n 名前空間 --image=イメージ --restart=Never [-- コマンド]   # Pod を1つだけ動かす
+    ```
 
     ```bash
     kubectl run client -n tenant-himawari --image=asia-northeast1-docker.pkg.dev/${P}/uitho-shift/api:v1 \
@@ -258,6 +270,10 @@ curl -H "Host: kamome.shift.example" http://$IP/shifts
 ### ロードバランサの範囲を許さないと
 
 かもめ物流のNetworkPolicyから、ロードバランサの範囲の許可を外してみます。
+
+```bash title="一般形"
+kubectl patch 種類 名前 -n 名前空間 --type=json -p '変更の内容'   # 動いている設定の一部だけを変える
+```
 
 ```bash
 kubectl patch networkpolicy allow-same-namespace-and-lb -n tenant-kamome \

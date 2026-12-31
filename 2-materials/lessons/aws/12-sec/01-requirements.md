@@ -173,6 +173,10 @@ AWSは「クラウド**の**セキュリティ」（建物・機器・基盤）�
 
 AWSには、ポリシーを検証するIAM Access Analyzerがあります。この教材で`data/policies`を検証すると、`iam:PassRole`と`"Action": "*"`は警告されましたが、`s3:*`と`NotAction`は警告されませんでした。道具ごとに見つけるものが違うので、組み合わせて使います。
 
+```bash title="一般形"
+aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY --policy-document file://ファイル   # ポリシーの書き方を検証する
+```
+
 ```bash
 aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY \
   --policy-document file://data/policies/deploy.json \

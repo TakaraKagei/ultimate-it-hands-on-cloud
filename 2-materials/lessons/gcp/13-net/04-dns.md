@@ -134,6 +134,14 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/13-net
 
 `count = 数`を書くと、同じリソースをその数だけ作ります。`0`にすると、作りません。`条件 ? Aのとき : Bのとき`（条件式。Pythonの`A if 条件 else B`）と組み合わせると、「変数が空でなければ作る」ができます。
 
+```hcl title="一般形"
+resource "種類" "名前" {
+  count = 条件 ? 1 : 0           # 条件が成り立つときだけ作る
+  引数  = count.index を使った式  # count.index は 0 から
+}
+# 指すとき：種類.名前[番号]　全部の属性のリスト：種類.名前[*].属性
+```
+
 ```hcl title="gcp/try/13-net/main.tf"
 variable "shadow_zone" {
   type    = string
@@ -242,6 +250,10 @@ DNS {"api.factory.yamabiko.internal": ["10.16.0.2"], "db.factory.yamabiko.intern
 - 手元のPCでは、`api.factory.yamabiko.internal`と`api.example.com`は見つからず、`www.example.com`は公開のアドレスでした
 
 ### レコードを変える
+
+```bash title="一般形"
+gcloud dns record-sets update 名前. --zone ゾーン名 --type 種類 --ttl 秒 --rrdatas 値   # レコードを変える
+```
 
 ```bash
 gcloud dns record-sets update api.factory.yamabiko.internal. --zone uitho-yama-internal \

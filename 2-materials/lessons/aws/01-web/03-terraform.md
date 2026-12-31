@@ -152,6 +152,23 @@ touch main.tf
 
 `output`は、作ったものの値を、外から取り出せるようにするブロックです。
 
+```hcl title="一般形"
+variable "名前" {
+  type        = 種類
+  description = "何の値か"
+  default     = 値
+
+  validation {
+    condition     = 正しいときに true になる式
+    error_message = "止めたときの文。"
+  }
+}
+
+output "名前" {
+  value = 外へ出す値            # terraform output 名前 で取り出す
+}
+```
+
 ```hcl title="aws/try/01-web/main.tf"
 variable "html_ttl" {
   type        = number
@@ -189,6 +206,10 @@ This was checked by the validation rule at main.tf:6,3-13.
 
 ```bash
 terraform apply
+```
+
+```bash title="一般形"
+terraform output [-raw] 出力の名前   # output の値を表示する（-raw は、引用符なしの値だけ）
 ```
 
 ```bash
@@ -376,6 +397,10 @@ AWSLogs/111122223333/CloudFront/EDFDVBD6EXAMPLE.2026-12-22-16.c09989e4.gz
 ```
 
 急ぎの更新は、CLIで無効化します。
+
+```bash title="一般形"
+aws cloudfront create-invalidation --distribution-id 配信のID --paths "パス" "パス"   # CDN の古い控えを消す
+```
 
 ```bash
 aws cloudfront create-invalidation --distribution-id "$(terraform output -raw distribution_id)" --paths "/shelters.html" "/index.html"

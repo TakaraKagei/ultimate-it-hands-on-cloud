@@ -146,6 +146,10 @@ python
 
 `random.uniform(最小, 最大)`は、最小以上・最大以下の小数です。やり直す前に待つ時間を、`random.uniform(0, 上限)`でばらつかせると、ぶつかった人たちが同時にやり直して、また同時にぶつかるのを防げます。
 
+```python title="一般形"
+secrets.token_hex(バイト数)   # 推測できない、16進数の文字（バイト数の2倍の長さ）
+```
+
 ```pycon
 >>> import secrets, random
 >>> code = "R" + secrets.token_hex(5).upper()

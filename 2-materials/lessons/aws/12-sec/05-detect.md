@@ -63,6 +63,11 @@ sources:
 
     会社のアカウントなどで、すでに使っていることがあります。次の2つが空でないときは、Terraformで作りません。H2の`--live`で、検出結果を読むだけにします。
 
+    ```bash title="一般形"
+    aws guardduty list-detectors                     # GuardDuty の検出器の一覧（使っていれば1つ）
+    aws configservice describe-configuration-recorders   # Config の記録の設定
+    ```
+
     ```bash
     aws guardduty list-detectors --query DetectorIds
     aws configservice describe-configuration-recorders --query "ConfigurationRecorders[].name"

@@ -133,6 +133,16 @@ AWSのVPN接続は、1つで2本のトンネルを用意します。トンネル
 
 Google Cloudのプロバイダーでは、作る場所を`project`（プロジェクトのID）と`region`で決めます。全部に付ける印は`default_labels`という**引数**に書きます（AWSの`default_tags`は、`=`を付けないブロックでした）。
 
+```hcl title="一般形"
+provider "google" {
+  project        = プロジェクトID
+  region         = "リージョン"
+  default_labels = {              # 全部に付ける印（マップを入れる引数）
+    キー = "値"
+  }
+}
+```
+
 ```hcl
 provider "google" {
   project = var.gcp_project_id
@@ -283,6 +293,10 @@ redundant: True
 作り終わった直後は、AWSのトンネルの片方が`DOWN`で、約1分半後に2本とも`UP`になりました。AWSのルート表には、伝播で`10.21.0.0/22`が入りました。Cloud Routerは、`10.16.0.0/16`を教わりました（`asPaths`は`64512`）。
 
 ### 3. サーバーどうしが届くか
+
+```bash title="一般形"
+gcloud compute instances get-serial-port-output サーバー名 --zone ゾーン   # サーバーの画面の出力（起動のログ）を読む
+```
 
 ```bash
 gcloud compute instances get-serial-port-output uitho-yama-vpn-peer --zone asia-northeast1-a | grep "^PEER" | tail -3

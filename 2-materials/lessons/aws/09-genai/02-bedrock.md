@@ -160,6 +160,14 @@ python
 
 `import chunk`と書くと、Pythonは、`sys.path`（モジュールを探すフォルダのリスト）の順に`chunk.py`を探します。01のフォルダは、そのリストに入っていません。`sys.path.insert(0, フォルダ)`で、リストの先頭（番号0）に足すと、そこから読み込めます。`リスト.insert(番号, 値)`は、その番号の場所に値を入れる書き方です。
 
+```python title="一般形"
+sys.path.insert(0, フォルダ)   # モジュールを探すフォルダの先頭に足す
+import モジュール名            # そのフォルダの「モジュール名.py」を読み込む
+モジュール名.関数名()           # 読み込んだモジュールの関数を呼ぶ
+```
+
+下の例では、`hello.py`に`greet()`という関数（あいさつを返す）を書いて読み込み、`hello.greet()`で呼びます。
+
 ```pycon
 >>> nums = [10, 20, 30]
 >>> nums.insert(0, 5)
@@ -419,6 +427,11 @@ results.yml を見て、この検索と答えの作り方で、職員に使っ�
 ## 片付け
 
 03でも、この索引を使います。9章を続けないときは、索引とベクトルバケットを消します。
+
+```bash title="一般形"
+aws s3vectors delete-index --vector-bucket-name バケット名 --index-name 索引名   # 索引を消す
+aws s3vectors delete-vector-bucket --vector-bucket-name バケット名            # ベクトルバケットを消す
+```
 
 ```bash
 aws s3vectors delete-index --vector-bucket-name uitho-hoshizora-自分で決めた6文字 --index-name rules

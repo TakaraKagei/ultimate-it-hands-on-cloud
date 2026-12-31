@@ -219,6 +219,10 @@ python load.py $A himawari.shift.example 480 8 200 > himawari.txt
 
 負荷をかけたまま、かもめ物流（4台）を入れ替えます。ここでは、環境変数を変えて入れ替えを起こします。
 
+```bash title="一般形"
+kubectl set env deploy/名前 -n 名前空間 変数=値   # 環境変数を変える（Pod が入れ替わる）
+```
+
 ```bash
 python load.py $A kamome.shift.example 150 8 200 > roll.txt &
 sleep 20
@@ -256,6 +260,10 @@ kubectl rollout undo deploy/api -n tenant-kamome
 
 ひまわり保育園の名前空間に、`requests`を書かないDeployment（4台）を足してみます。
 
+```bash title="一般形"
+kubectl create deployment 名前 -n 名前空間 --image=イメージ --replicas=台数 [-- コマンド]   # Deployment を手で作る
+```
+
 ```bash
 kubectl create deployment hog -n tenant-himawari --image=<リポジトリのURL>:v1 --replicas=4 -- sleep 3600
 kubectl get deploy hog -n tenant-himawari
@@ -274,6 +282,10 @@ hog   2/4   2     2     9s
 ここで気づくことがあります。上限は、**テナントの中で分け合う**ものです。`hog`が上限を使っている間、ひまわり保育園のAPIは、負荷が来ても増えられません。ResourceQuotaは、テナントの外（ほかのテナント）への影響を止めます。テナントの中には、余計なものを置かないようにします。
 
 ### ログを見る
+
+```bash title="一般形"
+kubectl logs -n 名前空間 deploy/名前 [--since=時間]   # コンテナのログを見る
+```
 
 ```bash
 kubectl logs -n tenant-kamome deploy/api --since=10m | tail -3
@@ -342,6 +354,11 @@ results.yml を見て、シフトくんの更新と障害対応の手順書に�
 ## 片付け
 
 10章をここで終えるときは、02の`teardown.sh`で、すべて消します。
+
+```bash title="一般形"
+aws eks list-clusters                                    # クラスターの一覧
+aws elbv2 describe-load-balancers [--query '取り出す式']   # ロードバランサーの一覧
+```
 
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/10-k8s/02-eks

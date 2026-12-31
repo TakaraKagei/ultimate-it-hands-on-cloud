@@ -140,6 +140,11 @@ python
 
 `mock_aws()`の`start()`から`stop()`までの間は、boto3の呼び出しが、まね（moto）に届きます。`boto3.client("サービス名")`で、そのサービスを操作する**クライアント**を作ります。練習用に、表を1つ作ります（本番では、表はTerraformで作ります）。
 
+```python title="一般形"
+ddb = boto3.client("dynamodb")
+ddb.create_table(TableName="表名", KeySchema=キーの決まり, AttributeDefinitions=項目の型, BillingMode="PAY_PER_REQUEST")
+```
+
 ```pycon
 >>> from moto import mock_aws
 >>> mock = mock_aws()
@@ -158,6 +163,11 @@ boto3の呼び出しは、キーワード引数でリクエストを渡し、返
 ### 2. 項目を書く・読む
 
 `client("dynamodb")`では、値を`{"S": 文字列}`（文字列）や`{"N": "数"}`（数。**数も文字列で渡す**）の形で書きます。`put_item`で書き、`get_item`でキーを指定して読みます。読んだ項目は、返事の`"Item"`に入っています。
+
+```python title="一般形"
+ddb.put_item(TableName="表名", Item={"項目": {"S": "文字列"}, "項目": {"N": "数"}})   # 1件書く
+ddb.get_item(TableName="表名", Key={"キーの項目": {"S": "値"}})["Item"]          # キーで1件読む
+```
 
 ```pycon
 >>> key = {"pk": {"S": "RACE#2027"}, "sk": {"S": "CAT#half"}}
@@ -194,6 +204,10 @@ ConditionalCheckFailedException
 
 `Update`の`UpdateExpression`は、どう変えるかの式です。式の中の`:one`は値の置き場所で、`ExpressionAttributeValues`に中身を書きます。`#cap`は名前の置き場所で、`ExpressionAttributeNames`に本当の名前（予約語の`capacity`）を書きます。
 
+```python title="一般形"
+ddb.transact_write_items(TransactItems=[{"Put": 書く内容}, {"Update": 変える内容}])   # 全部成功か、全部取り消しか
+```
+
 ```pycon
 >>> def enter(member):
 ...     put = {"TableName": "entry", "Item": {"pk": {"S": "ENTRY#" + member}, "sk": {"S": "RACE#2027"}}, "ConditionExpression": "attribute_not_exists(pk)"}
@@ -217,6 +231,10 @@ TransactionCanceledException
 ### 5. いくつかの項目を、まとめて読む
 
 `batch_get_item`は、キーをいくつも渡して、まとめて読みます。返事の`"Responses"`の、表の名前のところに、項目のリストが入っています。
+
+```python title="一般形"
+ddb.batch_get_item(RequestItems={"表名": {"Keys": [キー, キー]}})["Responses"]["表名"]   # まとめて読む
+```
 
 ```pycon
 >>> r = ddb.batch_get_item(RequestItems={"entry": {"Keys": [key]}})
@@ -285,6 +303,14 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/04-svls
 02章の`count`は「番号」で同じものを作りました。`for_each`は、マップか集合の**キー**ごとに作ります。中では、`each.key`（キー）と`each.value`（値）を使えます。作ったものは`種類.名前["キー"]`で指します。
 
 番号ではなくキーで区別するので、途中の1つを消しても、ほかのものの名前がずれません（`count`だと、番号がずれて作り直しになることがあります）。
+
+```hcl title="一般形"
+resource "種類" "名前" {
+  for_each = マップか集合        # キーごとに作る
+  引数     = each.key や each.value を使った式
+}
+# 指すとき：種類.名前["キー"]
+```
 
 `map(number)`は「値が数のマップ」という種類です。`main.tf`に次のように書きます。
 
@@ -458,6 +484,11 @@ entry.py を見て、同時に申し込まれたときに、定員を超えた�
 | `apply`のたびに残り枠が戻る | 定員の項目に`ignore_changes = [item]`を付けたか |
 
 ## 片付け
+
+```bash title="一般形"
+aws dynamodb list-tables                            # 表の一覧
+aws cognito-idp list-user-pools --max-results 数     # ユーザープールの一覧
+```
 
 ```bash
 terraform destroy -var 'capacity={half=5,"10k"=3}' -var allow_admin_auth=true

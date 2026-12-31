@@ -149,6 +149,13 @@ python
 
 ふつうはコマンドの引数を読みますが、試すときは、`parse_args`にリストを渡せます。
 
+```python title="一般形"
+引数の解析 = argparse.ArgumentParser()
+引数の解析.add_argument("名前", nargs="?")                    # 位置で渡す引数（? は、なくてもよい）
+引数の解析.add_argument("--名前", type=型, default=ない時の値)  # -- で始まる、名前つきの引数
+結果 = 引数の解析.parse_args(文字列のリスト)                    # 引数を読む（ふつうは、リストを渡さない）
+```
+
 ```pycon
 >>> import argparse
 >>> p = argparse.ArgumentParser()
@@ -185,6 +192,10 @@ True
 | `TimeoutError` | `timeout=`の秒数までに返事がなかった |
 
 `HTTPError`は`URLError`の仲間なので、`except`では、`HTTPError`を先に書きます。だれも待っていないポートにつなぐと、`URLError`になります。
+
+```python title="一般形"
+issubclass(クラス, 親のクラス)   # クラスが、親のクラスの仲間（子孫）なら True
+```
 
 ```pycon
 >>> import urllib.error
@@ -286,6 +297,10 @@ gcloud sql instances failover $DB
 ### 試験3：時間を指定して複製する
 
 注文を3件入れ、時刻を控え、もう1件入れます。
+
+```bash title="一般形"
+date -u +形          # 今の時刻（-u は UTC）を、形のとおりに表示する（%Y は年、%m は月、…）
+```
 
 ```bash
 for i in 1 2 3; do

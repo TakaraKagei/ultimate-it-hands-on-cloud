@@ -82,6 +82,13 @@ flowchart LR
 
 IAM Identity Centerを使っているなら、`aws configure sso`で「プロファイル」を作り、ログインのたびに一時的な鍵をもらいます。
 
+```bash title="一般形"
+aws configure sso                        # SSO のプロファイルを作る（質問に答えていく）
+aws configure                            # アクセスキーを使うときの設定
+aws sso login --profile プロファイル名   # ブラウザでログインして、一時的な鍵をもらう
+aws sts get-caller-identity              # 今、だれとして使っているかを表示する
+```
+
 ```bash
 aws configure sso                       # SSOの開始URL・リージョン・アカウント・役割を選ぶ。名前は uitho にする
 aws sso login --profile uitho           # ブラウザでログインする（鍵は数時間で切れる）
@@ -94,6 +101,10 @@ IAMユーザーのアクセスキーを使う場合は、キーをファイル�
 ### 2. 状態ファイルのバケットを作る
 
 状態ファイルのバケットは、Terraformで作るものを管理する**前**に必要なので、CLIで作ります。
+
+```bash title="一般形"
+aws s3api 操作の名前 --bucket バケット名 [オプション]   # S3 を、APIの操作の名前で細かく使う
+```
 
 ```bash
 # 名前は世界で1つ。末尾を自分で変える
@@ -161,6 +172,21 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try
 touch main.tf
 ```
 
+```hcl title="一般形"
+種類 "ラベル" {
+  名前 = 値          # 引数
+}
+
+locals {
+  名前 = 値          # local.名前 で取り出す
+}
+
+variable "名前" {
+  type    = 種類      # string・number・bool など
+  default = 値        # 何も渡さなかったときの値（var.名前 で取り出す）
+}
+```
+
 `main.tf`に、次の2つのブロックを打ち込みます。
 
 ```hcl title="aws/try/main.tf"
@@ -186,6 +212,10 @@ variable "name" {
 `terraform console`は、Pythonの対話モードのように、式を1行ずつ打って結果を見られる画面です。`try`フォルダで`terraform console`と打ち、`>`の後ろに式を打ちます。終わるときは`exit`と打ちます。
 
 まず、値の種類です。`"`で囲んだ文字列、数、`true`・`false`があります。
+
+```bash title="一般形"
+terraform console     # 式を打って、結果を確かめる対話モード（exit で終わる）
+```
 
 ```console
 $ terraform console
@@ -251,6 +281,17 @@ $ terraform console
 
 ブロックの中に、さらにブロックを書くことがあります。ブロックには`=`を付けず、マップの値を入れる引数には`=`を付けます。どちらなのかは、ドキュメントに「Block」か「Argument（Map）」かで書いてあります。
 
+```hcl title="一般形"
+provider "プロバイダー名" {
+  引数 = 値
+  ブロックの名前 {              # 中のブロック（= を付けない）
+    マップの引数 = {            # マップを入れる引数（= を付ける）
+      キー = 値
+    }
+  }
+}
+```
+
 ```hcl
 provider "aws" {
   region = "ap-northeast-1"
@@ -266,6 +307,18 @@ provider "aws" {
 ### Terraform自身の設定：terraform ブロック
 
 `terraform { … }`は、作るものではなく、Terraform自身の設定を書くブロックです。
+
+```hcl title="一般形"
+terraform {
+  required_version = ">= 版"
+  required_providers {
+    プロバイダー名 = {
+      source  = "持ち主/名前"
+      version = "~> 版"
+    }
+  }
+}
+```
 
 ```hcl
 terraform {

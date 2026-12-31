@@ -217,6 +217,11 @@ python loadtest.py --url $U --date 2028-04-05 --area west --n 100 --workers 8 --
 
 続けて、設定を壊して戻します。
 
+```bash title="一般形"
+seq 始め 終わり              # 始めから終わりまでの数を、1行に1つ出す
+for 変数 in $(seq 1 60); do コマンド; done   # 60回くり返す
+```
+
 ```bash
 FN=$(terraform -chdir=../02-build/infra output -raw function)
 aws lambda update-function-configuration --function-name $FN \

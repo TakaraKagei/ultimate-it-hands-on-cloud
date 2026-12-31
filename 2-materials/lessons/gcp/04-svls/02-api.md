@@ -143,6 +143,12 @@ python
 
 `db.collection("名前")`でコレクション、`.document("ID")`でドキュメントの**場所**（参照）を作ります。場所を作るだけでは、通信しません。
 
+```python title="一般形"
+db = firestore.Client()
+場所 = db.collection("コレクション名").document("ID")   # ドキュメントの場所（まだ通信しない）
+場所.collection("コレクション名").document("ID")       # ドキュメントの下のコレクション
+```
+
 ```pycon
 >>> from google.auth.credentials import AnonymousCredentials
 >>> from google.cloud import firestore
@@ -162,6 +168,11 @@ python
 ### 2. 条件で探すクエリと、数を増やす印
 
 `.where(filter=FieldFilter("項目", "比べ方", 値))`で、条件に合うドキュメントを探す**クエリ**を作ります。`.where`をつなげると、両方の条件になります。`firestore.Increment(-1)`は、「今の値から1減らす」という印です。読まずに、サーバーの側で数を変えられます。
+
+```python title="一般形"
+クエリ = db.collection("名前").where(filter=FieldFilter("項目", "比べ方", 値))   # 条件に合うものを探す
+場所.update({"項目": firestore.Increment(数)})   # 読まずに、サーバーの側で数を足す（減らすときは負の数）
+```
 
 ```pycon
 >>> from google.cloud.firestore_v1.base_query import FieldFilter
@@ -208,6 +219,13 @@ ok = take(db.transaction(), shard)
 ### 5. エラーの種類
 
 Google Cloudのライブラリのエラーは、`google.api_core.exceptions`にまとまっています。たとえば、すでにある（`create`の失敗）は`AlreadyExists`、取り消された（トランザクションがぶつかった）は`Aborted`です。どちらも`GoogleAPICallError`の仲間で、`.code`にHTTPの状態コードが入ります（どちらも409です）。
+
+```python title="一般形"
+from google.api_core import exceptions as gexc
+gexc.AlreadyExists("説明")    # すでにある（create の失敗）
+gexc.Aborted("説明")          # 取り消された（トランザクションがぶつかった）
+エラー.code                    # HTTP のステータスの番号
+```
 
 ```pycon
 >>> from google.api_core import exceptions as gexc
@@ -350,6 +368,11 @@ main.py を見て、トランザクションの外で決めたことを、中で
 | APIキーが消せない（`APIKEYS_DELETE_INCOMPATIBLE_WITH_USAGE`） | 7日以内に使われたキーは、守りのために消せない。`--no-check-existing-usage`を付けて消す |
 
 ## 片付け
+
+```bash title="一般形"
+gcloud firestore indexes composite list   # 複合インデックスの一覧
+gcloud firestore fields ttls update 項目 --collection-group 名前 --disable-ttl   # TTL の設定を外す
+```
 
 ```bash
 gcloud run services delete uitho-entry --region asia-northeast1

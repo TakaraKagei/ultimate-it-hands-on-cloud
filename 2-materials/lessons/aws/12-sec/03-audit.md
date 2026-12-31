@@ -324,6 +324,11 @@ user:you: 写真 1 枚、見た 1 回、断られた 0 回
 
 ### 記録が書き換えられていないか
 
+```bash title="一般形"
+aws cloudtrail describe-trails --trail-name-list 証跡の名前 [--query '取り出す式']   # 証跡の設定
+aws cloudtrail validate-logs --trail-arn 証跡のARN --start-time 時刻   # 記録が書き換えられていないか確かめる
+```
+
 ```bash
 ARN=$(aws cloudtrail describe-trails --trail-name-list uitho-aoba-trail --query "trailList[0].TrailARN" --output text)
 aws cloudtrail validate-logs --trail-arn $ARN --start-time $(date -u -v-2H +%Y-%m-%dT%H:%M:%SZ)
@@ -338,6 +343,11 @@ aws cloudtrail validate-logs --trail-arn $ARN --start-time $(date -u -v-2H +%Y-%
 ### 外から使えるものを見つける
 
 わざと、だれでも送れるSQSのキューを作り、Access Analyzerが見つけるまでの時間を測ります。
+
+```bash title="一般形"
+aws sqs create-queue --queue-name キュー名 [--tags 名前=値]       # キューを作る
+aws sqs set-queue-attributes --queue-url キューのURL --attributes file://ファイル   # 設定を変える
+```
 
 ```bash
 ACCT=$(aws sts get-caller-identity --query Account --output text)

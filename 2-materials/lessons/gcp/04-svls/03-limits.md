@@ -164,6 +164,12 @@ python
 
 `time.monotonic()`は、時刻あわせで戻ったりしない時計です（経った時間を測るのに使います）。
 
+```python title="一般形"
+random.random()          # 0 以上 1 未満の、でたらめな小数
+並び = iter(リスト)       # リストから、1つずつ取り出せる並びを作る
+next(並び)               # 並びから、次の1つを取り出す
+```
+
 ```pycon
 >>> import random
 >>> answers = iter([(503, ""), (503, ""), (201, "ok")])
@@ -199,6 +205,21 @@ python
 ### 3. ここには来ない：raise AssertionError
 
 `for`の中で必ず`return`するので、`for`のあとの行には来ないはずです。それでも、来てしまったとき（考えちがいがあったとき）、すぐ気づけるように`raise AssertionError("ここには来ない")`と書いておきます。何も書かないと、関数は黙って`None`を返し、別の場所でおかしなエラーになります。
+
+**ここには来ない、という印**：くり返しの後ろのように、「正しく書けていれば、ここには来ない」場所には、`raise AssertionError("説明")`を置くことがあります。もし来てしまったら、すぐに気づけます。
+
+```python title="一般形"
+raise AssertionError("説明")   # 来るはずのない場所に来た、というエラーを起こす
+```
+
+```pycon
+>>> try:
+...     raise AssertionError("ここには来ない")
+... except AssertionError as e:
+...     print("受け止めた：", e)
+...
+受け止めた： ここには来ない
+```
 
 試し終わったら、`exit()`で対話モードを終わります。
 

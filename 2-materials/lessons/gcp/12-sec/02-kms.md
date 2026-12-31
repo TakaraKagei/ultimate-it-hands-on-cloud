@@ -253,6 +253,28 @@ python
 2
 ```
 
+**プログラムを終わらせる**：`raise SystemExit(値)`は、プログラムをそこで終わらせます。値が数なら、それが終了コードになります（`raise SystemExit(main())`は、`main()`の返した数で終わる）。値が文字なら、その文を標準エラーに出して、終了コード1で終わります。対話モードでそのまま起こすと対話モードも終わるので、`except`で受け止めて中身を見ます。
+
+```python title="一般形"
+raise SystemExit(終了コード)   # その数の終了コードで終わる（0 は成功）
+raise SystemExit("説明の文")   # 文を出して、終了コード 1 で終わる
+```
+
+```pycon
+>>> try:
+...     raise SystemExit("つなげなかった")
+... except SystemExit as e:
+...     print("終わる理由：", e.code)
+...
+終わる理由： つなげなかった
+>>> try:
+...     raise SystemExit(1)
+... except SystemExit as e:
+...     print("終了コード：", e.code)
+...
+終了コード： 1
+```
+
 試し終わったら、`exit()`で対話モードを終わります。
 
 ## 使って確かめよう　`CG01-SEC-002-H2`
@@ -395,6 +417,10 @@ results.yml を見て、森さんが保健所に「だれが患者さんのデ�
 ## 片付け
 
 03でも、このバケットと鍵を使います。続けて03に進むときは、03の最後に消します。ここで終えるときは、次のように消します。
+
+```bash title="一般形"
+gcloud kms keys versions list --key=鍵の名前 --keyring=キーリング --location=リージョン   # 鍵の版の一覧
+```
 
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/12-sec/02-kms/infra

@@ -237,6 +237,10 @@ python eval.py ../data/eval.yml --guardrail
 
 どの判定で止めたかは、ガードレールだけを呼ぶ`apply-guardrail`で確かめられます。
 
+```bash title="一般形"
+aws bedrock-runtime apply-guardrail --guardrail-identifier ガードレールのID --guardrail-version 版 --source INPUT --content '[{"text": {"text": "文"}}]'   # ガードレールだけを呼ぶ
+```
+
 ```bash
 aws bedrock-runtime apply-guardrail --guardrail-identifier $GUARDRAIL_ID \
   --guardrail-version $GUARDRAIL_VERSION --source INPUT \
@@ -378,6 +382,10 @@ results.yml を見て、このQ&Aを来週から全職員に使ってもらっ�
 ## 片付け
 
 9章をここで終えるなら、ガードレールと、02の索引・ベクトルバケットを消します。ガードレールは、置いているだけなら料金はかかりません。
+
+```bash title="一般形"
+aws bedrock delete-guardrail --guardrail-identifier ガードレールのID   # ガードレールを消す
+```
 
 ```bash
 aws bedrock delete-guardrail --guardrail-identifier $GUARDRAIL_ID

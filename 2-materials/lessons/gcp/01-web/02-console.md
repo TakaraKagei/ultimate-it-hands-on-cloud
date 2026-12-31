@@ -157,6 +157,11 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=bousai.minato.examp
 
 作ったあと、バケットの「権限」で、`service-<プロジェクト番号>@https-lb.iam.gserviceaccount.com`に「Storage オブジェクト閲覧者」を付けます。プロジェクト番号は、コンソールのトップの「プロジェクト情報」で分かります。
 
+```bash title="一般形"
+gcloud projects describe プロジェクトID --format='value(項目)'   # プロジェクトの情報から、1つの項目を取り出す
+gcloud compute 種類 create 名前 [--global] [オプション]           # ロードバランサの部品を作る
+```
+
 ```bash
 N=uitho-minato
 NUM=$(gcloud projects describe "$(gcloud config get project)" --format='value(projectNumber)')

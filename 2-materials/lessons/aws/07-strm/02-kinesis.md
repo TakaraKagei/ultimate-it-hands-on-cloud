@@ -233,6 +233,10 @@ python sensor_sim.py --minutes 6 --speed 0 --heat H05 --offline H09-N1 \
 
 `--speed 0`は、「いまから6分前まで」の値を、待たずにまとめて送ります。壊れた値も送ってみましょう。
 
+```bash title="一般形"
+aws kinesis put-record --stream-name ストリーム名 --partition-key 振り分けのキー --data '中身' [オプション]   # 1件送る
+```
+
 ```bash
 aws kinesis put-record --stream-name uitho-hinata-readings --partition-key bad \
   --cli-binary-format raw-in-base64-out --data 'not json'

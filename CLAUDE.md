@@ -42,6 +42,7 @@ zensical build --strict            # サイトのビルド
 python 2-materials/tools/check_render.py       # ビルドしたサイトで、太字・箇条書きの崩れの検査
 python 2-materials/tools/check_content.py      # ID・front matter・答え合わせファイルの検査
 python 2-materials/tools/check_exercises.py    # 演習の検査（模範解答は合格・何もない状態は不合格）
+python 2-materials/tools/check_intro.py        # 新しい書き方の一般形を、使う前に示しているか（Python・コマンド・SQL）
 cd 1-workspace && python check.py <問題ID>      # 学習者の演習の動作確認（例：CA01-WEB-002-H1）
 ```
 

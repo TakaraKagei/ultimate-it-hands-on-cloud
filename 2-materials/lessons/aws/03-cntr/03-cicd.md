@@ -244,6 +244,10 @@ release.yml を見て、失敗したのに成功に見えるところや、権�
 
 ## 片付け
 
+```bash title="一般形"
+aws ecs list-task-definitions --family-prefix 名前 --status ACTIVE   # タスク定義の版の一覧
+```
+
 ```bash
 terraform -chdir=oidc destroy -var ...
 # 02 の infra を destroy する

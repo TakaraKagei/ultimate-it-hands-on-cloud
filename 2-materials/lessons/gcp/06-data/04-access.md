@@ -195,6 +195,12 @@ b'{"access": [{"role": "READER"}]}\n'
 
 `bq update --source ファイル`は、ファイルで設定を受け取ります。`tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)`は、名前の付いた一時的なファイルを作ります。置き場所は、OSの一時フォルダです。`.name`がファイルの場所です。`delete=False`は、閉じても消さない指定で、`with`を出たあと、別のコマンドに渡せます。`json.dump(値, ファイル)`は、値をJSONにしてファイルに書きます（`json.dumps`は文字列を返す、`json.dump`はファイルに書く）。
 
+```python title="一般形"
+with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:   # 名前の付いた一時的なファイル
+    f.write(中身)
+os.remove(f.name)                                                         # ファイルを消す
+```
+
 ```pycon
 >>> import tempfile, os
 >>> with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:

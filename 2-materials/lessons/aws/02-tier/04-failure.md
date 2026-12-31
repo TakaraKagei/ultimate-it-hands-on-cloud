@@ -140,6 +140,13 @@ python
 
 ふつうはコマンドの引数を読みますが、試すときは、`parse_args`にリストを渡せます。
 
+```python title="一般形"
+引数の解析 = argparse.ArgumentParser()
+引数の解析.add_argument("名前", nargs="?")                    # 位置で渡す引数（? は、なくてもよい）
+引数の解析.add_argument("--名前", type=型, default=ない時の値)  # -- で始まる、名前つきの引数
+結果 = 引数の解析.parse_args(文字列のリスト)                    # 引数を読む（ふつうは、リストを渡さない）
+```
+
 ```pycon
 >>> import argparse
 >>> p = argparse.ArgumentParser()
@@ -176,6 +183,10 @@ True
 | `TimeoutError` | `timeout=`の秒数までに返事がなかった |
 
 `HTTPError`は`URLError`の仲間なので、`except`では、`HTTPError`を先に書きます。だれも待っていないポートにつなぐと、`URLError`になります。
+
+```python title="一般形"
+issubclass(クラス, 親のクラス)   # クラスが、親のクラスの仲間（子孫）なら True
+```
 
 ```pycon
 >>> import urllib.error
@@ -255,6 +266,10 @@ aws rds describe-events --source-type db-instance --source-identifier uitho-maru
 
 注文を入れ、その時刻を控えます。`LatestRestorableTime`が控えた時刻を過ぎるまで待ってから戻します。
 
+```bash title="一般形"
+date -u +形          # 今の時刻（-u は UTC）を、形のとおりに表示する（%Y は年、%m は月、…）
+```
+
 ```bash
 MARK=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 curl -s -X POST $URL/api/orders -H 'Content-Type: application/json' -d '{"item":"控えの注文","qty":1}'
@@ -277,6 +292,10 @@ aws rds delete-db-instance --db-instance-identifier uitho-maruyama-pitr --skip-f
 ```
 
 ### 試験4：全台を入れ替える
+
+```bash title="一般形"
+aws autoscaling start-instance-refresh --auto-scaling-group-name グループ名 [オプション]   # 全台を順に入れ替える
+```
 
 ```bash
 aws autoscaling start-instance-refresh --auto-scaling-group-name uitho-maruyama-app \

@@ -263,6 +263,11 @@ handler.py を見て、同じ暑い値が「親機の送り直し」で2回、�
 
 07章で作ったものを、すべて消します。
 
+```bash title="一般形"
+aws kinesis list-streams                                 # ストリームの一覧
+aws cloudwatch describe-alarms --alarm-name-prefix 名前の頭   # アラームの一覧
+```
+
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/07-strm
 (cd 03-detect/infra && terraform destroy)

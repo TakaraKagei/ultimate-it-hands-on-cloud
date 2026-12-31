@@ -48,6 +48,10 @@ sources:
 
 シミュレーターを動かして、どんな値が来るか見ておきましょう。
 
+```bash title="一般形"
+wc -l ファイル   # ファイルの行数を数える
+```
+
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/07-strm/sim
 python sensor_sim.py --minutes 6 --speed 0 --heat H05 --flaky H02-N3 --dup-rate 0.02 > /tmp/sim.jsonl

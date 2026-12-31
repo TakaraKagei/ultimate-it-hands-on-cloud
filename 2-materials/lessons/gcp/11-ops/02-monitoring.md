@@ -281,6 +281,10 @@ python
 | `random.uniform(最小, 最大)` | 最小以上・最大以下の小数 |
 | `random.expovariate(rate)` | 平均が`1 / rate`になる、ばらばらな待ち時間。お客さんが来る間隔のように、ばらつく |
 
+```python title="一般形"
+random.expovariate(rate)   # 平均が 1 / rate になる、ばらばらな待ち時間
+```
+
 ```pycon
 >>> import random
 >>> random.seed(1)

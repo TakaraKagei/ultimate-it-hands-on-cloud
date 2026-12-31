@@ -163,6 +163,14 @@ touch main.tf hello.tftpl app.py
 
 `cidrsubnet(範囲, 足すビット数, 番号)`は、大きなIPアドレスの範囲を、小さく区切った何番目かを返す関数です。`/16`に8ビット足すと`/24`になり、番号の分だけずれます。
 
+```hcl title="一般形"
+resource "種類" "名前" {
+  count = 数                    # その数だけ作る
+  引数  = count.index を使った式  # count.index は 0 から
+}
+# 指すとき：種類.名前[番号]　全部の属性のリスト：種類.名前[*].属性
+```
+
 `try/02-tier/main.tf`に、次のように書きます。`terraform_data`は、Terraformに最初からある、何も作らない練習用のリソースです（`input`に入れた値を覚えるだけ）。
 
 ```hcl title="aws/try/02-tier/main.tf"
@@ -416,6 +424,11 @@ arn:aws:iam::111122223333:role/aws-service-role/autoscaling.amazonaws.com/AWSSer
 
 ターゲットが`unhealthy`のままでした。SSHは使えないので、**Run Command**でサーバーの中のログを読みます。
 
+```bash title="一般形"
+aws ssm send-command --instance-ids サーバーのID --document-name AWS-RunShellScript --parameters 'commands=["コマンド"]'   # サーバーの中でコマンドを動かす
+aws ssm get-command-invocation --command-id 命令のID --instance-id サーバーのID   # その結果を読む
+```
+
 ```bash
 aws ssm send-command --instance-ids i-xxxx --document-name AWS-RunShellScript \
   --parameters 'commands=["systemctl is-active shop","journalctl -u shop --no-pager -n 15"]'
@@ -472,6 +485,11 @@ terraform destroy
 ```
 
 実際には約5分で消えました（RDSが3分24秒、NATが1分21秒）。消したあとで確かめます。
+
+```bash title="一般形"
+aws rds describe-db-instances [--query '取り出す式']   # データベースの一覧
+aws ec2 describe-種類 [--filters Name=項目,Values=値] [--query '取り出す式']   # EC2 の部品（instances・nat-gateways など）の一覧
+```
 
 ```bash
 aws rds describe-db-instances --query 'DBInstances[?starts_with(DBInstanceIdentifier,`uitho`)].DBInstanceIdentifier'

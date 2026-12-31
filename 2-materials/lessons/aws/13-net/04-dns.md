@@ -135,6 +135,13 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/try/13-net
 
 何行もある文字列は、**ヒアドキュメント**で書きます。`<<-EOT`の次の行から、`EOT`だけの行までが、1つの文字列になります。`-`を付けると、行の頭の字下げをそろえて取り除くので、コードの字下げに合わせて書けます。中では`${ }`も使えます。
 
+```hcl title="一般形"
+名前 = <<-EOT
+  1行目
+  2行目（${式} も使える）
+EOT
+```
+
 ```hcl title="aws/try/13-net/main.tf"
 locals {
   name = "uitho"
@@ -207,6 +214,28 @@ python
 >>> r = subprocess.run([sys.executable, "-c", "raise SystemExit(2)"])
 >>> r.returncode
 2
+```
+
+**プログラムを終わらせる**：`raise SystemExit(値)`は、プログラムをそこで終わらせます。値が数なら、それが終了コードになります（`raise SystemExit(main())`は、`main()`の返した数で終わる）。値が文字なら、その文を標準エラーに出して、終了コード1で終わります。対話モードでそのまま起こすと対話モードも終わるので、`except`で受け止めて中身を見ます。
+
+```python title="一般形"
+raise SystemExit(終了コード)   # その数の終了コードで終わる（0 は成功）
+raise SystemExit("説明の文")   # 文を出して、終了コード 1 で終わる
+```
+
+```pycon
+>>> try:
+...     raise SystemExit("つなげなかった")
+... except SystemExit as e:
+...     print("終わる理由：", e.code)
+...
+終わる理由： つなげなかった
+>>> try:
+...     raise SystemExit(1)
+... except SystemExit as e:
+...     print("終了コード：", e.code)
+...
+終了コード： 1
 ```
 
 試し終わったら、`exit()`で対話モードを終わります。
@@ -294,6 +323,10 @@ infra/dns.tf を見て、本社と工場の端末からもこの名前を引け�
     - 社内の名前には、公開されていない名前（`.internal`など）を使う
 
 ## 片付け
+
+```bash title="一般形"
+aws route53 list-hosted-zones [--query '取り出す式']   # ホストゾーンの一覧
+```
 
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/13-net/04-dns/infra

@@ -257,6 +257,12 @@ python seed.py --host ... --secret ... --summary-only > ../../03-drill/drill/exp
 
 計画は毎日3時に動きます。待たずに確かめるため、その場で取ります。
 
+```bash title="一般形"
+aws backup start-backup-job --backup-vault-name 保管庫 --resource-arn 対象のARN --iam-role-arn 役割のARN   # その場でバックアップを取る
+aws backup describe-backup-job --backup-job-id ジョブのID   # ジョブの状態
+aws backup start-copy-job --recovery-point-arn 復元点のARN --source-backup-vault-name 保管庫 --destination-backup-vault-arn 写し先の保管庫のARN --iam-role-arn 役割のARN   # 別の保管庫へ写す
+```
+
 ```bash
 cd ../infra
 JOB=$(aws backup start-backup-job --backup-vault-name $(terraform output -raw tokyo_vault) \

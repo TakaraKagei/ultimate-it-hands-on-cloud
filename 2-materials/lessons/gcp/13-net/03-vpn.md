@@ -142,6 +142,17 @@ cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/try/13-net
 
 AWSのプロバイダーでは、全部に付ける印を`default_tags`という**ブロック**に書きます（Google Cloudの`default_labels`は`=`を付ける引数でした）。
 
+```hcl title="一般形"
+provider "aws" {
+  引数 = 値
+  ブロックの名前 {              # 中のブロック（= を付けない）
+    マップの引数 = {            # マップを入れる引数（= を付ける）
+      キー = 値
+    }
+  }
+}
+```
+
 ```hcl
 provider "aws" {
   region = "ap-northeast-1"
@@ -308,6 +319,10 @@ redundant: True
 作り終わった直後は、AWSのトンネルの片方が`DOWN`で、約1分半後に2本とも`UP`になりました。AWSのルート表には、伝播で`10.16.0.0/22`が入りました。Cloud Routerは、`10.21.0.0/16`を教わりました（`asPaths`は`64512`）。
 
 ### 3. サーバーどうしが届くか
+
+```bash title="一般形"
+aws ec2 get-console-output --instance-id サーバーのID --latest --output text   # サーバーの画面の出力（起動のログ）を読む
+```
 
 ```bash
 gcloud compute instances get-serial-port-output uitho-yama-vpn-peer --zone asia-northeast1-a | grep "^PEER" | tail -3

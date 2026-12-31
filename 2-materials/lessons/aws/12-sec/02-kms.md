@@ -209,6 +209,12 @@ python
 
 `get_secret_value(SecretId=…)`は、いまの版（`AWSCURRENT`）の値を返します。`"SecretString"`が値の文字列（ここではJSON）、`"VersionId"`が版の番号です。
 
+```python title="一般形"
+sm = boto3.client("secretsmanager")
+sm.create_secret(Name="名前", SecretString="値")["ARN"]          # 秘密を作る
+sm.get_secret_value(SecretId=秘密のARN)["SecretString"]         # 今の版（AWSCURRENT）の値を読む
+```
+
 ```pycon
 >>> from moto import mock_aws
 >>> mock = mock_aws()
@@ -227,6 +233,12 @@ python
 1つの秘密の値は、いくつもの**版**を持ちます。版には`AWSCURRENT`（いま使う）・`AWSPENDING`（準備中）・`AWSPREVIOUS`（1つ前）の**ラベル**が付きます。`describe_secret`の`"VersionIdsToStages"`は、「版の番号 → ラベルのリスト」の辞書です。
 
 `put_secret_value(…, ClientRequestToken=版の番号, VersionStages=["AWSPENDING"])`で、新しい版を準備中として置きます。`update_secret_version_stage`で、`AWSCURRENT`のラベルを新しい版に移します。
+
+```python title="一般形"
+sm.put_secret_value(SecretId=秘密のARN, SecretString="値", ClientRequestToken=版の番号, VersionStages=["AWSPENDING"])
+sm.describe_secret(SecretId=秘密のARN)["VersionIdsToStages"]     # 版の番号 → ラベルのリスト
+sm.update_secret_version_stage(SecretId=秘密のARN, VersionStage="AWSCURRENT", MoveToVersionId=新しい版, RemoveFromVersionId=古い版)
+```
 
 ```pycon
 >>> token = str(uuid.uuid4())
@@ -408,6 +420,10 @@ results.yml を見て、森さんが保健所に「だれが患者さんのデ�
 ## 片付け
 
 03でも、このバケットと鍵を使います。続けて03に進むときは、03の最後に消します。ここで終えるときは、次のように消します。
+
+```bash title="一般形"
+aws kms list-aliases [--query '取り出す式']   # 鍵の別名の一覧
+```
 
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/12-sec/02-kms/infra

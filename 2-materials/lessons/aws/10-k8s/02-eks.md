@@ -222,6 +222,14 @@ $ terraform console
 - 使う側：`module "名前" { source = "フォルダ"  入力の名前 = 値 }`。`for_each`も使える
 - 部品の`output`は、`module.名前["キー"].出力の名前`で使う
 
+```hcl title="一般形"
+module "名前" {
+  source     = "./フォルダ"      # 部品（.tf の入ったフォルダ）の場所
+  入力の名前 = 値                # 部品の variable に渡す
+}
+# 部品の output を使うとき：module.名前.出力の名前（for_each なら module.名前["キー"].出力の名前）
+```
+
 小さなモジュールを作って試します。
 
 ```bash
@@ -380,6 +388,10 @@ AWSマネジメントコンソールの「Elastic Kubernetes Service」→「ク
 3. `main`：`/app`の`app.read_object`で、自分のバケットと、ほかのテナントのバケットを読む。ほかのテナントのAPI（`http://api.<名前空間>.svc.cluster.local/healthz`）に届くかを試す。結果を1行のJSONで出す。
 <!-- /design -->
 
+```bash title="一般形"
+kubectl exec -n 名前空間 deploy/名前 -i -- コマンド   # 動いているコンテナの中で、コマンドを実行する
+```
+
 ```bash
 kubectl exec -n tenant-himawari deploy/api -i -- \
   python - uitho-shift-himawari-${SUFFIX} uitho-shift-kamome-${SUFFIX} tenant-kamome < isolation.py
@@ -394,6 +406,10 @@ kubectl exec -n tenant-himawari deploy/api -i -- \
 ### NetworkPolicyが効いているかを確かめる
 
 「届かない」のが、本当にNetworkPolicyのおかげかを確かめます。確かめるためのPodを、ひまわり保育園の名前空間に置きます。
+
+```bash title="一般形"
+kubectl run 名前 -n 名前空間 --image=イメージ --restart=Never [-- コマンド]   # Pod を1つだけ動かす
+```
 
 ```bash
 kubectl run client -n tenant-himawari --image=<リポジトリのURL>:v1 --restart=Never \
@@ -432,6 +448,10 @@ curl -H "Host: kamome.shift.example" http://$A/shifts
 ### ALBの範囲を許さないと
 
 かもめ物流のNetworkPolicyから、ALBのサブネットの許可を外してみます。
+
+```bash title="一般形"
+kubectl patch 種類 名前 -n 名前空間 --type=json -p '変更の内容'   # 動いている設定の一部だけを変える
+```
 
 ```bash
 kubectl patch networkpolicy allow-same-namespace-and-lb -n tenant-kamome \

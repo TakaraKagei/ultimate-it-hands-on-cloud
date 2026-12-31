@@ -182,6 +182,10 @@ python check.py CG01-EVNT-003-H1
 2. `cleanup.sh`：ワークフロー、サービス、サービスアカウント、自動で作られたもの（`cloud-run-source-deploy`のリポジトリなど）。
 <!-- /design -->
 
+```bash title="一般形"
+gcloud workflows run ワークフロー名 --location リージョン --data='入力のJSON'   # ワークフローを1回動かす
+```
+
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CG01-EVNT-003-H2

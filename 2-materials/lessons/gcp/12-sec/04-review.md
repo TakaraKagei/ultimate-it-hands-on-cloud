@@ -132,6 +132,10 @@ flowchart LR
 
 まず、planの結果を自分でも作ってみます。
 
+```bash title="一般形"
+terraform show -json 計画のファイル   # plan -out で保存した計画を、JSON で表示する
+```
+
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/12-sec/04-review/before
 terraform init -backend=false

@@ -260,6 +260,12 @@ deploy.sh を見て、2回目以降に動かしたときに困ることや、権
 
 ## 片付け
 
+```bash title="一般形"
+gcloud artifacts repositories delete リポジトリ名 --location リージョン   # イメージの置き場を消す
+gcloud secrets delete 秘密の名前                                  # 秘密を消す
+gcloud iam service-accounts delete サービスアカウントのメール       # サービスアカウントを消す
+```
+
 ```bash
 P=自分のプロジェクトID
 gcloud run services delete uitho-checkin --region asia-northeast1

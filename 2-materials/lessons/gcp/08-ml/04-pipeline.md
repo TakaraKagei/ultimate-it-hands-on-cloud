@@ -202,6 +202,12 @@ python monitor.py ../data/predictions_2026_01.csv ../data/new_2026_01.csv
 
 `pipeline.py`は、**KFP**（Kubeflow Pipelines）というライブラリで書きます。書く前に、KFPの書き方を、小さなファイルで試します。KFPは、`requirements-pipeline.txt`（H2で作るファイル。中身は、版を決めた1行）で版を決めて、別の仮想環境に入れます（「試してみよう」と同じ手順です）。
 
+```bash title="一般形"
+python3 -m venv フォルダ                     # 仮想環境を、そのフォルダに作る
+フォルダ/bin/pip install -r ファイル           # その仮想環境に入れる（有効にしなくても使える）
+フォルダ/bin/python ファイル.py                # その仮想環境の Python で動かす
+```
+
 ```bash
 mkdir -p ~/ultimate-it-hands-on-cloud/1-workspace/gcp/08-ml/04-pipeline
 cd ~/ultimate-it-hands-on-cloud/1-workspace/gcp/08-ml/04-pipeline

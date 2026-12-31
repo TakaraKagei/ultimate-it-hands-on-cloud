@@ -173,6 +173,15 @@ $ terraform console
 
 `for_each`は、リソースを丸ごとくり返しました。`dynamic "ブロックの名前" { … }`は、リソースの**中のブロック**を、リストの数だけくり返して作ります。`content { … }`の中に1つ分を書き、`ブロックの名前.value`で、今の要素を使います。
 
+```hcl title="一般形"
+dynamic "ブロックの名前" {
+  for_each = リスト
+  content {
+    引数 = ブロックの名前.value   # 今の要素
+  }
+}
+```
+
 次の2つは、同じ意味です。列が多いときに、表（`locals`のリスト）から作れます。
 
 ```hcl
@@ -258,6 +267,10 @@ aws s3 cp master/books.csv s3://$B/raw/master/books/books.csv
 4. `00_drop_sales.sql`：`DROP TABLE IF EXISTS uitho_sakura.sales`（Icebergの表は、消すとファイルも消える）。
 <!-- /design -->
 
+```bash title="一般形"
+aws athena start-query-execution --work-group ワークグループ --query-string "SQL"   # クエリを流す（番号だけがすぐ返る）
+```
+
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace
 python check.py CA01-DATA-002-H2
@@ -327,6 +340,10 @@ lake.tf を見て、明日（新しい日付）の CSV が届いたとき、何�
 ## 片付け
 
 04・05のレッスンを続けてやらないなら、ここで消します。
+
+```bash title="一般形"
+aws glue get-databases [--query '取り出す式']   # データカタログのデータベースの一覧
+```
 
 ```bash
 cd ~/ultimate-it-hands-on-cloud/1-workspace/aws/06-data/02-athena/infra
